@@ -1,0 +1,136 @@
+# HabitatIQ Deployment Guide
+
+This guide covers deploying HabitatIQ with:
+- **Supabase** (PostgreSQL Database)
+- **Vercel** (Frontend)
+- **Render** (Backend)
+
+---
+
+## Prerequisites
+- GitHub account
+- Vercel account (sign up with GitHub)
+- Render account (sign up with GitHub)
+- Supabase account (sign up with GitHub)
+
+---
+
+## Step 1: Push to GitHub
+
+Initialize git and push:
+```bash
+cd habitatiq
+git init
+git add .
+git commit -m "Initial commit - HabitatIQ"
+# Create a new repository on GitHub, then:
+git remote add origin https://github.com/YOUR_USERNAME/HabitatIQ.git
+git push -u origin main
+```
+
+---
+
+## Step 2: Supabase (Database)
+
+1. Go to [supabase.com](https://supabase.com) → New Project
+2. Name: `habitatiq`
+3. Database Password: Save this for later
+4. Wait for setup (1-2 minutes)
+
+5. Get connection string:
+   - Settings → Database → Connection String
+   - Copy the URI (it looks like `postgres://postgres:password@host:5432/postgres`)
+
+6. Note these values:
+   - HOST: `your-project.supabase.co`
+   - PASSWORD: Your database password
+
+---
+
+## Step 3: Render (Backend)
+
+1. Go to [render.com](https://render.com) → New → Web Service
+2. Connect your GitHub repository
+3. Settings:
+   - Name: `habitatiq-backend`
+   - Branch: `main`
+   - Build Command: `pip install -r requirements.txt && python manage.py migrate`
+   - Start Command: `gunicorn habitatiq.wsgi --workers 4 --timeout 120`
+   
+4. Environment Variables (add these):
+   ```
+   DJANGO_SECRET_KEY = (generate a secure random key)
+   DJANGO_DEBUG = False
+   DJANGO_ALLOWED_HOSTS = your-backend.onrender.com
+   POSTGRES_DB = postgres
+   POSTGRES_USER = postgres
+   POSTGRES_PASSWORD = (your Supabase password)
+   POSTGRES_HOST = your-project.supabase.co
+   POSTGRES_PORT = 5432
+   AI_PROVIDER = openai (or rule_based)
+   OPENAI_API_KEY = your-openai-key (optional)
+   ```
+
+5. Click "Create Web Service"
+
+6. After deploy, note your URL (e.g., `https://habitatiq-backend.onrender.com`)
+
+---
+
+## Step 4: Vercel (Frontend)
+
+1. Go to [vercel.com](https://vercel.com) → New Project
+2. Import your GitHub repository
+3. Settings:
+   - Framework Preset: `Vite` (or `Other`)
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+
+4. Environment Variables:
+   ```
+   VITE_API_BASE_URL = https://habitatiq-backend.onrender.com/api
+   ```
+
+5. Click "Deploy"
+
+---
+
+## Step 5: Verify
+
+1. Frontend: `https://your-project.vercel.app`
+2. Test API: `https://habitatiq-backend.onrender.com/api/cities/`
+
+---
+
+## Troubleshooting
+
+### CORS Errors
+If frontend can't reach backend, check in Django settings:
+```python
+CORS_ALLOWED_ORIGINS = [
+    "https://your-project.vercel.app",
+]
+```
+
+### Database Not Connected
+Check Render logs for database connection errors. Verify Supabase credentials.
+
+### Static Files
+Run `python manage.py collectstatic` if needed (or configure whitenoise).
+
+---
+
+## Architecture
+
+```
+┌─────────────────┐      ┌──────────────────┐      ┌─────────────────┐
+│   User Browser  │ ───► │   Vercel (FE)    │ ───► │   Render (BE)   │
+│                 │      │                  │      │                 │
+└─────────────────┘      └──────────────────┘      └────────┬────────┘
+                                                             │
+                                                             ▼
+                                                    ┌─────────────────┐
+                                                    │  Supabase (DB)  │
+                                                    │   PostgreSQL    │
+                                                    └─────────────────┘
+```

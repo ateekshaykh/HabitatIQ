@@ -1,0 +1,89 @@
+import React from 'react';
+import { ChatMessage as ChatMessageType } from '../../types';
+
+interface ChatMessageProps {
+  message: ChatMessageType;
+  onFollowUpClick: (question: string) => void;
+}
+
+const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) => {
+  const isUser = message.role === 'user';
+
+  if (isUser) {
+    return (
+      <div className="flex justify-end">
+        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md">
+          {message.content}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex justify-start">
+      <div className="glass-card p-6 rounded-2xl rounded-tl-sm max-w-[85%] w-full">
+        <div className="flex items-center gap-3 mb-4 border-b border-slate-100 dark:border-slate-700/50 pb-3">
+          <div className="bg-indigo-100 dark:bg-indigo-900/50 p-2 rounded-lg text-indigo-600 dark:text-indigo-400">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          </div>
+          <span className="font-semibold text-slate-800 dark:text-slate-200">HabitatIQ</span>
+        </div>
+        
+        <div className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+          {message.content}
+        </div>
+
+        {message.recommendations && message.recommendations.length > 0 && (
+          <div className="mt-6 space-y-3">
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recommendations</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 overflow-x-hidden">
+              {message.recommendations.map((rec, idx) => (
+                <div key={idx} className="bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 rounded-xl hover:shadow-md transition-shadow overflow-hidden">
+                  <div className="flex justify-between items-start mb-2 gap-2">
+                    <span className="font-bold text-lg text-slate-900 dark:text-white truncate" title={rec.city}>{rec.city}</span>
+                    <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 text-xs px-2 py-1 rounded-full font-bold shrink-0">
+                      {rec.metric ? `${rec.score}` : `${rec.score}/100`}
+                      {rec.metric && <span className="text-[10px] ml-1 opacity-75">{rec.metric}</span>}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{rec.reason}</p>
+                  
+                  <div className="space-y-2 text-xs">
+                    <div className="overflow-hidden">
+                      <span className="text-green-600 dark:text-green-400 font-semibold mr-1">+</span>
+                      <span className="text-slate-600 dark:text-slate-400 truncate inline-block max-w-full">{rec.strengths.slice(0, 2).join(', ') || 'Solid overall'}</span>
+                    </div>
+                    {rec.weaknesses.length > 0 && (
+                      <div className="overflow-hidden">
+                        <span className="text-red-500 dark:text-red-400 font-semibold mr-1">-</span>
+                        <span className="text-slate-600 dark:text-slate-400 truncate inline-block max-w-full">{rec.weaknesses.slice(0, 2).join(', ')}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {message.follow_up_questions && message.follow_up_questions.length > 0 && (
+          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700/50">
+            <div className="flex flex-wrap gap-2">
+              {message.follow_up_questions.map((q, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => onFollowUpClick(q)}
+                  className="text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors border border-indigo-100 dark:border-indigo-800"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ChatMessage;

@@ -1,0 +1,107 @@
+import React from 'react';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar as BarChart } from 'react-chartjs-2';
+import { CityDetail } from '../../types';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+interface ComparisonChartProps {
+  cities: CityDetail[];
+}
+
+const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
+  const isDark = document.documentElement.classList.contains('dark');
+  const textColor = isDark ? '#cbd5e1' : '#475569';
+  const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+  const options = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top' as const,
+        labels: {
+          color: textColor,
+          font: { family: "'Inter', sans-serif", size: 13, weight: 500 }
+        },
+      },
+      title: {
+        display: false,
+      },
+      tooltip: {
+        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+        titleColor: isDark ? '#fff' : '#0f172a',
+        bodyColor: isDark ? '#cbd5e1' : '#475569',
+        borderColor: isDark ? '#475569' : '#e2e8f0',
+        borderWidth: 1,
+        padding: 10,
+        boxPadding: 5,
+        usePointStyle: true,
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        grid: { color: gridColor },
+        ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+      },
+    },
+  };
+
+  const labels = ['AQI Score', 'Crime Score', 'Literacy Score', 'Temp Score', 'Density Score'];
+
+  const colors = [
+    { bg: 'rgba(99, 102, 241, 0.8)', border: 'rgb(99, 102, 241)' }, // Indigo
+    { bg: 'rgba(16, 185, 129, 0.8)', border: 'rgb(16, 185, 129)' }, // Emerald
+    { bg: 'rgba(245, 158, 11, 0.8)', border: 'rgb(245, 158, 11)' }, // Amber
+  ];
+
+  const data = {
+    labels,
+    datasets: cities.map((city, index) => ({
+      label: city.name,
+      data: [
+        city.score_breakdown.aqi_score,
+        city.score_breakdown.crime_score,
+        city.score_breakdown.literacy_score,
+        city.score_breakdown.temperature_score,
+        city.score_breakdown.density_score,
+      ],
+      backgroundColor: colors[index % colors.length].bg,
+      borderColor: colors[index % colors.length].border,
+      borderWidth: 1,
+      borderRadius: 4,
+    })),
+  };
+
+  return (
+    <div className="glass-card p-6 h-[400px]">
+      <h3 className="text-lg font-semibold mb-4 text-slate-800 dark:text-slate-200">Parameter Scores Comparison</h3>
+      <div className="h-[300px]">
+        <BarChart options={options as any} data={data} />
+      </div>
+    </div>
+  );
+};
+
+export default ComparisonChart;

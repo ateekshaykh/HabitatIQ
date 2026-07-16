@@ -1,0 +1,64 @@
+export interface City {
+  id: number;
+  name: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  livability_score: number;
+}
+
+export interface LivabilityMetrics {
+  aqi: number;
+  avg_temperature: number;
+  population_density: number;
+  literacy_rate: number;
+  crime_rate: number;
+  livability_score: number;
+}
+
+export interface ScoreBreakdown {
+  aqi_score: number;
+  crime_score: number;
+  literacy_score: number;
+  temperature_score: number;
+  density_score: number;
+  weighted_scores: {
+    aqi: number;
+    crime: number;
+    literacy: number;
+    temperature: number;
+    density: number;
+  };
+  strengths: string[];
+  weaknesses: string[];
+}
+
+export interface CityDetail extends City {
+  metrics: LivabilityMetrics;
+  score_breakdown: ScoreBreakdown;
+  ai_explanation: string;
+}
+
+export interface ComparisonResult {
+  cities: CityDetail[];
+  ai_summary: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  data?: any;
+  recommendations?: CityRecommendation[];
+  follow_up_questions?: string[];
+  timestamp: Date;
+}
+
+export interface CityRecommendation {
+  city: string;
+  score: number;
+  metric?: string;
+  reason: string;
+  strengths: string[];
+  weaknesses: string[];
+}

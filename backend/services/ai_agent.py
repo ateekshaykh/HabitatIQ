@@ -1,0 +1,431 @@
+import json
+import re
+from django.conf import settings
+
+from openai import OpenAI
+
+from services.data_service import get_top_cities, get_comparison_data, get_city
+from services.scoring_engine import generate_comparison_summary
+
+
+# Initialize OpenAI client (only if API key is configured)
+def _get_openai_client():
+    api_key = getattr(settings, 'OPENAI_API_KEY', None)
+    if api_key:
+        return OpenAI(api_key=api_key)
+    return None
+
+
+def _build_system_prompt() -> str:
+    """Build the system prompt for the AI agent."""
+    return """You are HabitatIQ, an AI assistant that helps users discover the best cities to live in India.
+
+You have access to detailed livability data including:
+- Air Quality Index (AQI) - lower is better
+- Crime Rate (per 100k population) - lower is better
+- Literacy Rate (%) - higher is better
+- Average Temperature (°C) - moderate (20-28°C) is ideal
+- Population Density (per sq km) - moderate is preferred
+- Overall Livability Score (0-100)
+
+Your role is to:
+1. Answer questions about Indian cities
+2. Recommend cities based on user preferences
+3. Compare cities on various parameters
+4. Explain livability scores in detail
+
+Always be helpful, concise, and base your answers on the available data.
+If you need specific city data, ask the user which city they're interested in.
+If a user asks about a city you don't have data for, suggest alternatives from the available cities."""
+
+
+def _build_user_prompt(message: str, context: dict = None) -> str:
+    """Build the user prompt with optional context."""
+    prompt = message
+    if context:
+        prompt += "\n\nRelevant data:\n"
+        for key, value in context.items():
+            prompt += f"- {key}: {json.dumps(value, indent=2)}\n"
+    return prompt
+
+
+def _get_city_context(city_names: list[str]) -> dict:
+    """Get detailed context for specified cities."""
+    if not city_names:
+        return {}
+    
+    try:
+        data = get_comparison_data(city_names)
+        return {"cities": data}
+    except Exception:
+        return {}
+
+
+def _get_top_cities_context(metric: str = None, limit: int = 5) -> dict:
+    """Get top cities by metric."""
+    import logging
+    try:
+        if metric:
+            cities = get_top_cities(metric=metric, limit=limit)
+        else:
+            cities = get_top_cities(limit=limit)
+        return {"top_cities": cities}
+    except Exception as e:
+        logging.error(f"Error getting top cities: {e}")
+        return {}
+
+
+def _classify_intent_with_ai(client: OpenAI, message: str) -> str:
+    """Use AI to classify the user intent."""
+    try:
+        response = client.chat.completions.create(
+            model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
+            messages=[
+                {"role": "system", "content": """Classify the user message into one of these intents:
+- recommendation: User wants city suggestions based on criteria
+- comparison: User wants to compare two or more cities
+- city_info: User wants detailed info about a specific city
+- general_question: Any other question about cities/livability
+
+Respond with ONLY the intent name, nothing else."""},
+                {"role": "user", "content": message}
+            ],
+            max_tokens=20,
+            temperature=0.3
+        )
+        intent = response.choices[0].message.content.strip().lower()
+        # Validate intent
+        valid_intents = ["recommendation", "comparison", "city_info", "general_question"]
+        return intent if intent in valid_intents else "general_question"
+    except Exception:
+        return "general_question"
+
+
+def _extract_cities_from_message(message: str) -> list[str]:
+    """Extract city names from the user message."""
+    from core.models import City
+    
+    try:
+        cities = City.objects.all()
+        city_names = []
+        msg_lower = message.lower()
+        
+        for city in cities:
+            if city.name.lower() in msg_lower:
+                city_names.append(city.name)
+        
+        return city_names
+    except Exception:
+        return []
+
+
+def _determine_metric_from_message(message: str) -> str:
+    """Determine which metric the user is interested in."""
+    msg = message.lower()
+    
+    if "air" in msg or "pollution" in msg or "aqi" in msg:
+        return "aqi"
+    elif "crime" in msg or "safe" in msg or "security" in msg:
+        return "crime_rate"
+    elif "education" in msg or "literacy" in msg:
+        return "literacy_rate"
+    elif "population" in msg or "density" in msg or "crowded" in msg:
+        return "population_density"
+    elif "temperature" in msg or "climate" in msg or "weather" in msg:
+        return "avg_temperature"
+    
+    return None
+
+
+def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
+    """Generate a response using OpenAI."""
+    msg_lower = message.lower()
+    
+    # Gather relevant context based on intent
+    context = {}
+    city_names = _extract_cities_from_message(message)
+    metric = _determine_metric_from_message(message)
+    
+    if intent == "comparison" and len(city_names) >= 2:
+        context = _get_city_context(city_names[:3])
+    elif intent == "city_info" and city_names:
+        context = _get_city_context([city_names[0]])
+    elif intent == "recommendation":
+        context = _get_top_cities_context(metric=metric, limit=5)
+    else:
+        # For general questions, provide some general context
+        context = _get_top_cities_context(limit=3)
+    
+    # Build the prompt
+    system_prompt = _build_system_prompt()
+    user_prompt = _build_user_prompt(message, context)
+    
+    try:
+        response = client.chat.completions.create(
+            model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
+            ],
+            max_tokens=500,
+            temperature=0.7
+        )
+        
+        ai_message = response.choices[0].message.content
+        
+        result = {
+            "message": ai_message,
+            "intent": intent,
+            "data": context,
+            "recommendations": [],
+            "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
+        }
+        
+        # Always add structured recommendations from actual data (not just OpenAI's generic response)
+        if intent == "recommendation" and "top_cities" in context:
+            for city in context.get("top_cities", [])[:3]:
+                # Get the actual metric value based on the requested metric
+                city_metrics = city.get("metrics", {})
+                if metric and metric in city_metrics:
+                    metric_value = city_metrics[metric]
+                    display_score = metric_value
+                    reason = f"{metric.replace('_', ' ')}: {metric_value}"
+                else:
+                    display_score = city_metrics.get("livability_score")
+                    reason = f"Strong performance in {metric or 'overall livability'}"
+                
+                result["recommendations"].append({
+                    "city": city.get("name"),
+                    "score": display_score,
+                    "metric": metric,
+                    "reason": reason,
+                    "strengths": city.get("score_breakdown", {}).get("strengths", []),
+                    "weaknesses": city.get("score_breakdown", {}).get("weaknesses", [])
+                })
+        
+        return result
+        
+    except Exception as e:
+        # Fall back to rule-based if API fails
+        return {
+            "message": f"I encountered an error: {str(e)}. Let me help you with a structured response instead.",
+            "intent": intent,
+            "data": context,
+            "recommendations": [],
+            "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
+        }
+
+
+def _generate_follow_questions(intent: str, cities: list[str], metric: str = None) -> list[str]:
+    """Generate relevant follow-up questions."""
+    questions = []
+    
+    if intent == "recommendation":
+        if metric:
+            questions = [
+                f"What about cities with lower {metric.replace('_', ' ')}?",
+                "Show me cities with better air quality",
+                "Which city has the lowest crime rate?"
+            ]
+        else:
+            questions = [
+                "Tell me more about the top city",
+                "What makes these cities livable?",
+                "Compare these cities to others"
+            ]
+    elif intent == "comparison":
+        if cities:
+            questions = [
+                f"What makes {cities[0]} better than the others?",
+                "Show me the detailed breakdown",
+                "Suggest another city to compare"
+            ]
+        else:
+            questions = [
+                "Compare Pune and Nashik",
+                "Compare Delhi and Mumbai"
+            ]
+    elif intent == "city_info":
+        if cities:
+            questions = [
+                f"What are alternatives to {cities[0]}?",
+                f"Compare {cities[0]} with another city",
+                "Show me other cities in the same state"
+            ]
+    else:
+        questions = [
+            "Suggest a city for my family",
+            "Which city has the cleanest air?",
+            "Compare two cities for me"
+        ]
+    
+    return questions
+
+
+def _fallback_response(message: str) -> dict:
+    """Rule-based fallback when AI is not available."""
+    intent = classify_intent(message)
+    msg_lower = message.lower()
+    
+    response = {
+        "message": "",
+        "intent": intent,
+        "data": {},
+        "recommendations": [],
+        "follow_up_questions": []
+    }
+    
+    if intent == "recommendation":
+        metric = _determine_metric_from_message(message)
+        if not metric:
+            metric = "livability_score"
+            
+        top_cities = get_top_cities(metric=metric, limit=3)
+        
+        response["message"] = f"Based on your request, here are the top recommended cities. I focused on '{metric.replace('_', ' ')}' as a key factor."
+        response["data"] = {"top_cities": top_cities}
+        
+        for city in top_cities:
+            # Get the actual metric value based on the requested metric
+            city_metrics = city.get("metrics", {})
+            if metric and metric in city_metrics:
+                metric_value = city_metrics[metric]
+                display_score = metric_value
+                reason = f"Excellent {metric.replace('_', ' ')}: {metric_value}"
+            else:
+                display_score = city_metrics.get("livability_score")
+                reason = f"Excellent {metric.replace('_', ' ')}"
+            
+            response["recommendations"].append({
+                "city": city["name"],
+                "score": display_score,
+                "metric": metric,
+                "reason": reason,
+                "strengths": city.get("score_breakdown", {}).get("strengths", []),
+                "weaknesses": city.get("score_breakdown", {}).get("weaknesses", [])
+            })
+            
+        response["follow_up_questions"] = [
+            f"Tell me more about {top_cities[0]['name']}" if top_cities else "What about other parameters like crime rate?",
+            "What about other parameters like crime rate?",
+            "Can you compare these cities?"
+        ]
+        
+    elif intent == "comparison":
+        from core.models import City
+        city_names = [c.name for c in City.objects.all()]
+        detected_cities = [c for c in city_names if c.lower() in msg_lower]
+        
+        if len(detected_cities) >= 2:
+            comp_data = get_comparison_data(detected_cities[:3])
+            summary = generate_comparison_summary(comp_data)
+            response["message"] = f"Here is a comparison between {', '.join(detected_cities[:3])}.\n\n{summary}"
+            response["data"] = {"comparison": comp_data}
+            response["follow_up_questions"] = [
+                f"What makes {detected_cities[0]} better in AQI?",
+                "Suggest a third alternative."
+            ]
+        else:
+            response["message"] = "I see you want a comparison. Could you specify at least two cities you want to compare?"
+            response["follow_up_questions"] = [
+                "Compare Pune and Nashik",
+                "Compare Delhi and Mumbai"
+            ]
+            
+    elif intent == "city_info":
+        from core.models import City
+        city_names = [c.name for c in City.objects.all()]
+        detected_cities = [c for c in city_names if c.lower() in msg_lower]
+        
+        if detected_cities:
+            city_data = get_city(detected_cities[0])
+            response["message"] = city_data.get("ai_explanation", "City information not available.")
+            response["data"] = {"city": city_data}
+            response["follow_up_questions"] = [
+                f"What are alternative cities to {detected_cities[0]}?",
+                f"Compare {detected_cities[0]} with Pune."
+            ]
+        else:
+             response["message"] = "Could you specify the city you want information about?"
+        
+    else:
+        response["message"] = "I can help you find the best city to live in, compare different cities, or provide detailed livability metrics for specific locations in India. How can I assist you today?"
+        response["follow_up_questions"] = [
+            "Suggest a city for my family",
+            "Which city has the cleanest air?",
+            "Compare Pune and Bengaluru"
+        ]
+        
+    return response
+
+
+def classify_intent(message: str) -> str:
+    """Classify user intent (rule-based fallback)."""
+    msg = message.lower()
+    
+    # Extended keywords to catch more recommendation queries including superlatives
+    recommendation_keywords = [
+        "suggest", "recommend", "best", "good", "suitable", "family", "ideal",
+        "cleanest", "clean", "lowest", "highest", "safest", "most livable",
+        "top", "worst", "poorest", "healthiest", "most affordable",
+        "parameter", "parameters", "metrics", "details", "more about", "other"
+    ]
+    comparison_keywords = ["compare", "vs", "versus", "between", "difference"]
+    
+    # Check for city names FIRST - if a city is mentioned with specific info request
+    from core.models import City
+    try:
+        city_names = [c.name.lower() for c in City.objects.all()]
+        for city in city_names:
+            if city in msg:
+                # If asking for info about a specific city
+                if any(kw in msg for kw in ["tell me more", "more about", "information", "details", "about", "info"]):
+                    return "city_info"
+                # If asking about a specific metric for a city
+                if any(kw in msg for kw in ["aqi", "air", "pollution", "crime", "safety", "literacy", "education", 
+                                            "temperature", "climate", "weather", "population", "density"]):
+                    return "recommendation"
+    except Exception:
+        pass
+    
+    if any(kw in msg for kw in comparison_keywords):
+        return "comparison"
+    elif any(kw in msg for kw in recommendation_keywords):
+        return "recommendation"
+    
+    # Check for city names without specific context
+    try:
+        city_names = [c.name.lower() for c in City.objects.all()]
+        for city in city_names:
+            if city in msg:
+                if "information" in msg or "about" in msg or "tell me" in msg:
+                    return "city_info"
+    except Exception:
+        pass
+            
+    return "general_question"
+
+
+def process_chat_message(message: str) -> dict:
+    """
+    Process chat message using AI or fallback to rule-based.
+    
+    Uses OpenAI if AI_PROVIDER is set to 'openai' and API key is configured.
+    """
+    # Check if we should use AI
+    ai_provider = getattr(settings, 'AI_PROVIDER', 'rule_based')
+    client = _get_openai_client() if ai_provider == 'openai' else None
+    
+    if client:
+        try:
+            # Classify intent with AI
+            intent = _classify_intent_with_ai(client, message)
+            
+            # Generate response with AI
+            return _generate_ai_response(client, message, intent)
+        except Exception as e:
+            # If AI fails, fall back to rule-based
+            pass
+    
+    # Fall back to rule-based processing
+    return _fallback_response(message)
