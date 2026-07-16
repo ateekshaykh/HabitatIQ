@@ -17,8 +17,8 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       - DJANGO_SECRET_KEY=docker-dev-secret-key-change-in-production
       - DJANGO_DEBUG=True
@@ -32,7 +32,7 @@ services:
       - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4}
       - AI_PROVIDER=${AI_PROVIDER:-openai}
     volumes:
-      - ./backend:/app
+      - ./backend:/app/backend
     ports:
       - "8000:8000"
     depends_on:

@@ -65,11 +65,16 @@ DATABASES = {
     }
 }
 if os.environ.get('POSTGRES_DB'):
+    # Percent-encode the password to handle special characters
+    from urllib.parse import quote_plus
+    db_password = os.environ.get('POSTGRES_PASSWORD', '')
+    encoded_password = quote_plus(db_password)
+    
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('POSTGRES_DB', 'habitatiq'),
         'USER': os.environ.get('POSTGRES_USER', 'postgres'),
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'postgres'),
+        'PASSWORD': encoded_password,
         'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
         'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }
