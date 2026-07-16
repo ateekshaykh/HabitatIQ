@@ -67,13 +67,9 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-# Only use PostgreSQL if ALL required PostgreSQL vars are explicitly set
-# This ensures SQLite is used when vars are missing (like on Render without Supabase config)
-if (os.environ.get('POSTGRES_DB') and 
-    os.environ.get('POSTGRES_HOST') and 
-    os.environ.get('POSTGRES_PASSWORD') and
-    os.environ.get('POSTGRES_DB') != 'habitatiq'):  # Ignore docker-compose defaults
-    # Percent-encode the password to handle special characters
+# Only use PostgreSQL if USE_POSTGRES is explicitly set to 'true'
+# This ensures SQLite is the default (safer for deployments without Supabase configured)
+if os.environ.get('USE_POSTGRES', '').lower() == 'true':
     from urllib.parse import quote_plus
     db_password = os.environ.get('POSTGRES_PASSWORD', '')
     encoded_password = quote_plus(db_password)
