@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { City, CityDetail, ComparisonResult } from '../types';
 
-const API_BASE_URL = '/api';
+// Use environment variable for production, fallback to relative path for dev
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
