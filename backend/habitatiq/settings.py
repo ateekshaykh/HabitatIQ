@@ -5,8 +5,11 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables
-load_dotenv(BASE_DIR.parent / '.env')
+# Load environment variables from .env in project root (only if exists and not on Render)
+# On Render, environment variables are set directly, so we skip .env loading
+env_path = BASE_DIR.parent / '.env'
+if env_path.exists() and not os.environ.get('RENDER'):  # Skip on Render (detected by RENDER env var)
+    load_dotenv(env_path)
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-default-key-for-dev')
 
@@ -64,7 +67,12 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
-if os.environ.get('POSTGRES_DB'):
+# Only use PostgreSQL if ALL required PostgreSQL vars are explicitly set
+# This ensures SQLite is used when vars are missing (like on Render without Supabase config)
+if (os.environ.get('POSTGRES_DB') and 
+    os.environ.get('POSTGRES_HOST') and 
+    os.environ.get('POSTGRES_PASSWORD') and
+    os.environ.get('POSTGRES_DB') != 'habitatiq'):  # Ignore docker-compose defaults
     # Percent-encode the password to handle special characters
     from urllib.parse import quote_plus
     db_password = os.environ.get('POSTGRES_PASSWORD', '')
