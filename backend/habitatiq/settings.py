@@ -17,6 +17,8 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
 allowed_hosts_env = os.environ.get('DJANGO_ALLOWED_HOSTS', '*')
 ALLOWED_HOSTS = [host.strip() for host in allowed_hosts_env.split(',')]
+# Always allow Vercel domains and Render
+ALLOWED_HOSTS.extend(['.vercel.app', '.onrender.com', 'localhost'])
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -117,6 +119,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
+
+# URL settings
+APPEND_SLASH = True
+
+# Disable debug in production unless explicitly set
+if not os.environ.get('DJANGO_DEBUG'):
+    DEBUG = False
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
