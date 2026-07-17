@@ -121,7 +121,7 @@ CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
 
 # URL settings
-APPEND_SLASH = True
+APPEND_SLASH = False
 
 # Disable debug in production unless explicitly set
 if not os.environ.get('DJANGO_DEBUG'):
