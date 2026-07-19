@@ -136,6 +136,9 @@ REST_FRAMEWORK = {
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 AI_PROVIDER = os.environ.get('AI_PROVIDER', 'rule_based')
 
+# Access code for app protection (empty = no protection)
+ACCESS_CODE = os.environ.get('ACCESS_CODE', '')
+
 # Open-Meteo API configuration (free tier — no API key required)
 WEATHER_API_KEY = os.environ.get('WEATHER_API_KEY', '')
 AQI_API_KEY = os.environ.get('AQI_API_KEY', '')

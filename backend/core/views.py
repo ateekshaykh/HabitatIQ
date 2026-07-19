@@ -1,6 +1,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from django.conf import settings
 from .serializers import ChatRequestSerializer
 from services.data_service import get_all_cities, search_cities, get_city, get_comparison_data
 from services.ai_agent import process_chat_message
@@ -76,3 +77,22 @@ class AIChatView(APIView):
                     "follow_up_questions": ["Suggest a city for my family", "Which city has the cleanest air?"]
                 }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+class AuthVerifyView(APIView):
+    """Verify access code for app protection."""
+    def post(self, request):
+        access_code = request.data.get('code', '')
+        
+        # No code configured = no protection
+        if not settings.ACCESS_CODE:
+            return Response({"valid": True, "message": "No access code required"}, status=status.HTTP_200_OK)
+        
+        # Check if code matches
+        if access_code == settings.ACCESS_CODE:
+            return Response({"valid": True, "message": "Access granted"}, status=status.HTTP_200_OK)
+        
+        return Response({"valid": False, "message": "Invalid access code"}, status=status.HTTP_401_UNAUTHORIZED)
+    
+    def get(self, request):
+        """Check if authentication is required."""
+        requires_auth = bool(settings.ACCESS_CODE)
+        return Response({"required": requires_auth}, status=status.HTTP_200_OK)

@@ -36,3 +36,18 @@ export const sendChatMessage = async (message: string): Promise<any> => {
   const response = await apiClient.post('/ai/chat/', { message });
   return response.data;
 };
+
+export const verifyAccessCode = async (code: string): Promise<{valid: boolean; message: string}> => {
+  const response = await apiClient.post('/auth/verify/', { code });
+  return response.data;
+};
+
+export const checkAuthRequired = async (): Promise<{required: boolean}> => {
+  const response = await apiClient.get('/auth/verify/');
+  return response.data;
+};
+
+export const logout = (): void => {
+  localStorage.removeItem('habitatiq_auth');
+  window.location.reload();
+};

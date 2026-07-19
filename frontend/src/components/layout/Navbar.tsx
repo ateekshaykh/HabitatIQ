@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle';
 import { useState } from 'react';
+import { logout } from '../../api/client';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const needsAuth = localStorage.getItem('habitatiq_auth') === 'true';
 
   return (
     <nav className="fixed w-full z-50 top-0 start-0 border-b border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
@@ -12,6 +14,14 @@ const Navbar = () => {
           <span className="self-center text-2xl font-bold whitespace-nowrap gradient-text">HabitatIQ</span>
         </Link>
         <div className="flex md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse items-center">
+          {needsAuth && (
+            <button
+              onClick={logout}
+              className="text-sm text-slate-500 hover:text-red-500 mr-4 transition-colors"
+            >
+              Logout
+            </button>
+          )}
           <ThemeToggle />
           <button 
             data-collapse-toggle="navbar-sticky" 

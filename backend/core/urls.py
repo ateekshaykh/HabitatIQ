@@ -1,5 +1,5 @@
 from django.urls import path, re_path
-from .views import CityListView, CityCountView, CityDetailView, CompareView, AIChatView
+from .views import CityListView, CityCountView, CityDetailView, CompareView, AIChatView, AuthVerifyView
 
 urlpatterns = [
     # Handle both with and without trailing slash
@@ -8,4 +8,5 @@ urlpatterns = [
     re_path(r'^city/(?P<city_name>[^/]+)/?$', CityDetailView.as_view(), name='city-detail'),
     re_path(r'^compare/?$', CompareView.as_view(), name='compare'),
     re_path(r'^ai/chat/?$', AIChatView.as_view(), name='ai-chat'),
+    re_path(r'^auth/verify/?$', AuthVerifyView.as_view(), name='auth-verify'),
 ]
