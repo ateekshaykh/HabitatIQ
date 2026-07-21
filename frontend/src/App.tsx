@@ -10,49 +10,53 @@ import LoginPage from './pages/LoginPage';
 import { checkAuthRequired } from './api/client';
 
 function App() {
-  const [authChecked, setAuthChecked] = useState(false);
-  const [needsAuth, setNeedsAuth] = useState(false);
+  const [needsAuth, setNeedsAuth] = useState<boolean | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const { required } = await checkAuthRequired();
-        
-        if (required) {
-          setNeedsAuth(true);
-          // Check if user is already authenticated
-          const auth = localStorage.getItem('habitatiq_auth');
-          if (auth === 'true') {
-            setIsAuthenticated(true);
+    // Check localStorage first (instant, no network call)
+    const storedAuth = localStorage.getItem('habitatiq_auth');
+    const hasStoredAuth = storedAuth === 'true';
+    
+    // Check if auth might be required from localStorage
+    // If no stored auth, we need to check with backend
+    if (!hasStoredAuth) {
+      // Do async check in background - don't block UI
+      checkAuthRequired()
+        .then(({ required }) => {
+          setNeedsAuth(required);
+          if (!required) {
+            // No auth needed, allow access
+            localStorage.setItem('habitatiq_auth', 'true');
           }
-        }
-        // If not required, allow access (no code set on backend)
-      } catch (err) {
-        // If API fails, assume no auth required (fail open)
-        console.error('Auth check failed:', err);
-      } finally {
-        setAuthChecked(true);
-      }
-    };
-
-    checkAuth();
+        })
+        .catch(() => {
+          // If API fails, fail open - allow access
+          setNeedsAuth(false);
+          localStorage.setItem('habitatiq_auth', 'true');
+        });
+    } else {
+      // User has stored auth, check if backend requires auth
+      checkAuthRequired()
+        .then(({ required }) => {
+          setNeedsAuth(required);
+          setIsAuthenticated(true);
+        })
+        .catch(() => {
+          setNeedsAuth(false);
+          setIsAuthenticated(true);
+        });
+    }
   }, []);
 
-  // Show loading while checking auth
-  if (!authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-600"></div>
-      </div>
-    );
-  }
-
-  // Show login if auth is required but not authenticated
-  if (needsAuth && !isAuthenticated) {
+  // Initial render - show app immediately, check auth in background
+  // If we know auth is required and user isn't authenticated, show login
+  if (needsAuth === true && !isAuthenticated) {
     return <LoginPage />;
   }
 
+  // While checking auth in background, show the app
+  // (fail open - show app until we know auth is required)
   return (
     <Router>
       <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
