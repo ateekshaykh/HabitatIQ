@@ -73,16 +73,13 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
                 <li key={city.id}>
                   <button
                     type="button"
-                    className="inline-flex w-full px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-white text-left items-center justify-between"
+                    className="inline-flex w-full px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-white text-left"
                     onClick={() => handleSelect(city.name)}
                   >
                     <div>
                       <span className="font-semibold text-slate-900 dark:text-white">{city.name}</span>
                       <span className="text-slate-500 dark:text-slate-400 ml-2">{city.state}</span>
                     </div>
-                    <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded-full">
-                      Score: {city.livability_score}
-                    </span>
                   </button>
                 </li>
               ))}

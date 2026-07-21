@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -25,9 +25,23 @@ interface ComparisonChartProps {
 }
 
 const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
-  const isDark = document.documentElement.classList.contains('dark');
-  const textColor = isDark ? '#cbd5e1' : '#475569';
-  const gridColor = isDark ? '#334155' : '#e2e8f0';
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    });
+    
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const textColor = isDark ? '#cbd5e1' : '#1e293b';
+  const gridColor = isDark ? '#334155' : '#cbd5e1';
 
   const options = {
     responsive: true,
@@ -44,13 +58,13 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
         display: false,
       },
       tooltip: {
-        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+        backgroundColor: isDark ? 'rgba(30, 41, 59, 0.95)' : 'rgba(255, 255, 255, 0.95)',
         titleColor: isDark ? '#fff' : '#0f172a',
-        bodyColor: isDark ? '#cbd5e1' : '#475569',
+        bodyColor: isDark ? '#cbd5e1' : '#334155',
         borderColor: isDark ? '#475569' : '#e2e8f0',
         borderWidth: 1,
-        padding: 10,
-        boxPadding: 5,
+        padding: 12,
+        boxPadding: 6,
         usePointStyle: true,
       }
     },
@@ -70,10 +84,14 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
 
   const labels = ['AQI Score', 'Crime Score', 'Literacy Score', 'Temp Score', 'Density Score'];
 
-  const colors = [
+  const colors = isDark ? [
     { bg: 'rgba(99, 102, 241, 0.8)', border: 'rgb(99, 102, 241)' }, // Indigo
     { bg: 'rgba(16, 185, 129, 0.8)', border: 'rgb(16, 185, 129)' }, // Emerald
     { bg: 'rgba(245, 158, 11, 0.8)', border: 'rgb(245, 158, 11)' }, // Amber
+  ] : [
+    { bg: 'rgba(79, 70, 229, 0.9)', border: 'rgb(79, 70, 229)' }, // Indigo darker for light
+    { bg: 'rgba(5, 150, 105, 0.9)', border: 'rgb(5, 150, 105)' }, // Emerald darker
+    { bg: 'rgba(217, 119, 6, 0.9)', border: 'rgb(217, 119, 6)' }, // Amber darker
   ];
 
   const data = {
