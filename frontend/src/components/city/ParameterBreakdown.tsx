@@ -7,11 +7,11 @@ interface ParameterBreakdownProps {
 
 const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) => {
   const parameters = [
-    { label: 'Air Quality (AQI)', score: breakdown.aqi_score, weight: 30, contribution: breakdown.weighted_scores.aqi },
-    { label: 'Crime Rate', score: breakdown.crime_score, weight: 25, contribution: breakdown.weighted_scores.crime },
-    { label: 'Literacy Rate', score: breakdown.literacy_score, weight: 20, contribution: breakdown.weighted_scores.literacy },
-    { label: 'Temperature', score: breakdown.temperature_score, weight: 15, contribution: breakdown.weighted_scores.temperature },
-    { label: 'Population Density', score: breakdown.density_score, weight: 10, contribution: breakdown.weighted_scores.density },
+    { label: 'Air Quality (AQI)', subtitle: 'lower is better', score: breakdown.aqi_score, weight: 30, contribution: breakdown.weighted_scores.aqi },
+    { label: 'Crime Rate', subtitle: 'per 100k people', score: breakdown.crime_score, weight: 25, contribution: breakdown.weighted_scores.crime },
+    { label: 'Literacy Rate', subtitle: '% of population', score: breakdown.literacy_score, weight: 20, contribution: breakdown.weighted_scores.literacy },
+    { label: 'Temperature', subtitle: 'average °C', score: breakdown.temperature_score, weight: 15, contribution: breakdown.weighted_scores.temperature },
+    { label: 'Population Density', subtitle: 'people per km²', score: breakdown.density_score, weight: 10, contribution: breakdown.weighted_scores.density },
   ];
 
   return (
@@ -34,6 +34,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
               <tr key={index} className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                 <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white">
                   {param.label}
+                  <span className="block text-xs text-slate-500 font-normal">{param.subtitle}</span>
                 </th>
                 <td className="px-6 py-4 text-center">
                   <span className={`px-2 py-1 rounded-full text-xs font-bold

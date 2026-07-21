@@ -35,11 +35,12 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
                 Air Quality (AQI)
+                <span className="text-xs text-slate-500 ml-1" title="Lower is better. 0-50 = Good, 51-100 = Moderate, 101-150 = Unhealthy for sensitive groups">(lower is better)</span>
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
-                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.aqi} <span className="text-xs font-normal text-slate-500">(raw)</span></span>
+                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.aqi}</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.aqi_score)}`}>
                       {city.score_breakdown.aqi_score}/30 pts
                     </span>
@@ -67,11 +68,12 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-purple-500 rounded-full mr-2"></span>
                 Population Density
+                <span className="text-xs text-slate-500 ml-1" title="People per square kilometer">/km²</span>
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
-                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.population_density}</span>
+                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.population_density.toLocaleString()}</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.density_score)}`}>
                       {city.score_breakdown.density_score}/10 pts
                     </span>
@@ -83,6 +85,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
                 Literacy Rate
+                <span className="text-xs text-slate-500 ml-1">(of population)</span>
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-4 text-center">
@@ -98,7 +101,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
             <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
-                Crime Rate <span className="text-xs text-slate-500 ml-1">(per 100k)</span>
+                Crime Rate
+                <span className="text-xs text-slate-500 ml-1" title="Crimes registered per 100,000 population">(per 100k people)</span>
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-4 text-center">
