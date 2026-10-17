@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { verifyAccessCode } from '../api/client';
+import { verifyAccessCode, setToken } from '../api/client';
 
 const LoginPage = () => {
   const [code, setCode] = useState('');
@@ -13,14 +13,20 @@ const LoginPage = () => {
 
     try {
       const result = await verifyAccessCode(code);
-      if (result.valid) {
-        localStorage.setItem('habitatiq_auth', 'true');
+      if (result.valid && result.token) {
+        setToken(result.token);
         window.location.reload();
       } else {
         setError(result.message || 'Invalid access code');
       }
-    } catch (err) {
-      setError('Failed to verify code. Please try again.');
+    } catch (err: any) {
+      if (err.response?.status === 429) {
+        setError('Too many attempts. Please wait a minute and try again.');
+      } else if (err.response?.status === 401) {
+        setError(err.response.data?.message || 'Invalid access code');
+      } else {
+        setError('Failed to verify code. Please try again.');
+      }
     } finally {
       setLoading(false);
     }

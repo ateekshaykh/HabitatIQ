@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle';
 import { useState } from 'react';
-import { logout } from '../../api/client';
+import { logout, getToken } from '../../api/client';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const needsAuth = localStorage.getItem('habitatiq_auth') === 'true';
+  const needsAuth = !!getToken();
 
   return (
     <nav className="fixed w-full z-50 top-0 start-0 border-b border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">

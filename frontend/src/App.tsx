@@ -8,56 +8,34 @@ import ComparePage from './pages/ComparePage';
 import ChatPage from './pages/ChatPage';
 import CityDetailPage from './pages/CityDetailPage';
 import LoginPage from './pages/LoginPage';
-import { checkAuthRequired } from './api/client';
+import LoadingSpinner from './components/shared/LoadingSpinner';
+import { checkAuthRequired, getToken } from './api/client';
 
 function App() {
   const [needsAuth, setNeedsAuth] = useState<boolean | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const hasToken = !!getToken();
 
   useEffect(() => {
-    // Check localStorage first (instant, no network call)
-    const storedAuth = localStorage.getItem('habitatiq_auth');
-    const hasStoredAuth = storedAuth === 'true';
-    
-    // Check if auth might be required from localStorage
-    // If no stored auth, we need to check with backend
-    if (!hasStoredAuth) {
-      // Do async check in background - don't block UI
-      checkAuthRequired()
-        .then(({ required }) => {
-          setNeedsAuth(required);
-          if (!required) {
-            // No auth needed, allow access
-            localStorage.setItem('habitatiq_auth', 'true');
-          }
-        })
-        .catch(() => {
-          // If API fails, fail open - allow access
-          setNeedsAuth(false);
-          localStorage.setItem('habitatiq_auth', 'true');
-        });
-    } else {
-      // User has stored auth, check if backend requires auth
-      checkAuthRequired()
-        .then(({ required }) => {
-          setNeedsAuth(required);
-          setIsAuthenticated(true);
-        })
-        .catch(() => {
-          setNeedsAuth(false);
-          setIsAuthenticated(true);
-        });
-    }
+    checkAuthRequired()
+      .then(({ required }) => setNeedsAuth(required))
+      // If the API is unreachable, fail open: the backend still enforces access on data requests.
+      .catch(() => setNeedsAuth(false));
   }, []);
 
-  // Initial render - show app immediately, check auth in background
-  // If we know auth is required and user isn't authenticated, show login
-  if (needsAuth === true && !isAuthenticated) {
+  // With a stored token, render straight away (a rejected token triggers logout in the API client).
+  // Without one, wait for the check so protected content never flashes before the login page.
+  if (!hasToken && needsAuth === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (needsAuth === true && !hasToken) {
     return <LoginPage />;
   }
 
-  // While checking auth in background, show the app
-  // (fail open - show app until we know auth is required)
   return (
     <Router>
       <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">

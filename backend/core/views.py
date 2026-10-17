@@ -1,11 +1,13 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.permissions import AllowAny
 from django.conf import settings
 from .serializers import ChatRequestSerializer
 from services.data_service import get_all_cities, search_cities, get_city, get_comparison_data
 from services.ai_agent import process_chat_message
 from services.scoring_engine import generate_comparison_summary
+from .auth import AccessCodeThrottle, code_matches, issue_token
 from .models import ComparisonHistory, City, UserQuery
 
 class CityListView(APIView):
@@ -78,20 +80,23 @@ class AIChatView(APIView):
                 }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 class AuthVerifyView(APIView):
-    """Verify access code for app protection."""
+    """Verify the access code and issue a signed token for subsequent requests."""
+    permission_classes = [AllowAny]
+
+    def get_throttles(self):
+        # Only guess attempts are throttled; the "is auth required" probe is not.
+        return [AccessCodeThrottle()] if self.request.method == 'POST' else []
+
     def post(self, request):
-        access_code = request.data.get('code', '')
-        
         # No code configured = no protection
         if not settings.ACCESS_CODE:
-            return Response({"valid": True, "message": "No access code required"}, status=status.HTTP_200_OK)
-        
-        # Check if code matches
-        if access_code == settings.ACCESS_CODE:
-            return Response({"valid": True, "message": "Access granted"}, status=status.HTTP_200_OK)
-        
+            return Response({"valid": True, "token": "", "message": "No access code required"}, status=status.HTTP_200_OK)
+
+        if code_matches(request.data.get('code', '')):
+            return Response({"valid": True, "token": issue_token(), "message": "Access granted"}, status=status.HTTP_200_OK)
+
         return Response({"valid": False, "message": "Invalid access code"}, status=status.HTTP_401_UNAUTHORIZED)
-    
+
     def get(self, request):
         """Check if authentication is required."""
         requires_auth = bool(settings.ACCESS_CODE)

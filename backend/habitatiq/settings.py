@@ -131,6 +131,11 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': ['core.auth.HasAccessToken'],
+    'DEFAULT_THROTTLE_RATES': {
+        'access_code': os.environ.get('ACCESS_CODE_THROTTLE', '10/min'),
+    },
 }
 
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
@@ -138,6 +143,8 @@ AI_PROVIDER = os.environ.get('AI_PROVIDER', 'rule_based')
 
 # Access code for app protection (empty = no protection)
 ACCESS_CODE = os.environ.get('ACCESS_CODE', '')
+# Lifetime of tokens issued after a correct access code (seconds, default 7 days)
+ACCESS_TOKEN_MAX_AGE = int(os.environ.get('ACCESS_TOKEN_MAX_AGE', 60 * 60 * 24 * 7))
 
 # Open-Meteo API configuration (free tier — no API key required)
 WEATHER_API_KEY = os.environ.get('WEATHER_API_KEY', '')

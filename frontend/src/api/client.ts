@@ -11,6 +11,31 @@ const apiClient = axios.create({
   },
 });
 
+const TOKEN_KEY = 'habitatiq_token';
+
+export const getToken = (): string | null => localStorage.getItem(TOKEN_KEY);
+export const setToken = (token: string): void => localStorage.setItem(TOKEN_KEY, token);
+export const clearToken = (): void => localStorage.removeItem(TOKEN_KEY);
+
+apiClient.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// An expired or invalid token sends the user back to the login page.
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isVerifyCall = error.config?.url?.includes('/auth/verify');
+    if (error.response?.status === 403 && !isVerifyCall && getToken()) {
+      clearToken();
+      window.location.reload();
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const fetchCities = async (search?: string): Promise<City[]> => {
   const params = search ? { search } : {};
   const response = await apiClient.get<City[]>('/cities/', { params });
@@ -37,7 +62,7 @@ export const sendChatMessage = async (message: string): Promise<any> => {
   return response.data;
 };
 
-export const verifyAccessCode = async (code: string): Promise<{valid: boolean; message: string}> => {
+export const verifyAccessCode = async (code: string): Promise<{valid: boolean; token?: string; message: string}> => {
   const response = await apiClient.post('/auth/verify/', { code });
   return response.data;
 };
@@ -48,6 +73,6 @@ export const checkAuthRequired = async (): Promise<{required: boolean}> => {
 };
 
 export const logout = (): void => {
-  localStorage.removeItem('habitatiq_auth');
+  clearToken();
   window.location.reload();
 };
