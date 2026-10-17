@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import LandingPage from './pages/LandingPage';
 import HomePage from './pages/HomePage';
 import ComparePage from './pages/ComparePage';
 import ChatPage from './pages/ChatPage';
@@ -63,7 +64,8 @@ function App() {
         <Navbar />
         <main className="flex-grow pt-16">
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/app" element={<HomePage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/city/:cityName" element={<CityDetailPage />} />
