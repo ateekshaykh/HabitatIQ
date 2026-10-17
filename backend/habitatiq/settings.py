@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -11,14 +12,27 @@ env_path = BASE_DIR.parent / '.env'
 if env_path.exists() and not os.environ.get('RENDER'):  # Skip on Render (detected by RENDER env var)
     load_dotenv(env_path)
 
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'insecure-default-key-for-dev')
+def _env_list(name):
+    return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-allowed_hosts_env = os.environ.get('DJANGO_ALLOWED_HOSTS', '*')
-ALLOWED_HOSTS = [host.strip() for host in allowed_hosts_env.split(',')]
-# Always allow Vercel domains and Render
-ALLOWED_HOSTS.extend(['.vercel.app', '.onrender.com', 'localhost'])
+# Debug is opt-in: anything other than DJANGO_DEBUG=True runs in production mode.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
+
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is not True.')
+    SECRET_KEY = 'insecure-default-key-for-dev'
+
+if DEBUG:
+    ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS') or ['*']
+else:
+    ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS')
+    if '*' in ALLOWED_HOSTS:
+        raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must list explicit hosts, not "*", in production.')
+    # Render health checks and internal routing use the platform hostname
+    ALLOWED_HOSTS.append('.onrender.com')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -117,15 +131,18 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOW_CREDENTIALS = True
+# The API authenticates with a bearer token header, not cookies, so credentialed CORS is not needed.
+CORS_ALLOW_CREDENTIALS = False
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+else:
+    # Exact origins, e.g. https://habitatiq.vercel.app
+    CORS_ALLOWED_ORIGINS = _env_list('CORS_ALLOWED_ORIGINS')
+    # Optional patterns, e.g. ^https://habitatiq-.*\.vercel\.app$ for preview deployments
+    CORS_ALLOWED_ORIGIN_REGEXES = _env_list('CORS_ALLOWED_ORIGIN_REGEXES')
 
 # URL settings
 APPEND_SLASH = False
-
-# Disable debug in production unless explicitly set
-if not os.environ.get('DJANGO_DEBUG'):
-    DEBUG = False
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [

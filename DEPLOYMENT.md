@@ -62,6 +62,7 @@ git push -u origin main
    DJANGO_SECRET_KEY = (generate a secure random key)
    DJANGO_DEBUG = False
    DJANGO_ALLOWED_HOSTS = your-backend.onrender.com
+   CORS_ALLOWED_ORIGINS = https://your-project.vercel.app
    POSTGRES_DB = postgres
    POSTGRES_USER = postgres
    POSTGRES_PASSWORD = (your Supabase password)
@@ -105,12 +106,14 @@ git push -u origin main
 ## Troubleshooting
 
 ### CORS Errors
-If frontend can't reach backend, check in Django settings:
-```python
-CORS_ALLOWED_ORIGINS = [
-    "https://your-project.vercel.app",
-]
+If the frontend can't reach the backend, set `CORS_ALLOWED_ORIGINS` on the backend to your frontend's exact origin (comma-separated for several):
 ```
+CORS_ALLOWED_ORIGINS = https://your-project.vercel.app
+```
+For Vercel preview deployments, add `CORS_ALLOWED_ORIGIN_REGEXES` with a pattern such as `^https://your-project-.*\.vercel\.app$`.
+
+### Backend Won't Start
+With `DJANGO_DEBUG` unset or `False`, the backend refuses to start if `DJANGO_SECRET_KEY` is missing or `DJANGO_ALLOWED_HOSTS` contains `*`. Set both explicitly.
 
 ### Database Not Connected
 Check Render logs for database connection errors. Verify Supabase credentials.

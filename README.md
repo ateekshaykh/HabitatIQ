@@ -153,8 +153,10 @@ Mumbai · Pune · Nashik · Bengaluru · Delhi · Hyderabad · Chennai · Jaipur
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `DJANGO_SECRET_KEY` | Django secret key | Auto-generated |
-| `DJANGO_DEBUG` | Debug mode | `True` |
+| `DJANGO_SECRET_KEY` | Django secret key (required unless debug) | — |
+| `DJANGO_DEBUG` | Debug mode | `False` |
+| `DJANGO_ALLOWED_HOSTS` | Allowed hosts (no `*` in production) | — |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins in production | — |
 | `POSTGRES_DB` | Database name | `habitatiq` |
 | `POSTGRES_USER` | Database user | `postgres` |
 | `POSTGRES_PASSWORD` | Database password | `postgres` |
