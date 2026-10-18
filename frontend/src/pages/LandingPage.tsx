@@ -1,17 +1,25 @@
 import { Link } from 'react-router-dom';
 
 const parameters = [
-  { name: 'Air Quality', weight: 30, desc: 'Live AQI readings, scored so cleaner air ranks higher.' },
-  { name: 'Safety', weight: 25, desc: 'Crime rates normalised across cities for a fair comparison.' },
-  { name: 'Education', weight: 20, desc: 'Literacy levels as a signal of schooling and opportunity.' },
-  { name: 'Climate', weight: 15, desc: 'Temperature comfort across the year.' },
-  { name: 'Crowding', weight: 10, desc: 'Population density and how much room you get to breathe.' },
+  { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, scored so cleaner air ranks higher.' },
+  { name: 'Safety', weight: 25, desc: 'Crime rates from official NCRB data, compared fairly across cities.' },
+  { name: 'Education', weight: 20, desc: 'Literacy rates from Census data, a signal of schooling and opportunity.' },
+  { name: 'Climate', weight: 15, desc: 'Average temperature and weather conditions from Open-Meteo.' },
+  { name: 'Crowding', weight: 10, desc: 'Population density, showing how much room you get to breathe.' },
 ];
 
 const steps = [
-  { title: 'Pick your cities', desc: 'Choose two or more Indian cities you are considering.' },
-  { title: 'See the scores', desc: 'Each city gets a 0–100 livability score with a full breakdown.' },
-  { title: 'Ask the AI', desc: 'Get a plain-language summary or chat for tailored advice.' },
+  { title: 'Ask in plain language', desc: 'Tell us what matters, such as a city for your family or the cleanest air.' },
+  { title: 'AI analysis', desc: 'We score each city on live and official data across five parameters.' },
+  { title: 'Get recommendations', desc: 'Receive a 0–100 livability score with a detailed breakdown per city.' },
+  { title: 'Compare and decide', desc: 'Put cities side by side and read an AI summary to make the call.' },
+];
+
+const exampleQuestions = [
+  'Suggest a city for my family',
+  'Which city has the cleanest air?',
+  'Best cities for retirees',
+  'Compare Mumbai vs Bangalore',
 ];
 
 const LandingPage = () => {
@@ -29,8 +37,8 @@ const LandingPage = () => {
           Find the city that <span className="gradient-text">fits your life</span>
         </h1>
         <p className="text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
-          HabitatIQ scores and compares Indian cities on air quality, safety, education, climate and crowding, so
-          moving decisions rest on data instead of guesswork.
+          HabitatIQ scores and compares Indian cities on air quality, safety, education, climate and crowding, and
+          gives personalised recommendations for your family's needs, so moving decisions rest on data instead of guesswork.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link to="/app" className="btn-primary">Get Started</Link>
@@ -46,7 +54,7 @@ const LandingPage = () => {
       {/* How it works */}
       <section className="relative z-10 px-4 max-w-5xl mx-auto py-16">
         <h2 className="text-3xl font-bold text-center text-slate-900 dark:text-white mb-12">How it works</h2>
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((s, i) => (
             <div key={s.title} className="glass-card p-8">
               <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center mb-4">
@@ -55,6 +63,22 @@ const LandingPage = () => {
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{s.title}</h3>
               <p className="text-slate-600 dark:text-slate-400">{s.desc}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Example questions */}
+      <section className="relative z-10 px-4 max-w-4xl mx-auto py-8 text-center">
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Ask it anything</h2>
+        <div className="flex flex-wrap justify-center gap-3">
+          {exampleQuestions.map((q) => (
+            <Link
+              key={q}
+              to="/chat"
+              className="px-4 py-2 rounded-full text-sm font-medium bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+            >
+              &ldquo;{q}&rdquo;
+            </Link>
           ))}
         </div>
       </section>
@@ -84,6 +108,16 @@ const LandingPage = () => {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Technology */}
+      <section className="relative z-10 px-4 max-w-3xl mx-auto py-16 text-center">
+        <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Built on real data</h2>
+        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+          HabitatIQ combines transparent rule-based scoring with AI-generated insights. Live weather and air quality
+          come from Open-Meteo and are refreshed regularly, while crime and literacy figures come from official
+          government sources, so every recommendation reflects the latest data available.
+        </p>
       </section>
 
       {/* CTA */}
