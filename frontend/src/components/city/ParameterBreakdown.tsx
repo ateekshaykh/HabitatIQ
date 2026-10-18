@@ -16,12 +16,12 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
 
   return (
     <div className="glass-card overflow-hidden">
-      <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+      <div className="px-6 py-4 border-b border-white/40 dark:border-white/10 bg-white/30 dark:bg-white/5">
         <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">Score Breakdown</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-slate-500 dark:text-slate-400">
-          <thead className="text-xs text-slate-700 uppercase bg-slate-50 dark:bg-slate-700/50 dark:text-slate-300">
+          <thead className="text-xs text-slate-700 uppercase bg-white/30 dark:bg-white/5 dark:text-slate-300">
             <tr>
               <th scope="col" className="px-6 py-3">Parameter</th>
               <th scope="col" className="px-6 py-3 text-center">Parameter Score</th>
@@ -31,7 +31,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
           </thead>
           <tbody>
             {parameters.map((param, index) => (
-              <tr key={index} className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+              <tr key={index} className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5 transition-colors">
                 <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white">
                   {param.label}
                   <span className="block text-xs text-slate-500 font-normal">{param.subtitle}</span>
@@ -56,7 +56,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
             ))}
           </tbody>
           <tfoot>
-            <tr className="font-semibold text-slate-900 dark:text-white bg-slate-50 dark:bg-slate-700/50">
+            <tr className="font-semibold text-slate-900 dark:text-white bg-white/30 dark:bg-white/5">
               <th scope="row" className="px-6 py-3 text-base">Total Livability Score</th>
               <td className="px-6 py-3"></td>
               <td className="px-6 py-3 text-center">100%</td>

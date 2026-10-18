@@ -21,7 +21,7 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ progress, label }) => {
           <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{progress}%</span>
         </div>
       )}
-      <div className="w-full bg-slate-200 rounded-full h-2.5 dark:bg-slate-700">
+      <div className="w-full bg-white/40 rounded-full h-2.5 dark:bg-white/10">
         <div className={`h-2.5 rounded-full ${getColorClass(progress)} transition-all duration-1000 ease-out`} style={{ width: `${progress}%` }}></div>
       </div>
     </div>

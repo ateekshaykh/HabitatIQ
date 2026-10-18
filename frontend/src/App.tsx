@@ -25,7 +25,7 @@ function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    <div className="flex flex-col min-h-screen">
       <Navbar showLinks={hasToken || needsAuth === false} />
       <main className="flex-grow pt-16">
         {!isPublic && unknown ? (

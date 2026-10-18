@@ -67,7 +67,7 @@ const CityDetailPage = () => {
           </div>
         </div>
         
-        <div className="z-10 bg-white/50 dark:bg-slate-800/50 p-6 rounded-3xl backdrop-blur-sm border border-slate-200 dark:border-slate-700 shadow-sm">
+        <div className="z-10 glass-subtle p-6 rounded-3xl shadow-sm">
           <ScoreGauge score={city.metrics.livability_score} size={220} />
         </div>
       </div>

@@ -1,7 +1,7 @@
 const Footer = () => {
   return (
     <>
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-auto">
+      <footer className="glass-nav border-b-0 border-t mt-auto">
         <div className="mx-auto w-full max-w-screen-xl p-4 md:flex md:items-center md:justify-between">
           <span className="text-sm text-slate-500 sm:text-center dark:text-slate-400">© 2026 <a href="/" className="hover:underline">HabitatIQ™</a>. All Rights Reserved.
           </span>

@@ -38,7 +38,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
             <h4 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recommendations</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 overflow-x-hidden">
               {message.recommendations.map((rec, idx) => (
-                <div key={idx} className="bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-4 rounded-xl hover:shadow-md transition-shadow overflow-hidden">
+                <div key={idx} className="glass-subtle p-4 rounded-xl hover:shadow-md transition-shadow overflow-hidden">
                   <div className="flex justify-between items-start mb-2 gap-2">
                     <span className="font-bold text-lg text-slate-900 dark:text-white truncate" title={rec.city}>{rec.city}</span>
                     <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 text-xs px-2 py-1 rounded-full font-bold shrink-0">

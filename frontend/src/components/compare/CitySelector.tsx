@@ -48,7 +48,7 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
       <div className="relative">
         <input
           type="text"
-          className="w-full p-4 pl-10 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 dark:bg-slate-800 dark:border-slate-600 dark:placeholder-slate-400 dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500 disabled:opacity-50 transition-all"
+          className="w-full p-4 pl-10 text-sm text-slate-900 glass-input rounded-xl dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500 disabled:opacity-50 transition-all"
           placeholder={selectedCities.length >= 3 ? "Maximum 3 cities selected" : "Search to add a city..."}
           value={searchTerm}
           onChange={(e) => {
@@ -66,14 +66,14 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
       </div>
 
       {isOpen && searchTerm && !loading && (
-        <div className="absolute z-10 w-full mt-1 bg-white rounded-xl shadow-lg dark:bg-slate-800 border border-slate-200 dark:border-slate-700 max-h-60 overflow-y-auto">
+        <div className="absolute z-10 w-full mt-1 glass-menu rounded-xl max-h-60 overflow-y-auto">
           {filteredCities.length > 0 ? (
             <ul className="py-2 text-sm text-slate-700 dark:text-slate-200">
               {filteredCities.map((city) => (
                 <li key={city.id}>
                   <button
                     type="button"
-                    className="inline-flex w-full px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-white text-left"
+                    className="inline-flex w-full px-4 py-2 hover:bg-white/50 dark:hover:bg-white/10 dark:hover:text-white text-left"
                     onClick={() => handleSelect(city.name)}
                   >
                     <div>

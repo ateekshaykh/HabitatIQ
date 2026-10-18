@@ -8,7 +8,7 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
   const needsAuth = !!getToken();
 
   return (
-    <nav className="fixed w-full z-50 top-0 start-0 border-b border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+    <nav className="fixed w-full z-50 top-0 start-0 glass-nav">
       <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
         <Link to="/" className="flex items-center space-x-3 rtl:space-x-reverse">
           <span className="self-center text-2xl font-bold whitespace-nowrap gradient-text">HabitatIQ</span>
@@ -38,7 +38,7 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
           </button>}
         </div>
         {showLinks && <div className={`items-center justify-between w-full md:flex md:w-auto md:order-1 ${isOpen ? 'block' : 'hidden'}`} id="navbar-sticky">
-          <ul className="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-transparent dark:bg-slate-800 md:dark:bg-transparent dark:border-slate-700">
+          <ul className="flex flex-col p-4 md:p-0 mt-4 font-medium rounded-lg glass-subtle md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-transparent md:backdrop-blur-none md:dark:bg-transparent">
             <li>
               <Link to="/app" className="block py-2 px-3 text-slate-900 rounded hover:bg-slate-100 md:hover:bg-transparent md:hover:text-indigo-600 md:p-0 md:dark:hover:text-indigo-400 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-slate-700">Dashboard</Link>
             </li>

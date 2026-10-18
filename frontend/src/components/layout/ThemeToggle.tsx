@@ -6,7 +6,7 @@ const ThemeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+      className="p-2 rounded-full hover:bg-white/50 dark:hover:bg-white/10 transition-colors"
       aria-label="Toggle Dark Mode"
     >
       {theme === 'dark' ? (

@@ -17,14 +17,14 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, loading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md sticky bottom-0">
+    <form onSubmit={handleSubmit} className="p-4 glass-nav border-b-0 border-t sticky bottom-0">
       <div className="max-w-4xl mx-auto relative flex items-center">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about cities, comparisons, or recommendations..."
-          className="w-full pl-6 pr-14 py-4 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-2xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:text-white transition-shadow"
+          className="w-full pl-6 pr-14 py-4 glass-input rounded-2xl shadow-sm transition-shadow"
           disabled={loading}
         />
         <button

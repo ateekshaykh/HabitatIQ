@@ -50,7 +50,7 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] bg-slate-50 dark:bg-slate-900/50">
+    <div className="flex flex-col h-[calc(100vh-4rem)]">
       {messages.length === 0 ? (
         <SuggestedQuestions onSelect={handleSendMessage} />
       ) : (

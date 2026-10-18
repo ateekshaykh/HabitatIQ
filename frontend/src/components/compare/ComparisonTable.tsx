@@ -18,7 +18,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
     <div className="glass-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-slate-500 dark:text-slate-400">
-          <thead className="text-xs text-slate-700 uppercase bg-slate-50/80 dark:bg-slate-800/80 dark:text-slate-300">
+          <thead className="text-xs text-slate-700 uppercase bg-white/30 dark:bg-white/5 dark:text-slate-300">
             <tr>
               <th scope="col" className="px-6 py-4">Parameter</th>
               {cities.map(city => (
@@ -31,7 +31,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
             </tr>
           </thead>
           <tbody>
-            <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-blue-500 rounded-full mr-2"></span>
                 Air Quality (AQI)
@@ -48,7 +48,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 </td>
               ))}
             </tr>
-            <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-orange-500 rounded-full mr-2"></span>
                 Temperature
@@ -64,7 +64,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 </td>
               ))}
             </tr>
-            <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-purple-500 rounded-full mr-2"></span>
                 Population Density
@@ -81,7 +81,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 </td>
               ))}
             </tr>
-            <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
                 Literacy Rate
@@ -98,7 +98,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 </td>
               ))}
             </tr>
-            <tr className="bg-white dark:bg-slate-800 border-b dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+            <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
                 Crime Rate
