@@ -55,3 +55,6 @@ htmlcov/
 *.pid
 # Test database
 test_db.sqlite3
+
+# Local Claude preview config
+.claude/launch.json

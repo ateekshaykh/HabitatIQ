@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import ComparePage from './pages/ComparePage';
 import ChatPage from './pages/ChatPage';
 import CityDetailPage from './pages/CityDetailPage';
+import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './pages/LoginPage';
 import LoadingSpinner from './components/shared/LoadingSpinner';
 import { checkAuthRequired, getToken } from './api/client';
@@ -39,6 +40,7 @@ function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/city/:cityName" element={<CityDetailPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         )}
       </main>
