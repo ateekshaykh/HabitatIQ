@@ -53,10 +53,10 @@ const CityDetailPage = () => {
     <div className="max-w-screen-xl mx-auto p-4 md:p-6 lg:p-8 animate-fade-in-up">
       {/* Hero Section */}
       <div className="glass-card p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
-        <div className="absolute -right-20 -top-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
         
         <div className="z-10 text-center md:text-left">
-          <Link to="/compare" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline mb-2 inline-block">
+          <Link to="/compare" className="text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline mb-2 inline-block">
             &larr; Back to Compare
           </Link>
           <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-2">{city.name}</h1>
@@ -112,9 +112,9 @@ const CityDetailPage = () => {
           <ParameterBreakdown breakdown={city.score_breakdown} />
         </div>
         <div className="lg:col-span-1">
-          <div className="glass-card p-6 h-full border-t-4 border-t-purple-500">
+          <div className="glass-card p-6 h-full border-t-4 border-t-teal-500">
             <div className="flex items-center gap-3 mb-4">
-              <div className="bg-purple-100 dark:bg-purple-900/50 p-2 rounded-lg text-purple-600 dark:text-purple-400">
+              <div className="bg-teal-100 dark:bg-teal-900/50 p-2 rounded-lg text-teal-700 dark:text-teal-400">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">AI Analysis</h3>
@@ -124,7 +124,7 @@ const CityDetailPage = () => {
               
               <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
                 <h4 className="font-semibold text-slate-800 dark:text-slate-200 mb-2">Want to know more?</h4>
-                <Link to="/chat" className="text-sm text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center">
+                <Link to="/chat" className="text-sm text-emerald-700 dark:text-emerald-400 font-medium hover:underline flex items-center">
                   Ask HabitatIQ about {city.name}
                   <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
                 </Link>

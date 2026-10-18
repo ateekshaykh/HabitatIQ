@@ -49,7 +49,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
                 <td className="px-6 py-4 text-center">
                   {param.weight}%
                 </td>
-                <td className="px-6 py-4 text-center font-semibold text-indigo-600 dark:text-indigo-400">
+                <td className="px-6 py-4 text-center font-semibold text-emerald-700 dark:text-emerald-400">
                   +{param.contribution}
                 </td>
               </tr>
@@ -60,7 +60,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
               <th scope="row" className="px-6 py-3 text-base">Total Livability Score</th>
               <td className="px-6 py-3"></td>
               <td className="px-6 py-3 text-center">100%</td>
-              <td className="px-6 py-3 text-center text-lg text-indigo-600 dark:text-indigo-400">
+              <td className="px-6 py-3 text-center text-lg text-emerald-700 dark:text-emerald-400">
                 {parameters.reduce((acc, curr) => acc + curr.contribution, 0)}
               </td>
             </tr>

@@ -84,13 +84,14 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
 
   const labels = ['AQI Score', 'Crime Score', 'Literacy Score', 'Temp Score', 'Density Score'];
 
+  // Brand green first, then blue and amber so the three cities stay easy to tell apart.
   const colors = isDark ? [
-    { bg: 'rgba(99, 102, 241, 0.8)', border: 'rgb(99, 102, 241)' }, // Indigo
     { bg: 'rgba(16, 185, 129, 0.8)', border: 'rgb(16, 185, 129)' }, // Emerald
+    { bg: 'rgba(59, 130, 246, 0.8)', border: 'rgb(59, 130, 246)' }, // Blue
     { bg: 'rgba(245, 158, 11, 0.8)', border: 'rgb(245, 158, 11)' }, // Amber
   ] : [
-    { bg: 'rgba(79, 70, 229, 0.9)', border: 'rgb(79, 70, 229)' }, // Indigo darker for light
-    { bg: 'rgba(5, 150, 105, 0.9)', border: 'rgb(5, 150, 105)' }, // Emerald darker
+    { bg: 'rgba(5, 150, 105, 0.9)', border: 'rgb(5, 150, 105)' }, // Emerald darker for light
+    { bg: 'rgba(37, 99, 235, 0.9)', border: 'rgb(37, 99, 235)' }, // Blue darker
     { bg: 'rgba(217, 119, 6, 0.9)', border: 'rgb(217, 119, 6)' }, // Amber darker
   ];
 

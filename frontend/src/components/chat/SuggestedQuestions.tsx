@@ -16,8 +16,8 @@ const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({ onSelect }) => 
 
   return (
     <div className="flex flex-col items-center justify-center h-full p-8 text-center animate-fade-in-up">
-      <div className="bg-indigo-100 dark:bg-indigo-900/30 p-4 rounded-full mb-6">
-        <svg className="w-12 h-12 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <div className="bg-emerald-100 dark:bg-emerald-900/30 p-4 rounded-full mb-6">
+        <svg className="w-12 h-12 text-emerald-700 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
         </svg>
       </div>
@@ -31,7 +31,7 @@ const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({ onSelect }) => 
           <button
             key={idx}
             onClick={() => onSelect(q)}
-            className="glass-card px-4 py-3 text-sm text-left text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+            className="glass-card px-4 py-3 text-sm text-left text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-700 transition-colors"
           >
             {q}
           </button>

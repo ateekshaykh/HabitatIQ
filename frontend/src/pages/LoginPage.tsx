@@ -45,10 +45,10 @@ const LoginPage = () => {
   }, [code, loading]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">
       {/* Background effects - smaller on mobile */}
-      <div className="absolute top-[10%] -left-16 w-48 h-48 md:w-96 md:h-96 bg-indigo-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>
-      <div className="absolute bottom-[10%] -right-16 w-48 h-48 md:w-96 md:h-96 bg-purple-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>
+      <div className="absolute top-[10%] -left-16 w-48 h-48 md:w-96 md:h-96 bg-emerald-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>
+      <div className="absolute bottom-[10%] -right-16 w-48 h-48 md:w-96 md:h-96 bg-teal-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>
       
       <div className="relative z-10 w-full max-w-sm sm:max-w-md">
         <div className="bg-slate-800/80 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-lg p-6 sm:p-8">
@@ -63,7 +63,7 @@ const LoginPage = () => {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Access Code"
-              className="w-full px-4 py-3 sm:py-4 bg-slate-800/50 border border-slate-600 rounded-lg sm:rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-base sm:text-lg"
+              className="w-full px-4 py-3 sm:py-4 bg-slate-800/50 border border-slate-600 rounded-lg sm:rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all text-base sm:text-lg"
               disabled={loading}
               autoFocus
               autoComplete="off"
@@ -78,7 +78,7 @@ const LoginPage = () => {
             <button
               type="submit"
               disabled={loading || !code.trim()}
-              className="w-full py-3 sm:py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold rounded-lg sm:rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-base sm:text-lg"
+              className="w-full py-3 sm:py-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold rounded-lg sm:rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-base sm:text-lg"
             >
               {loading ? (
                 <svg className="animate-spin h-5 w-5 sm:h-6 sm:w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

@@ -12,7 +12,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md">
+        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md">
           {message.content}
         </div>
       </div>
@@ -23,7 +23,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
     <div className="flex justify-start">
       <div className="glass-card p-6 rounded-2xl rounded-tl-sm max-w-[85%] w-full">
         <div className="flex items-center gap-3 mb-4 border-b border-slate-100 dark:border-slate-700/50 pb-3">
-          <div className="bg-indigo-100 dark:bg-indigo-900/50 p-2 rounded-lg text-indigo-600 dark:text-indigo-400">
+          <div className="bg-emerald-100 dark:bg-emerald-900/50 p-2 rounded-lg text-emerald-700 dark:text-emerald-400">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
           </div>
           <span className="font-semibold text-slate-800 dark:text-slate-200">HabitatIQ</span>
@@ -73,7 +73,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
                 <button
                   key={idx}
                   onClick={() => onFollowUpClick(q)}
-                  className="text-xs px-3 py-1.5 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors border border-indigo-100 dark:border-indigo-800"
+                  className="text-xs px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors border border-emerald-100 dark:border-emerald-800"
                 >
                   {q}
                 </button>

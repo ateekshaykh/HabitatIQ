@@ -32,11 +32,11 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
     <div className="w-full relative">
       <div className="flex flex-wrap gap-2 mb-3">
         {selectedCities.map(city => (
-          <span key={city} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">
+          <span key={city} className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-300">
             {city}
             <button
               type="button"
-              className="ml-2 inline-flex items-center p-0.5 rounded-full text-indigo-400 hover:bg-indigo-200 hover:text-indigo-900 dark:hover:bg-indigo-800 dark:hover:text-indigo-200 transition-colors"
+              className="ml-2 inline-flex items-center p-0.5 rounded-full text-emerald-400 hover:bg-emerald-200 hover:text-emerald-900 dark:hover:bg-emerald-800 dark:hover:text-emerald-200 transition-colors"
               onClick={() => handleRemove(city)}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -48,7 +48,7 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
       <div className="relative">
         <input
           type="text"
-          className="w-full p-4 pl-10 text-sm text-slate-900 glass-input rounded-xl dark:text-white dark:focus:ring-indigo-500 dark:focus:border-indigo-500 disabled:opacity-50 transition-all"
+          className="w-full p-4 pl-10 text-sm text-slate-900 glass-input rounded-xl dark:text-white dark:focus:ring-emerald-500 dark:focus:border-emerald-500 disabled:opacity-50 transition-all"
           placeholder={selectedCities.length >= 3 ? "Maximum 3 cities selected" : "Search to add a city..."}
           value={searchTerm}
           onChange={(e) => {

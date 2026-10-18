@@ -23,7 +23,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               <th scope="col" className="px-6 py-4">Parameter</th>
               {cities.map(city => (
                 <th key={city.id} scope="col" className="px-6 py-4 text-center text-lg">
-                  <Link to={`/city/${city.name}`} className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                  <Link to={`/city/${city.name}`} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
                     {city.name}
                   </Link>
                 </th>
@@ -66,7 +66,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
             </tr>
             <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
-                <span className="w-3 h-3 bg-purple-500 rounded-full mr-2"></span>
+                <span className="w-3 h-3 bg-violet-500 rounded-full mr-2"></span>
                 Population Density
                 <span className="text-xs text-slate-500 ml-1" title="People per square kilometer">/km²</span>
               </th>
@@ -117,7 +117,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
             </tr>
           </tbody>
           <tfoot>
-            <tr className="bg-indigo-50/50 dark:bg-indigo-900/20">
+            <tr className="bg-emerald-50/50 dark:bg-emerald-900/20">
               <th scope="row" className="px-6 py-6 font-bold text-lg text-slate-900 whitespace-nowrap dark:text-white">
                 FINAL LIVABILITY SCORE
               </th>

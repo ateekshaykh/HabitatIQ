@@ -25,12 +25,12 @@ const exampleQuestions = [
 const LandingPage = () => {
   return (
     <div className="relative overflow-hidden">
-      <div className="absolute top-0 -left-40 w-96 h-96 bg-indigo-500/30 rounded-full filter blur-3xl opacity-70" />
-      <div className="absolute top-40 -right-40 w-96 h-96 bg-purple-500/30 rounded-full filter blur-3xl opacity-70" />
+      <div className="absolute top-0 -left-40 w-96 h-96 bg-emerald-500/30 rounded-full filter blur-3xl opacity-70" />
+      <div className="absolute top-40 -right-40 w-96 h-96 bg-teal-500/30 rounded-full filter blur-3xl opacity-70" />
 
       {/* Hero */}
       <section className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-24 pb-20">
-        <span className="inline-block mb-6 px-4 py-1.5 rounded-full text-sm font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+        <span className="inline-block mb-6 px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
           AI-powered city decision support
         </span>
         <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-slate-900 dark:text-white">
@@ -57,7 +57,7 @@ const LandingPage = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((s, i) => (
             <div key={s.title} className="glass-card p-8">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center mb-4">
                 {i + 1}
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{s.title}</h3>
@@ -75,7 +75,7 @@ const LandingPage = () => {
             <Link
               key={q}
               to="/chat"
-              className="px-4 py-2 rounded-full text-sm font-medium bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+              className="px-4 py-2 rounded-full text-sm font-medium bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
             >
               &ldquo;{q}&rdquo;
             </Link>
@@ -96,11 +96,11 @@ const LandingPage = () => {
             <div key={p.name}>
               <div className="flex justify-between mb-1">
                 <span className="font-semibold text-slate-900 dark:text-white">{p.name}</span>
-                <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400">{p.weight}%</span>
+                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{p.weight}%</span>
               </div>
               <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 mb-2">
                 <div
-                  className="h-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                  className="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
                   style={{ width: `${p.weight * (100 / 30)}%` }}
                 />
               </div>
