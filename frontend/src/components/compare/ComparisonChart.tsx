@@ -51,7 +51,7 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
         position: 'top' as const,
         labels: {
           color: textColor,
-          font: { family: "'Inter', sans-serif", size: 13, weight: 500 }
+          font: { family: "'Outfit', sans-serif", size: 13, weight: 500 }
         },
       },
       title: {
@@ -73,11 +73,11 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
         beginAtZero: true,
         max: 100,
         grid: { color: gridColor },
-        ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+        ticks: { color: textColor, font: { family: "'Outfit', sans-serif" } }
       },
       x: {
         grid: { display: false },
-        ticks: { color: textColor, font: { family: "'Inter', sans-serif" } }
+        ticks: { color: textColor, font: { family: "'Outfit', sans-serif" } }
       },
     },
   };
