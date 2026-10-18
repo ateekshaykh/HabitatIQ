@@ -48,7 +48,7 @@ export const fetchCityCount = async (): Promise<number> => {
 };
 
 export const fetchCityDetail = async (cityName: string): Promise<CityDetail> => {
-  const response = await apiClient.get<CityDetail>(`/city/${cityName}/`);
+  const response = await apiClient.get<CityDetail>(`/city/${encodeURIComponent(cityName)}/`);
   return response.data;
 };
 

@@ -5,6 +5,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from core.auth import issue_token
+from core.models import City, LivabilityMetrics
 from core.throttles import ChatBurstThrottle
 
 
@@ -85,3 +86,22 @@ class ChatThrottleTests(TestCase):
     def test_overlong_chat_message_rejected(self):
         res = self.client.post('/api/ai/chat/', {'message': 'x' * 501}, format='json')
         self.assertEqual(res.status_code, 400)
+
+
+@override_settings(ACCESS_CODE='')
+class CityLookupEncodingTests(TestCase):
+    """The frontend percent-encodes city names in the path (encodeURIComponent)."""
+
+    @patch('services.data_service._refresh_metrics_if_needed')
+    def test_city_with_space_and_punctuation_is_found_via_encoded_path(self, _refresh):
+        city = City.objects.create(name='Navi Mumbai & Co.', state='Maharashtra', latitude=19.03, longitude=73.0)
+        LivabilityMetrics.objects.create(
+            city=city, aqi=90, avg_temperature=28, population_density=5000,
+            literacy_rate=90, crime_rate=300, livability_score=70,
+        )
+        res = APIClient().get('/api/city/Navi%20Mumbai%20%26%20Co./')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data['name'], 'Navi Mumbai & Co.')
+
+    def test_unknown_city_returns_404(self):
+        self.assertEqual(APIClient().get('/api/city/Nowhere%20Land/').status_code, 404)

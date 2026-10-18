@@ -23,7 +23,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               <th scope="col" className="px-6 py-4">Parameter</th>
               {cities.map(city => (
                 <th key={city.id} scope="col" className="px-6 py-4 text-center text-lg">
-                  <Link to={`/city/${city.name}`} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                  <Link to={`/city/${encodeURIComponent(city.name)}`} className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
                     {city.name}
                   </Link>
                 </th>
