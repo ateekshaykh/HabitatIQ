@@ -67,7 +67,7 @@ export const verifyAccessCode = async (code: string): Promise<{valid: boolean; t
   return response.data;
 };
 
-export const checkAuthRequired = async (): Promise<{required: boolean}> => {
+export const checkAuthRequired = async (): Promise<{required: boolean; authenticated: boolean}> => {
   const response = await apiClient.get('/auth/verify/');
   return response.data;
 };

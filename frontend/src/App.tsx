@@ -10,16 +10,17 @@ import CityDetailPage from './pages/CityDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import LoginPage from './pages/LoginPage';
 import LoadingSpinner from './components/shared/LoadingSpinner';
-import { checkAuthRequired, getToken } from './api/client';
+import { checkAuthRequired, clearToken } from './api/client';
+
+type AuthState = { required: boolean; authenticated: boolean };
 
 // The landing page is public; every other route requires the access code when one is configured.
-function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
+function AppRoutes({ auth }: { auth: AuthState | null }) {
   const { pathname } = useLocation();
-  const hasToken = !!getToken();
-  const locked = needsAuth === true && !hasToken;
-  // Until the check returns, only a stored token is trusted to show protected content.
-  const unknown = needsAuth === null && !hasToken;
   const isPublic = pathname === '/';
+  // Protected pages wait for the server to confirm the stored token, so a stale token never flashes the app.
+  const checking = auth === null;
+  const locked = auth !== null && !auth.authenticated;
 
   if (!isPublic && locked) {
     return <LoginPage />;
@@ -27,9 +28,9 @@ function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Navbar showLinks={hasToken || needsAuth === false} />
+      <Navbar showLinks={auth?.authenticated ?? false} />
       <main className="flex-grow pt-16">
-        {!isPublic && unknown ? (
+        {!isPublic && checking ? (
           <div className="min-h-[60vh] flex items-center justify-center">
             <LoadingSpinner />
           </div>
@@ -50,18 +51,21 @@ function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
 }
 
 function App() {
-  const [needsAuth, setNeedsAuth] = useState<boolean | null>(null);
+  const [auth, setAuth] = useState<AuthState | null>(null);
 
   useEffect(() => {
     checkAuthRequired()
-      .then(({ required }) => setNeedsAuth(required))
+      .then((result) => {
+        if (result.required && !result.authenticated) clearToken();
+        setAuth(result);
+      })
       // If the API is unreachable, fail open: the backend still enforces access on data requests.
-      .catch(() => setNeedsAuth(false));
+      .catch(() => setAuth({ required: false, authenticated: true }));
   }, []);
 
   return (
     <Router>
-      <AppRoutes needsAuth={needsAuth} />
+      <AppRoutes auth={auth} />
     </Router>
   );
 }

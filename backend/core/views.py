@@ -7,7 +7,7 @@ from .serializers import ChatRequestSerializer
 from services.data_service import get_all_cities, search_cities, get_city, get_comparison_data
 from services.ai_agent import process_chat_message
 from services.scoring_engine import generate_comparison_summary
-from .auth import AccessCodeThrottle, code_matches, issue_token
+from .auth import AccessCodeThrottle, code_matches, issue_token, request_has_valid_token
 from .throttles import ChatBurstThrottle, ChatDailyThrottle
 from .models import ComparisonHistory, City, UserQuery
 
@@ -101,6 +101,7 @@ class AuthVerifyView(APIView):
         return Response({"valid": False, "message": "Invalid access code"}, status=status.HTTP_401_UNAUTHORIZED)
 
     def get(self, request):
-        """Check if authentication is required."""
+        """Report whether an access code is required and whether the caller's token already satisfies it."""
         requires_auth = bool(settings.ACCESS_CODE)
-        return Response({"required": requires_auth}, status=status.HTTP_200_OK)
+        authenticated = not requires_auth or request_has_valid_token(request)
+        return Response({"required": requires_auth, "authenticated": authenticated}, status=status.HTTP_200_OK)

@@ -45,6 +45,15 @@ class AccessControlTests(TestCase):
         res = self.client.get('/api/auth/verify/')
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.data['required'])
+        self.assertFalse(res.data['authenticated'])
+
+    def test_probe_reports_valid_token_as_authenticated(self):
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {issue_token()}')
+        self.assertTrue(self.client.get('/api/auth/verify/').data['authenticated'])
+
+    def test_probe_reports_bad_token_as_unauthenticated(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer stale-token')
+        self.assertFalse(self.client.get('/api/auth/verify/').data['authenticated'])
 
     def test_code_attempts_are_throttled(self):
         for _ in range(10):
