@@ -43,7 +43,7 @@ const CityDetailPage = () => {
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">City Not Found</h2>
           <p className="text-slate-600 dark:text-slate-400 mb-6">{error || 'Could not find data for this city.'}</p>
-          <Link to="/" className="btn-primary inline-block">Return Home</Link>
+          <Link to="/app" className="btn-primary inline-block">Back to Dashboard</Link>
         </div>
       </div>
     );
