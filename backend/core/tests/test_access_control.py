@@ -1,8 +1,11 @@
+from unittest.mock import patch
+
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from core.auth import issue_token
+from core.throttles import ChatBurstThrottle
 
 
 @override_settings(ACCESS_CODE='s3cret')
@@ -54,3 +57,22 @@ class AccessControlTests(TestCase):
 class NoAccessCodeTests(TestCase):
     def test_open_when_no_code_configured(self):
         self.assertEqual(APIClient().get('/api/cities/count/').status_code, 200)
+
+
+@override_settings(ACCESS_CODE='')
+class ChatThrottleTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+
+    @patch('core.views.process_chat_message', return_value={'message': 'hi', 'intent': 'general_question',
+                                                           'data': {}, 'recommendations': [], 'follow_up_questions': []})
+    def test_chat_is_rate_limited_per_ip(self, _mock):
+        with patch.dict(ChatBurstThrottle.THROTTLE_RATES, {'chat_burst': '3/min'}):
+            codes = [self.client.post('/api/ai/chat/', {'message': 'hello'}, format='json').status_code
+                     for _ in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+
+    def test_overlong_chat_message_rejected(self):
+        res = self.client.post('/api/ai/chat/', {'message': 'x' * 501}, format='json')
+        self.assertEqual(res.status_code, 400)

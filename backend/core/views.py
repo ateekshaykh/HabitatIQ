@@ -8,6 +8,7 @@ from services.data_service import get_all_cities, search_cities, get_city, get_c
 from services.ai_agent import process_chat_message
 from services.scoring_engine import generate_comparison_summary
 from .auth import AccessCodeThrottle, code_matches, issue_token
+from .throttles import ChatBurstThrottle, ChatDailyThrottle
 from .models import ComparisonHistory, City, UserQuery
 
 class CityListView(APIView):
@@ -56,6 +57,8 @@ class CompareView(APIView):
         }, status=status.HTTP_200_OK)
 
 class AIChatView(APIView):
+    throttle_classes = [ChatBurstThrottle, ChatDailyThrottle]
+
     def post(self, request):
         import logging
         serializer = ChatRequestSerializer(data=request.data)

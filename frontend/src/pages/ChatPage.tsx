@@ -35,12 +35,15 @@ const ChatPage = () => {
       };
       
       setMessages(prev => [...prev, assistantMsg]);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Chat error:", error);
+      const rateLimited = error.response?.status === 429;
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: "I'm sorry, I encountered an error while processing your request. Please try again.",
+        content: rateLimited
+          ? "You're sending messages too quickly. Please wait a moment and try again."
+          : "I'm sorry, I encountered an error while processing your request. Please try again.",
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMsg]);

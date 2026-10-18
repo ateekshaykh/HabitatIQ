@@ -152,7 +152,12 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['core.auth.HasAccessToken'],
     'DEFAULT_THROTTLE_RATES': {
         'access_code': os.environ.get('ACCESS_CODE_THROTTLE', '10/min'),
+        'chat_burst': os.environ.get('CHAT_THROTTLE_BURST', '20/min'),
+        'chat_daily': os.environ.get('CHAT_THROTTLE_DAILY', '300/day'),
     },
+    # Number of trusted reverse proxies in front of the app (Render adds one). Throttles read the
+    # client IP from X-Forwarded-For using this count, so clients cannot dodge limits by spoofing it.
+    'NUM_PROXIES': int(os.environ.get('THROTTLE_NUM_PROXIES', '0' if DEBUG else '1')),
 }
 
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')

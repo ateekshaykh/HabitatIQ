@@ -22,7 +22,7 @@ class CityDetailSerializer(serializers.Serializer):
     ai_explanation = serializers.CharField()
 
 class ChatRequestSerializer(serializers.Serializer):
-    message = serializers.CharField()
+    message = serializers.CharField(max_length=500)
 
 class ChatResponseSerializer(serializers.Serializer):
     message = serializers.CharField()
