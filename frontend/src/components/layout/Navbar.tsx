@@ -3,7 +3,7 @@ import ThemeToggle from './ThemeToggle';
 import { useState } from 'react';
 import { logout, getToken } from '../../api/client';
 
-const Navbar = () => {
+const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const needsAuth = !!getToken();
 
@@ -23,7 +23,7 @@ const Navbar = () => {
             </button>
           )}
           <ThemeToggle />
-          <button 
+          {showLinks && <button 
             data-collapse-toggle="navbar-sticky" 
             type="button" 
             className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-slate-500 rounded-lg md:hidden hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-200 dark:text-slate-400 dark:hover:bg-slate-700 dark:focus:ring-slate-600" 
@@ -35,13 +35,10 @@ const Navbar = () => {
             <svg className="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
                 <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M1 1h15M1 7h15M1 13h15"/>
             </svg>
-          </button>
+          </button>}
         </div>
-        <div className={`items-center justify-between w-full md:flex md:w-auto md:order-1 ${isOpen ? 'block' : 'hidden'}`} id="navbar-sticky">
+        {showLinks && <div className={`items-center justify-between w-full md:flex md:w-auto md:order-1 ${isOpen ? 'block' : 'hidden'}`} id="navbar-sticky">
           <ul className="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 md:bg-transparent dark:bg-slate-800 md:dark:bg-transparent dark:border-slate-700">
-            <li>
-              <Link to="/" className="block py-2 px-3 text-slate-900 rounded hover:bg-slate-100 md:hover:bg-transparent md:hover:text-indigo-600 md:p-0 md:dark:hover:text-indigo-400 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-slate-700">Home</Link>
-            </li>
             <li>
               <Link to="/app" className="block py-2 px-3 text-slate-900 rounded hover:bg-slate-100 md:hover:bg-transparent md:hover:text-indigo-600 md:p-0 md:dark:hover:text-indigo-400 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-slate-700">Dashboard</Link>
             </li>
@@ -52,7 +49,7 @@ const Navbar = () => {
               <Link to="/chat" className="block py-2 px-3 text-slate-900 rounded hover:bg-slate-100 md:hover:bg-transparent md:hover:text-indigo-600 md:p-0 md:dark:hover:text-indigo-400 dark:text-white dark:hover:bg-slate-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-slate-700">Ask AI</Link>
             </li>
           </ul>
-        </div>
+        </div>}
       </div>
     </nav>
   );

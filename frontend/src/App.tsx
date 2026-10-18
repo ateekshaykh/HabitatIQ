@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -11,9 +11,44 @@ import LoginPage from './pages/LoginPage';
 import LoadingSpinner from './components/shared/LoadingSpinner';
 import { checkAuthRequired, getToken } from './api/client';
 
+// The landing page is public; every other route requires the access code when one is configured.
+function AppRoutes({ needsAuth }: { needsAuth: boolean | null }) {
+  const { pathname } = useLocation();
+  const hasToken = !!getToken();
+  const locked = needsAuth === true && !hasToken;
+  // Until the check returns, only a stored token is trusted to show protected content.
+  const unknown = needsAuth === null && !hasToken;
+  const isPublic = pathname === '/';
+
+  if (!isPublic && locked) {
+    return <LoginPage />;
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+      <Navbar showLinks={hasToken || needsAuth === false} />
+      <main className="flex-grow pt-16">
+        {!isPublic && unknown ? (
+          <div className="min-h-[60vh] flex items-center justify-center">
+            <LoadingSpinner />
+          </div>
+        ) : (
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/app" element={<HomePage />} />
+            <Route path="/compare" element={<ComparePage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/city/:cityName" element={<CityDetailPage />} />
+          </Routes>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function App() {
   const [needsAuth, setNeedsAuth] = useState<boolean | null>(null);
-  const hasToken = !!getToken();
 
   useEffect(() => {
     checkAuthRequired()
@@ -22,35 +57,9 @@ function App() {
       .catch(() => setNeedsAuth(false));
   }, []);
 
-  // With a stored token, render straight away (a rejected token triggers logout in the API client).
-  // Without one, wait for the check so protected content never flashes before the login page.
-  if (!hasToken && needsAuth === null) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
-        <LoadingSpinner />
-      </div>
-    );
-  }
-
-  if (needsAuth === true && !hasToken) {
-    return <LoginPage />;
-  }
-
   return (
     <Router>
-      <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
-        <Navbar />
-        <main className="flex-grow pt-16">
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/app" element={<HomePage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/chat" element={<ChatPage />} />
-            <Route path="/city/:cityName" element={<CityDetailPage />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+      <AppRoutes needsAuth={needsAuth} />
     </Router>
   );
 }

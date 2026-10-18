@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { verifyAccessCode, setToken } from '../api/client';
 
 const LoginPage = () => {
@@ -91,7 +92,10 @@ const LoginPage = () => {
           </form>
         </div>
 
-        <p className="text-center text-slate-500 text-xs sm:text-sm mt-6">
+        <p className="text-center mt-6">
+          <Link to="/" className="text-sm text-slate-400 hover:text-white transition-colors">&larr; Back to home</Link>
+        </p>
+        <p className="text-center text-slate-500 text-xs sm:text-sm mt-3">
           © 2026 HabitatIQ™
         </p>
       </div>
