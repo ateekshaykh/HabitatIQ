@@ -1,30 +1,21 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { fetchCityCount } from '../api/client';
+import { citiesQuery, useCityCount } from '../hooks/useCities';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const HomePage = () => {
   useDocumentTitle('Dashboard');
-  const [cityCount, setCityCount] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const queryClient = useQueryClient();
+  const { data, isFetching, isError, refetch } = useCityCount();
+  const cityCount = data ?? 0;
+  const loading = isFetching && data === undefined;
+  const failed = isError && !isFetching;
 
-  const loadCityCount = useCallback(async () => {
-    setLoading(true);
-    setFailed(false);
-    try {
-      setCityCount(await fetchCityCount());
-    } catch {
-      setCityCount(0);
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
+  // Compare is the usual next step, so warm its city list while the user reads the dashboard.
   useEffect(() => {
-    loadCityCount();
-  }, [loadCityCount]);
+    queryClient.prefetchQuery(citiesQuery());
+  }, [queryClient]);
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center overflow-hidden">
@@ -81,7 +72,7 @@ const HomePage = () => {
           ) : failed ? (
             <>
               Couldn&apos;t reach the server.
-              <button type="button" onClick={loadCityCount} className="ml-2 font-semibold underline text-emerald-700 dark:text-emerald-400">
+              <button type="button" onClick={() => refetch()} className="ml-2 font-semibold underline text-emerald-700 dark:text-emerald-400">
                 Retry
               </button>
             </>

@@ -1,38 +1,18 @@
-import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ScoreGauge from '../components/city/ScoreGauge';
 import MetricsCard from '../components/city/MetricsCard';
 import ParameterBreakdown from '../components/city/ParameterBreakdown';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
-import { fetchCityDetail } from '../api/client';
+import { useCityDetail } from '../hooks/useCities';
 import { getErrorMessage } from '../api/errors';
-import { CityDetail } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const CityDetailPage = () => {
   const { cityName } = useParams<{ cityName: string }>();
-  const [city, setCity] = useState<CityDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: city, isPending: loading, error: queryError } = useCityDetail(cityName);
+  const error = queryError ? getErrorMessage(queryError, 'Failed to load city details') : null;
 
   useDocumentTitle(error ? 'City not found' : city?.name ?? 'City details');
-
-  useEffect(() => {
-    const loadCity = async () => {
-      if (!cityName) return;
-      try {
-        setLoading(true);
-        const data = await fetchCityDetail(cityName);
-        setCity(data);
-      } catch (err: unknown) {
-        setError(getErrorMessage(err, 'Failed to load city details'));
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadCity();
-  }, [cityName]);
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>;

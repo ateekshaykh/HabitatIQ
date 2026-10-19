@@ -36,19 +36,19 @@ apiClient.interceptors.response.use(
   }
 );
 
-export const fetchCities = async (search?: string): Promise<City[]> => {
+export const fetchCities = async (search?: string, signal?: AbortSignal): Promise<City[]> => {
   const params = search ? { search } : {};
-  const response = await apiClient.get<City[]>('/cities/', { params });
+  const response = await apiClient.get<City[]>('/cities/', { params, signal });
   return response.data;
 };
 
-export const fetchCityCount = async (): Promise<number> => {
-  const response = await apiClient.get<{count: number}>('/cities/count/');
+export const fetchCityCount = async (signal?: AbortSignal): Promise<number> => {
+  const response = await apiClient.get<{count: number}>('/cities/count/', { signal });
   return response.data.count;
 };
 
-export const fetchCityDetail = async (cityName: string): Promise<CityDetail> => {
-  const response = await apiClient.get<CityDetail>(`/city/${encodeURIComponent(cityName)}/`);
+export const fetchCityDetail = async (cityName: string, signal?: AbortSignal): Promise<CityDetail> => {
+  const response = await apiClient.get<CityDetail>(`/city/${encodeURIComponent(cityName)}/`, { signal });
   return response.data;
 };
 

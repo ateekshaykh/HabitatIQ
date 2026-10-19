@@ -1,29 +1,34 @@
-import { useState, useEffect, useCallback } from 'react';
-import { fetchCities } from '../api/client';
+import { useQuery } from '@tanstack/react-query';
+import { fetchCities, fetchCityCount, fetchCityDetail } from '../api/client';
 import { getErrorMessage } from '../api/errors';
-import { City } from '../types';
 
-export const useCities = (initialSearch: string = '') => {
-  const [cities, setCities] = useState<City[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+// Shared query keys so every page reads from, and warms, the same cache entries.
+export const citiesQuery = (search = '') => ({
+  queryKey: ['cities', search] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchCities(search, signal),
+});
 
-  const fetchCitiesData = useCallback(async (search: string = '') => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await fetchCities(search);
-      setCities(data);
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch cities'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+export const cityCountQuery = () => ({
+  queryKey: ['city-count'] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchCityCount(signal),
+});
 
-  useEffect(() => {
-    fetchCitiesData(initialSearch);
-  }, [fetchCitiesData, initialSearch]);
+export const cityDetailQuery = (name: string) => ({
+  queryKey: ['city', name.toLowerCase()] as const,
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchCityDetail(name, signal),
+});
 
-  return { cities, loading, error, refetch: fetchCitiesData };
+export const useCities = (search = '') => {
+  const query = useQuery(citiesQuery(search));
+  return {
+    cities: query.data ?? [],
+    loading: query.isPending,
+    error: query.isError ? getErrorMessage(query.error, 'Failed to fetch cities') : null,
+    refetch: query.refetch,
+  };
 };
+
+export const useCityCount = () => useQuery(cityCountQuery());
+
+export const useCityDetail = (name: string | undefined) =>
+  useQuery({ ...cityDetailQuery(name ?? ''), enabled: !!name });
