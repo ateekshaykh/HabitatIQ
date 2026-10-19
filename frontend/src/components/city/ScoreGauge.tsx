@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getScoreBand } from '../../utils/scoreBand';
 
 interface ScoreGaugeProps {
   score: number;
@@ -26,12 +27,8 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 200 }) => {
     return () => clearInterval(timer);
   }, [score]);
 
-  const getColor = (val: number) => {
-    if (val >= 80) return '#22c55e'; // green-500
-    if (val >= 60) return '#34d399'; // emerald-400
-    if (val >= 40) return '#eab308'; // yellow-500
-    return '#ef4444'; // red-500
-  };
+  const band = getScoreBand(score);
+  const animatedBand = getScoreBand(currentScore);
 
   const strokeWidth = size * 0.08;
   const radius = (size - strokeWidth) / 2;
@@ -39,8 +36,13 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 200 }) => {
   const strokeDashoffset = circumference - (currentScore / 100) * circumference;
 
   return (
-    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg className="transform -rotate-90 w-full h-full">
+    <div
+      className="relative flex items-center justify-center"
+      style={{ width: size, height: size }}
+      role="img"
+      aria-label={`Livability score ${score} out of 100: ${band.label}`}
+    >
+      <svg className="transform -rotate-90 w-full h-full" aria-hidden="true">
         {/* Background Circle */}
         <circle
           cx={size / 2}
@@ -56,22 +58,23 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 200 }) => {
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={getColor(currentScore)}
+          stroke="currentColor"
           strokeWidth={strokeWidth}
           fill="transparent"
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
-          className="transition-all duration-300 ease-out"
+          className={`transition-all duration-300 ease-out ${animatedBand.text}`}
           strokeLinecap="round"
         />
       </svg>
-      <div className="absolute flex flex-col items-center justify-center text-center">
-        <span className="text-5xl font-bold text-slate-800 dark:text-white" style={{ color: getColor(currentScore) }}>
+      <div className="absolute flex flex-col items-center justify-center text-center" aria-hidden="true">
+        <span className={`text-5xl font-bold ${animatedBand.text}`}>
           {currentScore}
         </span>
         <span className="text-xs uppercase tracking-widest font-semibold text-slate-500 dark:text-slate-400 mt-1">
           Livability
         </span>
+        <span className={`mt-2 px-3 py-0.5 rounded-full text-xs font-bold ${band.badge}`}>{band.label}</span>
       </div>
     </div>
   );

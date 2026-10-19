@@ -5,6 +5,7 @@ import ParameterBreakdown from '../components/city/ParameterBreakdown';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { useCityDetail } from '../hooks/useCities';
 import { getErrorMessage } from '../api/errors';
+import { toPercent } from '../utils/scoreBand';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const CityDetailPage = () => {
@@ -62,31 +63,31 @@ const CityDetailPage = () => {
         <MetricsCard 
           label="Air Quality (AQI)" 
           value={city.metrics.aqi} 
-          score={city.score_breakdown.aqi_score} 
+          score={toPercent(city.score_breakdown.aqi_score, 30)} 
         />
         <MetricsCard 
           label="Crime Rate" 
           value={city.metrics.crime_rate} 
           unit="per 100k" 
-          score={city.score_breakdown.crime_score} 
+          score={toPercent(city.score_breakdown.crime_score, 25)} 
         />
         <MetricsCard 
           label="Literacy Rate" 
           value={city.metrics.literacy_rate} 
           unit="%" 
-          score={city.score_breakdown.literacy_score} 
+          score={toPercent(city.score_breakdown.literacy_score, 20)} 
         />
         <MetricsCard 
           label="Average Temp" 
           value={city.metrics.avg_temperature} 
           unit="°C" 
-          score={city.score_breakdown.temperature_score} 
+          score={toPercent(city.score_breakdown.temperature_score, 15)} 
         />
         <MetricsCard 
           label="Population Density" 
           value={city.metrics.population_density} 
           unit="people/km²" 
-          score={city.score_breakdown.density_score} 
+          score={toPercent(city.score_breakdown.density_score, 10)} 
         />
       </div>
 

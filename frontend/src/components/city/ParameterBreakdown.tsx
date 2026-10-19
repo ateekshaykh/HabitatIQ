@@ -1,3 +1,4 @@
+import { getScoreBand, toPercent } from '../../utils/scoreBand';
 import React from 'react';
 import { ScoreBreakdown } from '../../types';
 
@@ -6,12 +7,13 @@ interface ParameterBreakdownProps {
 }
 
 const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) => {
+  // Each parameter earns points out of its weight, so convert to a percentage before showing /100 or colouring.
   const parameters = [
-    { label: 'Air Quality (AQI)', subtitle: 'lower is better', score: breakdown.aqi_score, weight: 30, contribution: breakdown.weighted_scores.aqi },
-    { label: 'Crime Rate', subtitle: 'per 100k people', score: breakdown.crime_score, weight: 25, contribution: breakdown.weighted_scores.crime },
-    { label: 'Literacy Rate', subtitle: '% of population', score: breakdown.literacy_score, weight: 20, contribution: breakdown.weighted_scores.literacy },
-    { label: 'Temperature', subtitle: 'average °C', score: breakdown.temperature_score, weight: 15, contribution: breakdown.weighted_scores.temperature },
-    { label: 'Population Density', subtitle: 'people per km²', score: breakdown.density_score, weight: 10, contribution: breakdown.weighted_scores.density },
+    { label: 'Air Quality (AQI)', subtitle: 'lower is better', score: toPercent(breakdown.aqi_score, 30), weight: 30, contribution: breakdown.weighted_scores.aqi },
+    { label: 'Crime Rate', subtitle: 'per 100k people', score: toPercent(breakdown.crime_score, 25), weight: 25, contribution: breakdown.weighted_scores.crime },
+    { label: 'Literacy Rate', subtitle: '% of population', score: toPercent(breakdown.literacy_score, 20), weight: 20, contribution: breakdown.weighted_scores.literacy },
+    { label: 'Temperature', subtitle: 'average °C', score: toPercent(breakdown.temperature_score, 15), weight: 15, contribution: breakdown.weighted_scores.temperature },
+    { label: 'Population Density', subtitle: 'people per km²', score: toPercent(breakdown.density_score, 10), weight: 10, contribution: breakdown.weighted_scores.density },
   ];
 
   return (
@@ -37,13 +39,8 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
                   <span className="block text-xs text-slate-500 font-normal">{param.subtitle}</span>
                 </th>
                 <td className="px-6 py-4 text-center">
-                  <span className={`px-2 py-1 rounded-full text-xs font-bold
-                    ${param.score >= 80 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
-                      param.score >= 60 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                      param.score >= 40 ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' :
-                      'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                    }`}>
-                    {param.score}/100
+                  <span className={`px-2 py-1 rounded-full text-xs font-bold whitespace-nowrap ${getScoreBand(param.score).badge}`}>
+                    {param.score}/100 · {getScoreBand(param.score).label}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-center">

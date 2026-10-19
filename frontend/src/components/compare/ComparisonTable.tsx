@@ -1,17 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { CityDetail } from '../../types';
+import { getScoreBand, toPercent } from '../../utils/scoreBand';
 
 interface ComparisonTableProps {
   cities: CityDetail[];
 }
 
 const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30';
-    if (score >= 60) return 'text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30';
-    if (score >= 40) return 'text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/30';
-    return 'text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30';
+  // Colour reflects how much of the parameter's maximum was earned (30/30 is excellent, not a low number).
+  const pointsBadge = (points: number, max: number) => {
+    const band = getScoreBand(toPercent(points, max));
+    return { className: band.badge, label: band.label };
   };
 
   return (
@@ -41,8 +41,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.aqi}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.aqi_score)}`}>
-                      {city.score_breakdown.aqi_score}/30 pts
+                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.aqi_score, 30).className}`}>
+                      {city.score_breakdown.aqi_score}/30 pts · {pointsBadge(city.score_breakdown.aqi_score, 30).label}
                     </span>
                   </div>
                 </td>
@@ -57,8 +57,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.avg_temperature}°C</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.temperature_score)}`}>
-                      {city.score_breakdown.temperature_score}/15 pts
+                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.temperature_score, 15).className}`}>
+                      {city.score_breakdown.temperature_score}/15 pts · {pointsBadge(city.score_breakdown.temperature_score, 15).label}
                     </span>
                   </div>
                 </td>
@@ -74,8 +74,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.population_density.toLocaleString()}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.density_score)}`}>
-                      {city.score_breakdown.density_score}/10 pts
+                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.density_score, 10).className}`}>
+                      {city.score_breakdown.density_score}/10 pts · {pointsBadge(city.score_breakdown.density_score, 10).label}
                     </span>
                   </div>
                 </td>
@@ -91,8 +91,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.literacy_rate}%</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.literacy_score)}`}>
-                      {city.score_breakdown.literacy_score}/20 pts
+                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.literacy_score, 20).className}`}>
+                      {city.score_breakdown.literacy_score}/20 pts · {pointsBadge(city.score_breakdown.literacy_score, 20).label}
                     </span>
                   </div>
                 </td>
@@ -108,8 +108,8 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.crime_rate}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${getScoreColor(city.score_breakdown.crime_score)}`}>
-                      {city.score_breakdown.crime_score}/25 pts
+                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.crime_score, 25).className}`}>
+                      {city.score_breakdown.crime_score}/25 pts · {pointsBadge(city.score_breakdown.crime_score, 25).label}
                     </span>
                   </div>
                 </td>
@@ -123,10 +123,13 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-6 text-center">
-                  <div className="flex justify-center">
-                    <div className={`text-3xl font-bold px-4 py-2 rounded-xl ${getScoreColor(city.metrics.livability_score)}`}>
+                  <div className="flex flex-col items-center gap-1">
+                    <div className={`text-3xl font-bold px-4 py-2 rounded-xl ${getScoreBand(city.metrics.livability_score).badge}`}>
                       {city.metrics.livability_score}
                     </div>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      {getScoreBand(city.metrics.livability_score).label}
+                    </span>
                   </div>
                 </td>
               ))}
