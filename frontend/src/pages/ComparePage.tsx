@@ -5,6 +5,7 @@ import ComparisonChart from '../components/compare/ComparisonChart';
 import AISummary from '../components/compare/AISummary';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { compareCities } from '../api/client';
+import { getErrorMessage } from '../api/errors';
 import { ComparisonResult } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -23,8 +24,8 @@ const ComparePage = () => {
       setError(null);
       const data = await compareCities(selectedCities);
       setComparisonData(data);
-    } catch (err: any) {
-      setError(err.response?.data?.error || err.message || 'Failed to compare cities');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to compare cities'));
     } finally {
       setLoading(false);
     }

@@ -7,6 +7,7 @@ import {
   Title,
   Tooltip,
   Legend,
+  type ChartOptions,
 } from 'chart.js';
 import { Bar as BarChart } from 'react-chartjs-2';
 import { CityDetail } from '../../types';
@@ -43,7 +44,7 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
   const textColor = isDark ? '#cbd5e1' : '#1e293b';
   const gridColor = isDark ? '#334155' : '#cbd5e1';
 
-  const options = {
+  const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -117,7 +118,7 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
     <div className="glass-card p-6 h-[400px]">
       <h3 className="text-lg font-semibold mb-4 text-slate-800 dark:text-slate-200">Parameter Scores Comparison</h3>
       <div className="h-[300px]">
-        <BarChart options={options as any} data={data} />
+        <BarChart options={options} data={data} />
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { verifyAccessCode, setToken } from '../api/client';
+import { getErrorMessage, isRateLimited } from '../api/errors';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const LoginPage = () => {
@@ -22,29 +24,18 @@ const LoginPage = () => {
       } else {
         setError(result.message || 'Invalid access code');
       }
-    } catch (err: any) {
-      if (err.response?.status === 429) {
+    } catch (err: unknown) {
+      if (isRateLimited(err)) {
         setError('Too many attempts. Please wait a minute and try again.');
-      } else if (err.response?.status === 401) {
-        setError(err.response.data?.message || 'Invalid access code');
+      } else if (axios.isAxiosError(err) && err.response?.status === 401) {
+        setError((err.response.data as { message?: string } | undefined)?.message || 'Invalid access code');
       } else {
-        setError('Failed to verify code. Please try again.');
+        setError(getErrorMessage(err, 'Failed to verify code. Please try again.'));
       }
     } finally {
       setLoading(false);
     }
   };
-
-  // Handle Enter key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && code.trim() && !loading) {
-        handleSubmit(e as any);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [code, loading]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">

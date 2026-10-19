@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCityCount } from '../api/client';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -7,21 +7,24 @@ const HomePage = () => {
   useDocumentTitle('Dashboard');
   const [cityCount, setCityCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  const loadCityCount = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      setCityCount(await fetchCityCount());
+    } catch {
+      setCityCount(0);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const loadCityCount = async () => {
-      try {
-        const count = await fetchCityCount();
-        setCityCount(count);
-      } catch (error) {
-        console.error('Failed to load city count:', error);
-        setCityCount(0);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadCityCount();
-  }, []);
+  }, [loadCityCount]);
 
   return (
     <div className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center overflow-hidden">
@@ -68,12 +71,25 @@ const HomePage = () => {
           </div>
         </div>
 
-        <div className="inline-flex items-center glass rounded-full px-6 py-3 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <div className="inline-flex flex-wrap items-center justify-center glass rounded-full px-6 py-3 text-sm font-medium text-slate-600 dark:text-slate-300" role="status">
           <span className="flex h-2 w-2 relative mr-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            {!failed && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
+            <span className={`relative inline-flex rounded-full h-2 w-2 ${failed ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
           </span>
-          {loading ? 'Loading...' : cityCount > 0 ? `Analyzing ${cityCount} major Indian cities across 5 livability parameters` : 'Analyzing cities across 5 livability parameters'}
+          {loading ? (
+            'Loading...'
+          ) : failed ? (
+            <>
+              Couldn&apos;t reach the server.
+              <button type="button" onClick={loadCityCount} className="ml-2 font-semibold underline text-emerald-700 dark:text-emerald-400">
+                Retry
+              </button>
+            </>
+          ) : cityCount > 0 ? (
+            `Analyzing ${cityCount} major Indian cities across 5 livability parameters`
+          ) : (
+            'Analyzing cities across 5 livability parameters'
+          )}
         </div>
       </div>
     </div>

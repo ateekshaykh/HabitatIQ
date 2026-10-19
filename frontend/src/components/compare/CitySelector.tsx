@@ -7,7 +7,7 @@ interface CitySelectorProps {
 }
 
 const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange }) => {
-  const { cities, loading } = useCities();
+  const { cities, loading, error, refetch } = useCities();
   const [searchTerm, setSearchTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
 
@@ -65,7 +65,14 @@ const CitySelector: React.FC<CitySelectorProps> = ({ selectedCities, onChange })
         </div>
       </div>
 
-      {isOpen && searchTerm && !loading && (
+      {error && (
+        <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
+          Couldn&apos;t load the city list. {error}{' '}
+          <button type="button" onClick={() => refetch()} className="font-semibold underline">Retry</button>
+        </p>
+      )}
+
+      {isOpen && searchTerm && !loading && !error && (
         <div className="absolute z-10 w-full mt-1 glass-menu rounded-xl max-h-60 overflow-y-auto">
           {filteredCities.length > 0 ? (
             <ul className="py-2 text-sm text-slate-700 dark:text-slate-200">

@@ -9,14 +9,16 @@ interface ChatWindowProps {
 }
 
 const ChatWindow: React.FC<ChatWindowProps> = ({ messages, loading, onFollowUpClick }) => {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
+  // Scroll only the message list. scrollIntoView would also scroll the page and push the top of the chat under the navbar.
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = containerRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, loading]);
 
   return (
-    <div className="flex-grow overflow-y-auto p-4 space-y-6">
+    <div ref={containerRef} className="flex-grow overflow-y-auto p-4 space-y-6">
       {messages.map((msg) => (
         <ChatMessageItem key={msg.id} message={msg} onFollowUpClick={onFollowUpClick} />
       ))}
@@ -29,7 +31,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ messages, loading, onFollowUpCl
           </div>
         </div>
       )}
-      <div ref={bottomRef} />
     </div>
   );
 };

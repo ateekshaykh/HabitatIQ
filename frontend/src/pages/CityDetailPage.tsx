@@ -5,6 +5,7 @@ import MetricsCard from '../components/city/MetricsCard';
 import ParameterBreakdown from '../components/city/ParameterBreakdown';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { fetchCityDetail } from '../api/client';
+import { getErrorMessage } from '../api/errors';
 import { CityDetail } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -23,8 +24,8 @@ const CityDetailPage = () => {
         setLoading(true);
         const data = await fetchCityDetail(cityName);
         setCity(data);
-      } catch (err: any) {
-        setError(err.response?.data?.error || 'Failed to load city details');
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, 'Failed to load city details'));
       } finally {
         setLoading(false);
       }

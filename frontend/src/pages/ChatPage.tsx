@@ -3,6 +3,7 @@ import ChatWindow from '../components/chat/ChatWindow';
 import ChatInput from '../components/chat/ChatInput';
 import SuggestedQuestions from '../components/chat/SuggestedQuestions';
 import { sendChatMessage } from '../api/client';
+import { getErrorMessage, isRateLimited } from '../api/errors';
 import { ChatMessage } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
@@ -37,15 +38,14 @@ const ChatPage = () => {
       };
       
       setMessages(prev => [...prev, assistantMsg]);
-    } catch (error: any) {
-      console.error("Chat error:", error);
-      const rateLimited = error.response?.status === 429;
+    } catch (error: unknown) {
+      const rateLimited = isRateLimited(error);
       const errorMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: rateLimited
           ? "You're sending messages too quickly. Please wait a moment and try again."
-          : "I'm sorry, I encountered an error while processing your request. Please try again.",
+          : getErrorMessage(error, 'Something went wrong while processing your request. Please try again.'),
         timestamp: new Date()
       };
       setMessages(prev => [...prev, errorMsg]);

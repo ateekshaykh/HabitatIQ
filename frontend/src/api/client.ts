@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { City, CityDetail, ComparisonResult } from '../types';
+import { ChatResponse, City, CityDetail, ComparisonResult } from '../types';
 
 // Use environment variable for production, fallback to relative path for dev
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
@@ -57,8 +57,8 @@ export const compareCities = async (cities: string[]): Promise<ComparisonResult>
   return response.data;
 };
 
-export const sendChatMessage = async (message: string): Promise<any> => {
-  const response = await apiClient.post('/ai/chat/', { message });
+export const sendChatMessage = async (message: string): Promise<ChatResponse> => {
+  const response = await apiClient.post<ChatResponse>('/ai/chat/', { message });
   return response.data;
 };
 

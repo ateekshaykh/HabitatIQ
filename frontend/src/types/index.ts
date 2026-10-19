@@ -48,7 +48,7 @@ export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  data?: any;
+  data?: Record<string, unknown>;
   recommendations?: CityRecommendation[];
   follow_up_questions?: string[];
   timestamp: Date;
@@ -61,4 +61,12 @@ export interface CityRecommendation {
   reason: string;
   strengths: string[];
   weaknesses: string[];
+}
+
+export interface ChatResponse {
+  message: string;
+  intent: string;
+  data?: Record<string, unknown>;
+  recommendations?: CityRecommendation[];
+  follow_up_questions?: string[];
 }
