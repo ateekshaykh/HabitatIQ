@@ -1,14 +1,17 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import LandingPage from './pages/LandingPage';
-import HomePage from './pages/HomePage';
-import ComparePage from './pages/ComparePage';
-import ChatPage from './pages/ChatPage';
-import CityDetailPage from './pages/CityDetailPage';
-import NotFoundPage from './pages/NotFoundPage';
-import LoginPage from './pages/LoginPage';
+import {
+  HomePage,
+  ComparePage,
+  ChatPage,
+  CityDetailPage,
+  NotFoundPage,
+  LoginPage,
+} from './pages/lazyPages';
+import ErrorBoundary from './components/shared/ErrorBoundary';
 import LoadingSpinner from './components/shared/LoadingSpinner';
 import { checkAuthRequired, clearToken } from './api/client';
 
@@ -23,7 +26,13 @@ function AppRoutes({ auth }: { auth: AuthState | null }) {
   const locked = auth !== null && !auth.authenticated;
 
   if (!isPublic && locked) {
-    return <LoginPage />;
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><LoadingSpinner /></div>}>
+          <LoginPage />
+        </Suspense>
+      </ErrorBoundary>
+    );
   }
 
   return (
@@ -35,14 +44,18 @@ function AppRoutes({ auth }: { auth: AuthState | null }) {
             <LoadingSpinner />
           </div>
         ) : (
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/app" element={<HomePage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/chat" element={<ChatPage />} />
-            <Route path="/city/:cityName" element={<CityDetailPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
+          <ErrorBoundary key={pathname}>
+            <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center"><LoadingSpinner /></div>}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/app" element={<HomePage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/city/:cityName" element={<CityDetailPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
         )}
       </main>
       <Footer />

@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from './ThemeToggle';
 import { useState } from 'react';
 import { logout, getToken } from '../../api/client';
+import { preloadPage, pageForPath } from '../../pages/lazyPages';
 
 const appLinks = [
   { to: '/app', label: 'Dashboard' },
@@ -16,6 +17,12 @@ const landingLinks = [
   { href: '#parameters', label: 'Parameters' },
   { href: '#data', label: 'Data' },
 ];
+
+// Warm a page's chunk as soon as the pointer or keyboard focus reaches its link.
+const preloadProps = (path: string) => {
+  const page = pageForPath(path);
+  return page ? { onMouseEnter: () => preloadPage(page), onFocus: () => preloadPage(page) } : {};
+};
 
 const linkClass =
   'block py-2 px-3 text-slate-900 rounded hover:bg-white/50 md:hover:bg-transparent md:hover:text-emerald-700 md:p-0 md:dark:hover:text-emerald-400 dark:text-white dark:hover:bg-white/10 dark:hover:text-white md:dark:hover:bg-transparent';
@@ -45,7 +52,7 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
           )}
           <ThemeToggle />
           {isLanding && (
-            <Link to="/app" className="btn-primary !px-4 !py-2 text-sm whitespace-nowrap">
+            <Link to="/app" {...preloadProps('/app')} className="btn-primary !px-4 !py-2 text-sm whitespace-nowrap">
               Launch App
             </Link>
           )}
@@ -78,7 +85,7 @@ const Navbar = ({ showLinks = true }: { showLinks?: boolean }) => {
                   ))
                 : appLinks.map((l) => (
                     <li key={l.to}>
-                      <Link to={l.to} onClick={close} className={linkClass}>{l.label}</Link>
+                      <Link to={l.to} onClick={close} {...preloadProps(l.to)} className={linkClass}>{l.label}</Link>
                     </li>
                   ))}
             </ul>

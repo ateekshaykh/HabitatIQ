@@ -31,5 +31,16 @@ export default defineConfig(({ mode }) => {
     },
     // Ensure proper base path for production
     base: '/',
+    build: {
+      rollupOptions: {
+        output: {
+          // Long-lived vendor chunks stay cached across deploys; chart.js is only pulled in by the Compare page.
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'data-vendor': ['@tanstack/react-query', 'axios'],
+          },
+        },
+      },
+    },
   };
 });

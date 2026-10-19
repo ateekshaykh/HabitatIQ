@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { preloadPage } from './lazyPages';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const parameters = [
@@ -65,9 +66,11 @@ const LandingPage = () => {
           gives personalised recommendations for your family's needs, so moving decisions rest on data instead of guesswork.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-sm sm:max-w-none mx-auto">
-          <Link to="/app" className="btn-primary">Get Started</Link>
+          <Link to="/app" onMouseEnter={() => preloadPage('app')} onFocus={() => preloadPage('app')} className="btn-primary">Get Started</Link>
           <Link
             to="/compare"
+            onMouseEnter={() => preloadPage('compare')}
+            onFocus={() => preloadPage('compare')}
             className="px-6 py-3 rounded-xl font-semibold glass text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/10 transition-colors"
           >
             Compare Cities
