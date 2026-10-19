@@ -8,6 +8,7 @@ const ThemeToggle = () => {
       onClick={toggleTheme}
       className="p-2 rounded-full hover:bg-white/50 dark:hover:bg-white/10 transition-colors"
       aria-label="Toggle Dark Mode"
+      aria-pressed={theme === 'dark'}
     >
       {theme === 'dark' ? (
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-yellow-400">

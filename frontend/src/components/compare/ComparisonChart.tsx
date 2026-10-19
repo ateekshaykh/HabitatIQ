@@ -83,6 +83,14 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
     },
   };
 
+  // Max points per parameter, matching the scoring weights, used for the text alternative.
+  const chartRows = [
+    { label: 'Air quality', max: 30 },
+    { label: 'Safety', max: 25 },
+    { label: 'Education', max: 20 },
+    { label: 'Climate', max: 15 },
+    { label: 'Crowding', max: 10 },
+  ];
   const labels = ['AQI Score', 'Crime Score', 'Literacy Score', 'Temp Score', 'Density Score'];
 
   // Brand green first, then blue and amber so the three cities stay easy to tell apart.
@@ -114,12 +122,36 @@ const ComparisonChart: React.FC<ComparisonChartProps> = ({ cities }) => {
     })),
   };
 
+  const summary = `Bar chart comparing ${cities.map((c) => c.name).join(', ')} on five parameter scores. A table with the same values follows.`;
+
   return (
     <div className="glass-card p-6 h-[400px]">
       <h3 className="text-lg font-semibold mb-4 text-slate-800 dark:text-slate-200">Parameter Scores Comparison</h3>
       <div className="h-[300px]">
-        <BarChart options={options} data={data} />
+        <BarChart options={options} data={data} role="img" aria-label={summary} />
       </div>
+      {/* The same data as text, for screen readers */}
+      <table className="sr-only">
+        <caption>Parameter scores by city</caption>
+        <thead>
+          <tr>
+            <th scope="col">Parameter</th>
+            {cities.map((city) => (
+              <th key={city.name} scope="col">{city.name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {chartRows.map((row, i) => (
+            <tr key={row.label}>
+              <th scope="row">{row.label} (out of {row.max})</th>
+              {cities.map((city) => (
+                <td key={city.name}>{data.datasets[cities.indexOf(city)].data[i]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

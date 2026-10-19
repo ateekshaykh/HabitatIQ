@@ -37,8 +37,14 @@ function AppRoutes({ auth }: { auth: AuthState | null }) {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] bg-white dark:bg-slate-900 shadow-lg px-4 py-2 rounded-lg text-sm font-semibold text-emerald-800 dark:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+      >
+        Skip to main content
+      </a>
       <Navbar showLinks={auth?.authenticated ?? false} />
-      <main className="flex-grow pt-16">
+      <main id="main-content" tabIndex={-1} className="flex-grow pt-16 focus:outline-none">
         {!isPublic && checking ? (
           <div className="min-h-[60vh] flex items-center justify-center">
             <LoadingSpinner />
