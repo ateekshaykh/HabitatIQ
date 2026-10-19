@@ -161,6 +161,7 @@ REST_FRAMEWORK = {
 }
 
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
+OPENAI_MODEL = os.environ.get('OPENAI_MODEL', 'gpt-4')
 AI_PROVIDER = os.environ.get('AI_PROVIDER', 'rule_based')
 
 # Access code for app protection (empty = no protection)

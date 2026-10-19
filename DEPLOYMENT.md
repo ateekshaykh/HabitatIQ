@@ -25,7 +25,7 @@ git add .
 git commit -m "Initial commit - HabitatIQ"
 # Create a new repository on GitHub, then:
 git remote add origin https://github.com/YOUR_USERNAME/HabitatIQ.git
-git push -u origin main
+git push -u origin master
 ```
 
 ---
@@ -53,7 +53,7 @@ git push -u origin main
 2. Connect your GitHub repository
 3. Settings:
    - Name: `habitatiq-backend`
-   - Branch: `main`
+   - Branch: `master`
    - Build Command: `pip install -r requirements.txt && python manage.py migrate`
    - Start Command: `gunicorn habitatiq.wsgi --workers 4 --timeout 120`
    
@@ -70,7 +70,10 @@ git push -u origin main
    POSTGRES_PORT = 5432
    AI_PROVIDER = openai (or rule_based)
    OPENAI_API_KEY = your-openai-key (optional)
+   ACCESS_CODE = your-shared-access-code (optional, leave out for open access)
    ```
+   Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add
+   another (for example Cloudflare), set `THROTTLE_NUM_PROXIES=2` so rate limits use the real client address.
 
 5. Click "Create Web Service"
 
