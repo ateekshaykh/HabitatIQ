@@ -90,7 +90,11 @@ git push -u origin main
 4. Environment Variables:
    ```
    VITE_API_BASE_URL = https://habitatiq-backend.onrender.com/api
+   VITE_SITE_URL = https://your-project.vercel.app
    ```
+   `VITE_SITE_URL` is your frontend's public address. It is used for link previews (Open Graph tags),
+   which need absolute URLs. Set it to your custom domain if you have one. If it is left out, Vercel's
+   production domain is used automatically when available.
 
 5. Click "Deploy"
 
