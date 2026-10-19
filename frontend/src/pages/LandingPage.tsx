@@ -29,22 +29,22 @@ const LandingPage = () => {
       <div className="absolute top-40 -right-40 w-96 h-96 bg-teal-500/30 rounded-full filter blur-3xl opacity-70" />
 
       {/* Hero */}
-      <section className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-24 pb-20">
+      <section className="relative z-10 text-center px-4 max-w-4xl mx-auto pt-16 pb-12 sm:pt-24 sm:pb-20">
         <span className="inline-block mb-6 px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
           AI-powered city decision support
         </span>
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-slate-900 dark:text-white">
+        <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-balance mb-6 text-slate-900 dark:text-white">
           Find the city that <span className="gradient-text">fits your life</span>
         </h1>
-        <p className="text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
           HabitatIQ scores and compares Indian cities on air quality, safety, education, climate and crowding, and
           gives personalised recommendations for your family's needs, so moving decisions rest on data instead of guesswork.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center max-w-sm sm:max-w-none mx-auto">
           <Link to="/app" className="btn-primary">Get Started</Link>
           <Link
             to="/compare"
-            className="px-6 py-3 rounded-xl font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-colors"
+            className="px-6 py-3 rounded-xl font-semibold glass text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/10 transition-colors"
           >
             Compare Cities
           </Link>
@@ -52,16 +52,18 @@ const LandingPage = () => {
       </section>
 
       {/* How it works */}
-      <section className="relative z-10 px-4 max-w-5xl mx-auto py-16">
-        <h2 className="text-3xl font-bold text-center text-slate-900 dark:text-white mb-12">How it works</h2>
+      <section className="relative z-10 px-4 max-w-5xl mx-auto py-12 sm:py-16">
+        <h2 className="text-3xl font-bold text-center text-slate-900 dark:text-white mb-8 sm:mb-12">How it works</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((s, i) => (
-            <div key={s.title} className="glass-card p-8">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center mb-4">
+            <div key={s.title} className="glass-card p-6 sm:p-8 flex sm:block gap-4">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold flex items-center justify-center sm:mb-4">
                 {i + 1}
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{s.title}</h3>
-              <p className="text-slate-600 dark:text-slate-400">{s.desc}</p>
+              <div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1 sm:mb-2">{s.title}</h3>
+                <p className="text-slate-600 dark:text-slate-400">{s.desc}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -75,7 +77,7 @@ const LandingPage = () => {
             <Link
               key={q}
               to="/chat"
-              className="px-4 py-2 rounded-full text-sm font-medium bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+              className="px-4 py-2.5 rounded-full text-sm font-medium glass text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-400/60 transition-colors"
             >
               &ldquo;{q}&rdquo;
             </Link>
@@ -84,21 +86,21 @@ const LandingPage = () => {
       </section>
 
       {/* Parameters */}
-      <section className="relative z-10 px-4 max-w-5xl mx-auto py-16">
+      <section className="relative z-10 px-4 max-w-5xl mx-auto py-12 sm:py-16">
         <h2 className="text-3xl font-bold text-center text-slate-900 dark:text-white mb-4">
           Five parameters, one score
         </h2>
         <p className="text-center text-slate-600 dark:text-slate-400 mb-12 max-w-2xl mx-auto">
           Every city is scored out of 100, weighted by how much each factor shapes day-to-day living.
         </p>
-        <div className="glass-card p-8 space-y-6">
+        <div className="glass-card p-5 sm:p-8 space-y-6">
           {parameters.map((p) => (
             <div key={p.name}>
               <div className="flex justify-between mb-1">
                 <span className="font-semibold text-slate-900 dark:text-white">{p.name}</span>
                 <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{p.weight}%</span>
               </div>
-              <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-700 mb-2">
+              <div className="h-2 rounded-full bg-white/50 dark:bg-white/10 mb-2">
                 <div
                   className="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
                   style={{ width: `${p.weight * (100 / 30)}%` }}
@@ -111,7 +113,7 @@ const LandingPage = () => {
       </section>
 
       {/* Technology */}
-      <section className="relative z-10 px-4 max-w-3xl mx-auto py-16 text-center">
+      <section className="relative z-10 px-4 max-w-3xl mx-auto py-12 sm:py-16 text-center">
         <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Built on real data</h2>
         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
           HabitatIQ combines transparent rule-based scoring with AI-generated insights. Live weather and air quality
@@ -121,7 +123,7 @@ const LandingPage = () => {
       </section>
 
       {/* CTA */}
-      <section className="relative z-10 text-center px-4 max-w-3xl mx-auto py-20">
+      <section className="relative z-10 text-center px-4 max-w-3xl mx-auto py-14 sm:py-20">
         <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">
           Ready to explore?
         </h2>
