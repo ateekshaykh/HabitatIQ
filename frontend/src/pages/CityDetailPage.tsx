@@ -6,12 +6,15 @@ import ParameterBreakdown from '../components/city/ParameterBreakdown';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { fetchCityDetail } from '../api/client';
 import { CityDetail } from '../types';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const CityDetailPage = () => {
   const { cityName } = useParams<{ cityName: string }>();
   const [city, setCity] = useState<CityDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useDocumentTitle(error ? 'City not found' : city?.name ?? 'City details');
 
   useEffect(() => {
     const loadCity = async () => {

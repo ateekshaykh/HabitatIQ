@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchCityCount } from '../api/client';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const HomePage = () => {
+  useDocumentTitle('Dashboard');
   const [cityCount, setCityCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 

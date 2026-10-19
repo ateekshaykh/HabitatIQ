@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const parameters = [
   { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, scored so cleaner air ranks higher.' },
@@ -45,6 +46,7 @@ const scoreBadge = (score: number) =>
       : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400';
 
 const LandingPage = () => {
+  useDocumentTitle();
   return (
     <div className="relative overflow-hidden">
       <div className="absolute top-0 -left-40 w-96 h-96 bg-emerald-500/30 rounded-full filter blur-3xl opacity-70" />

@@ -6,8 +6,10 @@ import AISummary from '../components/compare/AISummary';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { compareCities } from '../api/client';
 import { ComparisonResult } from '../types';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const ComparePage = () => {
+  useDocumentTitle('Compare Cities');
   const [selectedCities, setSelectedCities] = useState<string[]>([]);
   const [comparisonData, setComparisonData] = useState<ComparisonResult | null>(null);
   const [loading, setLoading] = useState(false);

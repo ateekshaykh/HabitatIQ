@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { verifyAccessCode, setToken } from '../api/client';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const LoginPage = () => {
+  useDocumentTitle('Access code');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

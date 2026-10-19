@@ -4,8 +4,10 @@ import ChatInput from '../components/chat/ChatInput';
 import SuggestedQuestions from '../components/chat/SuggestedQuestions';
 import { sendChatMessage } from '../api/client';
 import { ChatMessage } from '../types';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const ChatPage = () => {
+  useDocumentTitle('Ask AI');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
 
