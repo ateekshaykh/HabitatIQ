@@ -88,6 +88,10 @@ const LoginPage = () => {
         <p className="text-center mt-6">
           <Link to="/" className="text-sm text-slate-400 hover:text-white transition-colors">&larr; Back to home</Link>
         </p>
+        <p className="text-center mt-3 text-xs text-slate-500 space-x-3">
+          <Link to="/privacy" className="hover:text-slate-300 underline">Privacy Policy</Link>
+          <Link to="/contact" className="hover:text-slate-300 underline">Contact</Link>
+        </p>
         <p className="text-center text-slate-500 text-xs sm:text-sm mt-3">
           © 2026 HabitatIQ™
         </p>

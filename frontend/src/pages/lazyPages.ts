@@ -8,6 +8,9 @@ const loaders = {
   city: () => import('./CityDetailPage'),
   login: () => import('./LoginPage'),
   notFound: () => import('./NotFoundPage'),
+  privacy: () => import('./PrivacyPage'),
+  licensing: () => import('./LicensingPage'),
+  contact: () => import('./ContactPage'),
 };
 
 export const HomePage = lazy(loaders.app);
@@ -16,6 +19,9 @@ export const ChatPage = lazy(loaders.chat);
 export const CityDetailPage = lazy(loaders.city);
 export const LoginPage = lazy(loaders.login);
 export const NotFoundPage = lazy(loaders.notFound);
+export const PrivacyPage = lazy(loaders.privacy);
+export const LicensingPage = lazy(loaders.licensing);
+export const ContactPage = lazy(loaders.contact);
 
 export type PreloadablePage = 'app' | 'compare' | 'chat';
 

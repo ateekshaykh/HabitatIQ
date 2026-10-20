@@ -1,0 +1,99 @@
+import { Link } from 'react-router-dom';
+import LegalPage, { LegalList, LegalSection, legalLinkClass } from '../components/shared/LegalPage';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const PrivacyPage = () => {
+  useDocumentTitle('Privacy Policy');
+
+  return (
+    <LegalPage
+      title="Privacy Policy"
+      updated="20 October 2026"
+      intro="HabitatIQ helps you compare Indian cities. There are no user accounts and no advertising, and we try to keep what we collect to a minimum. This page explains what that is."
+    >
+      <LegalSection title="What we collect">
+        <LegalList>
+          <li>
+            <strong>Chat messages.</strong> When you use Ask AI, the text you type and the answer you receive are stored
+            on our server with a timestamp. They are not linked to a name, email address or account.
+          </li>
+          <li>
+            <strong>Comparisons.</strong> When you compare cities, we store which cities were compared, the generated
+            summary and a timestamp.
+          </li>
+          <li>
+            <strong>Your IP address, briefly.</strong> To limit abuse, the server uses your IP address to count requests
+            (for example, chat messages per minute). These counters are kept in the server's memory, not in the database.
+          </li>
+        </LegalList>
+        <p>
+          Please do not type personal information, such as your name, address or phone number, into the chat. It is
+          not needed to get recommendations.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="What is stored in your browser">
+        <LegalList>
+          <li><strong>Theme.</strong> Your light or dark choice, so the site looks the same next time.</li>
+          <li>
+            <strong>Access token.</strong> If the site is protected by an access code, a signed token is stored after you
+            enter the code so you do not have to enter it on every visit. Using Logout removes it.
+          </li>
+        </LegalList>
+        <p>
+          HabitatIQ does not set tracking cookies and does not use analytics or advertising tools. You can clear this
+          data at any time from your browser's site settings.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Other services involved">
+        <LegalList>
+          <li>
+            <strong>Google Fonts.</strong> Your browser downloads the Outfit font from Google, which means Google receives
+            your IP address and browser details, as it would for any site that uses Google Fonts.
+          </li>
+          <li>
+            <strong>Open-Meteo.</strong> Our server requests live weather and air quality for each city from Open-Meteo.
+            Only city coordinates are sent. Nothing about you is shared.
+          </li>
+          <li>
+            <strong>OpenAI.</strong> Only if the site is configured to use OpenAI for chat, the text of your message is sent
+            to OpenAI to generate the reply. Otherwise chat is answered by our own built-in rules and nothing leaves our
+            server.
+          </li>
+          <li>
+            <strong>Hosting.</strong> The website, server and database are run with hosting providers such as Vercel,
+            Render and Supabase, who process data on our behalf to keep the service running.
+          </li>
+        </LegalList>
+      </LegalSection>
+
+      <LegalSection title="How long we keep it">
+        <p>
+          Stored chat messages and comparisons are kept until the site operator removes them. We do not sell this data
+          or use it for advertising.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Your choices">
+        <LegalList>
+          <li>Use the site without entering any personal details. Nothing on it requires them.</li>
+          <li>Clear your browser's stored data to remove your theme and access token.</li>
+          <li>
+            Ask us to delete a chat message or comparison, or ask a question about this policy, by writing to us through
+            the <Link to="/contact" className={legalLinkClass}>Contact page</Link>. Because messages are not tied to an
+            account, please quote the text you want removed and roughly when you sent it.
+          </li>
+        </LegalList>
+      </LegalSection>
+
+      <LegalSection title="Changes to this policy">
+        <p>
+          If we change how HabitatIQ handles data, we will update this page and the date at the top.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+};
+
+export default PrivacyPage;

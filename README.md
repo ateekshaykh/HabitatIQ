@@ -12,6 +12,7 @@
 
 ## Features
 
+- **Information pages** — Privacy Policy, Licensing and Contact, always public.
 - **Landing page** — public overview with a sample comparison preview, section links and a "Launch App" button.
 - **Compare cities** — pick 2–3 cities and see scores side by side, with a chart, a table and an AI summary.
 - **Ask AI** — chat in plain language ("Which city has the cleanest air?") and get recommendations with reasons, strengths, weaknesses and follow-up questions. Works without an API key (rule-based) or with OpenAI.
@@ -100,6 +101,7 @@ cd frontend && npm run build                  # type-checks, then builds
 | `/compare` | Compare cities | Access code, if configured |
 | `/chat` | Ask AI | Access code, if configured |
 | `/city/:name` | City details | Access code, if configured |
+| `/privacy`, `/licensing`, `/contact` | Privacy Policy, Licensing, Contact | Public |
 
 Pages are loaded on demand, so the landing page ships only the code it needs.
 

@@ -10,6 +10,9 @@ import {
   CityDetailPage,
   NotFoundPage,
   LoginPage,
+  PrivacyPage,
+  LicensingPage,
+  ContactPage,
 } from './pages/lazyPages';
 import ErrorBoundary from './components/shared/ErrorBoundary';
 import LoadingSpinner from './components/shared/LoadingSpinner';
@@ -17,10 +20,13 @@ import { checkAuthRequired, clearToken } from './api/client';
 
 type AuthState = { required: boolean; authenticated: boolean };
 
-// The landing page is public; every other route requires the access code when one is configured.
+// Reachable without the access code: the landing page and the information pages.
+const PUBLIC_PATHS = ['/', '/privacy', '/licensing', '/contact'];
+
+// The landing and information pages are public; every other route requires the access code when one is configured.
 function AppRoutes({ auth }: { auth: AuthState | null }) {
   const { pathname } = useLocation();
-  const isPublic = pathname === '/';
+  const isPublic = PUBLIC_PATHS.includes(pathname);
   // Protected pages wait for the server to confirm the stored token, so a stale token never flashes the app.
   const checking = auth === null;
   const locked = auth !== null && !auth.authenticated;
@@ -58,6 +64,9 @@ function AppRoutes({ auth }: { auth: AuthState | null }) {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/chat" element={<ChatPage />} />
                 <Route path="/city/:cityName" element={<CityDetailPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/licensing" element={<LicensingPage />} />
+                <Route path="/contact" element={<ContactPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
