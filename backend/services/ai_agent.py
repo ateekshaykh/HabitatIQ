@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from django.conf import settings
 
@@ -7,12 +8,23 @@ from openai import OpenAI
 from services.data_service import get_top_cities, get_comparison_data, get_city
 from services.scoring_engine import generate_comparison_summary
 
+logger = logging.getLogger(__name__)
+
 
 # Initialize OpenAI client (only if API key is configured)
 def _get_openai_client():
     api_key = getattr(settings, 'OPENAI_API_KEY', None)
     if api_key:
-        return OpenAI(api_key=api_key)
+        return OpenAI(
+            api_key=api_key,
+            # Ask for gzip/deflate only. If an old Brotli package is installed next to a newer HTTP stack, a
+            # brotli-compressed reply fails to decode ("process() takes no keyword arguments"). These replies are
+            # a few hundred bytes, so skipping brotli costs nothing and removes the dependency on its version.
+            default_headers={'Accept-Encoding': 'gzip, deflate'},
+            # The SDK default waits up to 10 minutes; a chat request should give up well before a worker is killed.
+            timeout=30.0,
+            max_retries=1,
+        )
     return None
 
 
@@ -76,29 +88,26 @@ def _get_top_cities_context(metric: str = None, limit: int = 5) -> dict:
 
 
 def _classify_intent_with_ai(client: OpenAI, message: str) -> str:
-    """Use AI to classify the user intent."""
-    try:
-        response = client.chat.completions.create(
-            model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
-            messages=[
-                {"role": "system", "content": """Classify the user message into one of these intents:
+    """Use AI to classify the user intent. Raises if the API call fails."""
+    response = client.chat.completions.create(
+        model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
+        messages=[
+            {"role": "system", "content": """Classify the user message into one of these intents:
 - recommendation: User wants city suggestions based on criteria
 - comparison: User wants to compare two or more cities
 - city_info: User wants detailed info about a specific city
 - general_question: Any other question about cities/livability
 
 Respond with ONLY the intent name, nothing else."""},
-                {"role": "user", "content": message}
-            ],
-            max_tokens=20,
-            temperature=0.3
-        )
-        intent = response.choices[0].message.content.strip().lower()
-        # Validate intent
-        valid_intents = ["recommendation", "comparison", "city_info", "general_question"]
-        return intent if intent in valid_intents else "general_question"
-    except Exception:
-        return "general_question"
+            {"role": "user", "content": message}
+        ],
+        max_tokens=20,
+        temperature=0.3
+    )
+    intent = response.choices[0].message.content.strip().lower()
+    # Validate intent
+    valid_intents = ["recommendation", "comparison", "city_info", "general_question"]
+    return intent if intent in valid_intents else "general_question"
 
 
 def _extract_cities_from_message(message: str) -> list[str]:
@@ -138,7 +147,7 @@ def _determine_metric_from_message(message: str) -> str:
 
 
 def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
-    """Generate a response using OpenAI."""
+    """Generate a response using OpenAI. Raises if the API call fails, so the caller can fall back."""
     msg_lower = message.lower()
     
     # Gather relevant context based on intent
@@ -160,60 +169,49 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
     system_prompt = _build_system_prompt()
     user_prompt = _build_user_prompt(message, context)
     
-    try:
-        response = client.chat.completions.create(
-            model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
-            ],
-            max_tokens=500,
-            temperature=0.7
-        )
-        
-        ai_message = response.choices[0].message.content
-        
-        result = {
-            "message": ai_message,
-            "intent": intent,
-            "data": context,
-            "recommendations": [],
-            "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
-        }
-        
-        # Always add structured recommendations from actual data (not just OpenAI's generic response)
-        if intent == "recommendation" and "top_cities" in context:
-            for city in context.get("top_cities", [])[:3]:
-                # Get the actual metric value based on the requested metric
-                city_metrics = city.get("metrics", {})
-                if metric and metric in city_metrics:
-                    metric_value = city_metrics[metric]
-                    display_score = metric_value
-                    reason = f"{metric.replace('_', ' ')}: {metric_value}"
-                else:
-                    display_score = city_metrics.get("livability_score")
-                    reason = f"Strong performance in {metric or 'overall livability'}"
-                
-                result["recommendations"].append({
-                    "city": city.get("name"),
-                    "score": display_score,
-                    "metric": metric,
-                    "reason": reason,
-                    "strengths": city.get("score_breakdown", {}).get("strengths", []),
-                    "weaknesses": city.get("score_breakdown", {}).get("weaknesses", [])
-                })
-        
-        return result
-        
-    except Exception as e:
-        # Fall back to rule-based if API fails
-        return {
-            "message": f"I encountered an error: {str(e)}. Let me help you with a structured response instead.",
-            "intent": intent,
-            "data": context,
-            "recommendations": [],
-            "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
-        }
+    response = client.chat.completions.create(
+        model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ],
+        max_tokens=500,
+        temperature=0.7
+    )
+    
+    ai_message = response.choices[0].message.content
+    
+    result = {
+        "message": ai_message,
+        "intent": intent,
+        "data": context,
+        "recommendations": [],
+        "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
+    }
+    
+    # Always add structured recommendations from actual data (not just OpenAI's generic response)
+    if intent == "recommendation" and "top_cities" in context:
+        for city in context.get("top_cities", [])[:3]:
+            # Get the actual metric value based on the requested metric
+            city_metrics = city.get("metrics", {})
+            if metric and metric in city_metrics:
+                metric_value = city_metrics[metric]
+                display_score = metric_value
+                reason = f"{metric.replace('_', ' ')}: {metric_value}"
+            else:
+                display_score = city_metrics.get("livability_score")
+                reason = f"Strong performance in {metric or 'overall livability'}"
+            
+            result["recommendations"].append({
+                "city": city.get("name"),
+                "score": display_score,
+                "metric": metric,
+                "reason": reason,
+                "strengths": city.get("score_breakdown", {}).get("strengths", []),
+                "weaknesses": city.get("score_breakdown", {}).get("weaknesses", [])
+            })
+    
+    return result
 
 
 def _generate_follow_questions(intent: str, cities: list[str], metric: str = None) -> list[str]:
@@ -420,12 +418,13 @@ def process_chat_message(message: str) -> dict:
         try:
             # Classify intent with AI
             intent = _classify_intent_with_ai(client, message)
-            
+
             # Generate response with AI
             return _generate_ai_response(client, message, intent)
-        except Exception as e:
-            # If AI fails, fall back to rule-based
-            pass
-    
+        except Exception:
+            # Quota, network, auth or decoding problems: log the cause and answer with the built-in rules,
+            # so the visitor still gets recommendations instead of a technical error message.
+            logger.warning("OpenAI chat request failed; using the rule-based fallback", exc_info=True)
+
     # Fall back to rule-based processing
     return _fallback_response(message)
