@@ -27,7 +27,7 @@
 | Layer | Technology |
 |-------|-----------|
 | Frontend | React 18, TypeScript, Vite 5, Tailwind CSS 3, React Router 6, TanStack Query 5, Chart.js |
-| Backend | Python 3.11, Django 4.2, Django REST Framework |
+| Backend | Python 3.11+, Django 5.2 LTS, Django REST Framework |
 | Database | PostgreSQL 15 (Docker / production) or SQLite (local) |
 | Data | [Open-Meteo](https://open-meteo.com/) (weather and AQI, no key needed), embedded Census/NCRB demographic data |
 | AI | Built-in rule-based engine, or OpenAI (optional) |
