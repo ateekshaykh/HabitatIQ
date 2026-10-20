@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import CitySelector from '../components/compare/CitySelector';
-import ComparisonTable from '../components/compare/ComparisonTable';
-import ComparisonChart from '../components/compare/ComparisonChart';
-import AISummary from '../components/compare/AISummary';
+import ComparisonResults from '../components/compare/ComparisonResults';
 import LoadingSpinner from '../components/shared/LoadingSpinner';
 import { compareCities } from '../api/client';
 import { getErrorMessage } from '../api/errors';
@@ -66,14 +64,7 @@ const ComparePage = () => {
       )}
 
       {!loading && comparisonData && (
-        <div className="space-y-8 animate-fade-in-up">
-          <ComparisonTable cities={comparisonData.cities} />
-          
-          <div className="grid lg:grid-cols-2 gap-8">
-            <ComparisonChart cities={comparisonData.cities} />
-            <AISummary summary={comparisonData.ai_summary} />
-          </div>
-        </div>
+        <ComparisonResults data={comparisonData} />
       )}
 
       {!loading && !comparisonData && selectedCities.length < 2 && (

@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { preloadPage } from './lazyPages';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -24,27 +25,39 @@ const exampleQuestions = [
   'Compare Mumbai vs Bangalore',
 ];
 
-// Sample figures shown in the product preview (same scoring rules as the live app)
-const previewCities = [
-  { name: 'Chennai', score: 82, scores: { aqi: 30, temp: 15, density: 2, literacy: 20, crime: 15 } },
-  { name: 'Delhi', score: 48, scores: { aqi: 10, temp: 15, density: 4, literacy: 17, crime: 2 } },
-  { name: 'Mumbai', score: 46, scores: { aqi: 0, temp: 12, density: 2, literacy: 17, crime: 15 } },
-];
+const ProductPreview = lazy(() => import('../components/landing/ProductPreview'));
 
-const previewRows = [
-  { key: 'aqi', label: 'Air Quality', max: 30 },
-  { key: 'crime', label: 'Safety', max: 25 },
-  { key: 'literacy', label: 'Education', max: 20 },
-  { key: 'temp', label: 'Climate', max: 15 },
-  { key: 'density', label: 'Crowding', max: 10 },
-] as const;
+/** Loads the preview (and Chart.js with it) only when the visitor scrolls near it, keeping the first load light. */
+const PreviewSlot = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(typeof IntersectionObserver === 'undefined');
 
-const scoreBadge = (score: number) =>
-  score >= 80
-    ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400'
-    : score >= 40
-      ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400'
-      : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400';
+  useEffect(() => {
+    const el = ref.current;
+    if (visible || !el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className="min-h-[700px]">
+      {visible && (
+        <Suspense fallback={<div className="glass-card h-[640px] animate-pulse" aria-hidden="true" />}>
+          <ProductPreview />
+        </Suspense>
+      )}
+    </div>
+  );
+};
 
 const LandingPage = () => {
   useDocumentTitle();
@@ -79,66 +92,8 @@ const LandingPage = () => {
       </section>
 
       {/* Product preview */}
-      <section id="preview" className="relative z-10 px-4 max-w-4xl mx-auto pb-12 sm:pb-16">
-        <div className="glass-card overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-white/40 dark:border-white/10">
-            <span className="w-3 h-3 rounded-full bg-red-400/80" />
-            <span className="w-3 h-3 rounded-full bg-yellow-400/80" />
-            <span className="w-3 h-3 rounded-full bg-green-400/80" />
-            <span className="ml-3 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">Compare Locations</span>
-          </div>
-
-          <div className="p-4 sm:p-8">
-            <div className="grid grid-cols-[4.75rem_repeat(3,minmax(0,1fr))] sm:grid-cols-[8rem_repeat(3,minmax(0,1fr))] gap-x-3 sm:gap-x-6 gap-y-4 items-center">
-              <div />
-              {previewCities.map((c) => (
-                <div key={c.name} className="text-center text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-700 dark:text-slate-200">
-                  {c.name}
-                </div>
-              ))}
-
-              {previewRows.map((r) => (
-                <div key={r.key} className="contents">
-                  <div className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">{r.label}</div>
-                  {previewCities.map((c) => (
-                    <div key={c.name}>
-                      <div className="h-2 rounded-full bg-white/50 dark:bg-white/10">
-                        <div
-                          className="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
-                          style={{ width: `${(c.scores[r.key] / r.max) * 100}%` }}
-                        />
-                      </div>
-                      <p className="mt-1 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-                        {c.scores[r.key]}/{r.max}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ))}
-
-              <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white pt-2">Livability score</div>
-              {previewCities.map((c) => (
-                <div key={c.name} className="flex justify-center pt-2">
-                  <span className={`px-3 py-1 rounded-lg text-lg sm:text-2xl font-bold ${scoreBadge(c.score)}`}>{c.score}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 sm:mt-8 glass-subtle rounded-xl p-4 text-left">
-              <p className="text-sm font-semibold gradient-text mb-1">AI Insights</p>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                Chennai comes out on top with a livability score of 82, with notable strengths in air quality and
-                education. Meanwhile, Delhi trails with a score of 48.
-              </p>
-            </div>
-          </div>
-        </div>
-        <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
-          Sample comparison.{' '}
-          <Link to="/compare" className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
-            Try it with your own shortlist &rarr;
-          </Link>
-        </p>
+      <section id="preview" className="relative z-10 px-4 max-w-5xl mx-auto pb-12 sm:pb-16">
+        <PreviewSlot />
       </section>
 
       {/* How it works */}
