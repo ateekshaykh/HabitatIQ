@@ -33,6 +33,12 @@ html {
   }
 }
 
+/* Our own show/hide button replaces Edge's built-in reveal icon, so it never shows twice. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 @layer components {
   /* Frosted panel: translucent fill, blur + saturation, hairline highlight border, soft shadow. */
   .glass {
