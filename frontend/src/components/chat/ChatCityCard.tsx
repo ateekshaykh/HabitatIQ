@@ -19,12 +19,16 @@ const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
 
   return (
     <div className="space-y-4">
-      <div className="glass-subtle rounded-xl p-4 flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-xl font-bold text-slate-900 dark:text-white truncate" title={city.name}>{city.name}</div>
+      {/* Stacked and centred so the name and the whole ring always fit, even on a narrow phone. */}
+      <div className="glass-subtle rounded-xl p-4 flex flex-col items-center gap-3 text-center">
+        <div className="w-full min-w-0 px-2">
+          {/* Long names get a smaller size so they keep a margin inside the card instead of touching its edges. */}
+          <div className={`font-bold text-slate-900 dark:text-white [overflow-wrap:anywhere] ${city.name.length > 12 ? 'text-base' : 'text-xl'}`}>{city.name}</div>
           <div className="text-sm text-slate-500 dark:text-slate-400">{city.state}</div>
         </div>
-        <ScoreGauge score={metrics.livability_score} size={120} />
+        <div className="shrink-0">
+          <ScoreGauge score={metrics.livability_score} size={160} />
+        </div>
       </div>
 
       <div className="glass-subtle rounded-xl divide-y divide-white/40 dark:divide-white/10">

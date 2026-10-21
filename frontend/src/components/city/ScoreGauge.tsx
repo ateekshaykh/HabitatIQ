@@ -68,13 +68,14 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, size = 200 }) => {
         />
       </svg>
       <div className="absolute flex flex-col items-center justify-center text-center" aria-hidden="true">
-        <span className={`text-5xl font-bold ${animatedBand.text}`}>
+        {/* Text scales with the ring, so a small gauge never spills over its edge. Matches text-5xl / text-xs at 220px. */}
+        <span className={`font-bold leading-none ${animatedBand.text}`} style={{ fontSize: Math.round(size * 0.218) }}>
           {currentScore}
         </span>
-        <span className="text-xs uppercase tracking-widest font-semibold text-slate-500 dark:text-slate-400 mt-1">
+        <span className="uppercase tracking-widest font-semibold text-slate-500 dark:text-slate-400 mt-1" style={{ fontSize: Math.max(10, Math.round(size * 0.055)) }}>
           Livability
         </span>
-        <span className={`mt-2 px-3 py-0.5 rounded-full text-xs font-bold ${band.badge}`}>{band.label}</span>
+        <span className={`mt-2 px-3 py-0.5 rounded-full font-bold ${band.badge}`} style={{ fontSize: Math.max(10, Math.round(size * 0.055)) }}>{band.label}</span>
       </div>
     </div>
   );
