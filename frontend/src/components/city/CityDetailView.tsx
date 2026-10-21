@@ -65,11 +65,11 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
       </div>
 
       {/* Breakdown and AI Explanation */}
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 min-w-0">
           <ParameterBreakdown breakdown={city.score_breakdown} />
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 min-w-0">
           <div className="glass-card p-6 h-full border-t-4 border-t-teal-500">
             <div className="flex items-center gap-3 mb-4">
               <div className="bg-teal-100 dark:bg-teal-900/50 p-2 rounded-lg text-teal-700 dark:text-teal-400">
@@ -77,7 +77,7 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
               </div>
               <h3 className="text-xl font-bold text-slate-900 dark:text-white">AI Analysis</h3>
             </div>
-            <div className="text-slate-600 dark:text-slate-300 leading-relaxed space-y-4">
+            <div className="text-slate-600 dark:text-slate-300 leading-relaxed space-y-4 break-words">
               <p>{city.ai_explanation}</p>
               
               <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
