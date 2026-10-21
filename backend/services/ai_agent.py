@@ -48,6 +48,8 @@ Your role is to:
 
 If the user only greets you or makes small talk (for example "Hi"), greet them back briefly, say what you can help with (finding a city, comparing cities, explaining livability scores) and invite them to ask. Do not mention data, cities or metrics as if the user had raised them.
 
+When comparing cities, the app shows a table and a chart with every number next to your answer, so give a short verdict (which city is stronger and why, in two or three sentences) instead of listing each metric. Use plain text; **bold** is fine for a few key words.
+
 Always be helpful, concise, and base your answers on the available data.
 If you need specific city data, ask the user which city they're interested in.
 If a user asks about a city you don't have data for, suggest alternatives from the available cities."""
@@ -204,6 +206,10 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
         "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
     }
     
+    # Same key as the rule-based answer, so the app can show its comparison table and chart.
+    if intent == "comparison" and len(context.get("cities", [])) >= 2:
+        result["data"] = {"comparison": context["cities"]}
+
     # Always add structured recommendations from actual data (not just OpenAI's generic response)
     if intent == "recommendation" and "top_cities" in context:
         for city in context.get("top_cities", [])[:3]:

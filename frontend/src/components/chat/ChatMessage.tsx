@@ -1,5 +1,7 @@
 import React from 'react';
-import { ChatMessage as ChatMessageType } from '../../types';
+import { ChatMessage as ChatMessageType, CityDetail } from '../../types';
+import ChatComparison from './ChatComparison';
+import FormattedText from './FormattedText';
 
 interface ChatMessageProps {
   message: ChatMessageType;
@@ -8,6 +10,9 @@ interface ChatMessageProps {
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) => {
   const isUser = message.role === 'user';
+  // A comparison answer carries the full city data, so it gets the same table and chart as the Compare page.
+  const compared = message.data?.comparison;
+  const comparedCities = Array.isArray(compared) && compared.length >= 2 ? (compared as CityDetail[]) : null;
 
   if (isUser) {
     return (
@@ -30,8 +35,14 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
         </div>
         
         <div className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
-          {message.content}
+          <FormattedText text={message.content} />
         </div>
+
+        {comparedCities && (
+          <div className="mt-6">
+            <ChatComparison cities={comparedCities} />
+          </div>
+        )}
 
         {message.recommendations && message.recommendations.length > 0 && (
           <div className="mt-6 space-y-3">
