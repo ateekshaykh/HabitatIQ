@@ -25,7 +25,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, loading }) => {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about cities, comparisons, or recommendations..."
           maxLength={500}
-          className="w-full pl-6 pr-14 py-4 glass-input rounded-2xl shadow-sm transition-shadow"
+          className="font-sans w-full pl-6 pr-14 py-4 glass-input rounded-2xl shadow-sm transition-shadow"
           disabled={loading}
         />
         <button

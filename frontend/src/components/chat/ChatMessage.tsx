@@ -12,7 +12,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md">
+        <div className="font-sans whitespace-pre-wrap break-words bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-6 py-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-md">
           {message.content}
         </div>
       </div>
