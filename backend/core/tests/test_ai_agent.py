@@ -45,9 +45,10 @@ class OpenAIChatTests(TestCase):
         self.assertEqual(client.chat.completions.create.call_count, 1)
 
     @patch('services.ai_agent._get_openai_client')
-    def test_successful_openai_call_returns_ai_text_with_data_backed_cards(self, mock_get_client, _refresh):
+    def test_rules_decide_intent_so_model_cannot_drop_the_cards(self, mock_get_client, _refresh):
         client = MagicMock()
-        client.chat.completions.create.side_effect = [completion('recommendation'), completion('Alpha is a great pick.')]
+        # Only the answer call happens; the model is never asked to classify a message the rules recognise.
+        client.chat.completions.create.side_effect = [completion('Alpha is a great pick.')]
         mock_get_client.return_value = client
 
         result = process_chat_message('Which city has the cleanest air?')
@@ -55,6 +56,19 @@ class OpenAIChatTests(TestCase):
         self.assertEqual(result['message'], 'Alpha is a great pick.')
         self.assertEqual(result['intent'], 'recommendation')
         self.assertEqual(result['recommendations'][0]['city'], 'Alpha')
+        self.assertEqual(client.chat.completions.create.call_count, 1)
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_model_classifies_messages_the_rules_cannot_place(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('general_question'), completion('Scores blend metrics.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('How is the score calculated?')
+
+        self.assertEqual(result['intent'], 'general_question')
+        self.assertEqual(result['recommendations'], [])
+        self.assertEqual(client.chat.completions.create.call_count, 2)
 
 
 class OpenAIClientConfigTests(TestCase):

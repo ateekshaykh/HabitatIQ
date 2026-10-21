@@ -92,17 +92,27 @@ def _classify_intent_with_ai(client: OpenAI, message: str) -> str:
     response = client.chat.completions.create(
         model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
         messages=[
-            {"role": "system", "content": """Classify the user message into one of these intents:
-- recommendation: User wants city suggestions based on criteria
-- comparison: User wants to compare two or more cities
-- city_info: User wants detailed info about a specific city
-- general_question: Any other question about cities/livability
+            {"role": "system", "content": """Classify the user message into exactly one of these intents:
+- recommendation: The user wants cities picked, ranked or suggested. This includes any "which city has the best/cleanest/safest/lowest/highest ..." question, superlatives, and requests for a city suited to a need such as family, health or budget.
+- comparison: The user wants two or more named cities compared.
+- city_info: The user wants details about one specific named city.
+- general_question: Only questions that do not ask for cities to be picked, ranked or described, such as how scores are calculated or what a metric means.
 
+Examples:
+"Which city has the cleanest air?" -> recommendation
+"Where should my family live?" -> recommendation
+"Safest place to live?" -> recommendation
+"Delhi vs Mumbai" -> comparison
+"Tell me about Pune" -> city_info
+"How is the livability score calculated?" -> general_question
+"What does AQI mean?" -> general_question
+
+When a message could be a recommendation or a general question, choose recommendation.
 Respond with ONLY the intent name, nothing else."""},
             {"role": "user", "content": message}
         ],
         max_tokens=20,
-        temperature=0.3
+        temperature=0
     )
     intent = response.choices[0].message.content.strip().lower()
     # Validate intent
@@ -416,8 +426,11 @@ def process_chat_message(message: str) -> dict:
     
     if client:
         try:
-            # Classify intent with AI
-            intent = _classify_intent_with_ai(client, message)
+            # The built-in rules decide first so cards appear exactly as in rule-based mode;
+            # the model only classifies messages the rules cannot place.
+            intent = classify_intent(message)
+            if intent == "general_question":
+                intent = _classify_intent_with_ai(client, message)
 
             # Generate response with AI
             return _generate_ai_response(client, message, intent)
