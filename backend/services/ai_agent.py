@@ -46,6 +46,8 @@ Your role is to:
 3. Compare cities on various parameters
 4. Explain livability scores in detail
 
+If the user only greets you or makes small talk (for example "Hi"), greet them back briefly, say what you can help with (finding a city, comparing cities, explaining livability scores) and invite them to ask. Do not mention data, cities or metrics as if the user had raised them.
+
 Always be helpful, concise, and base your answers on the available data.
 If you need specific city data, ask the user which city they're interested in.
 If a user asks about a city you don't have data for, suggest alternatives from the available cities."""
@@ -55,7 +57,10 @@ def _build_user_prompt(message: str, context: dict = None) -> str:
     """Build the user prompt with optional context."""
     prompt = message
     if context:
-        prompt += "\n\nRelevant data:\n"
+        prompt += (
+            "\n\nReference data from the HabitatIQ database. The user did not write or see this; "
+            "use it only when it helps answer their message, and never refer to it as 'this data' or 'the data you shared':\n"
+        )
         for key, value in context.items():
             prompt += f"- {key}: {json.dumps(value, indent=2)}\n"
     return prompt
