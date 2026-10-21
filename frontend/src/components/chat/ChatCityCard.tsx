@@ -1,0 +1,67 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { CityDetail } from '../../types';
+import ScoreGauge from '../city/ScoreGauge';
+import ProgressBar from '../shared/ProgressBar';
+import { getScoreBand, toPercent } from '../../utils/scoreBand';
+
+/** Compact version of the city page, shown under a city answer in chat. */
+const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
+  const { metrics, score_breakdown: breakdown } = city;
+
+  const rows = [
+    { label: 'Air quality (AQI)', value: `${metrics.aqi}`, percent: toPercent(breakdown.aqi_score, 30) },
+    { label: 'Crime rate', value: `${metrics.crime_rate} per 100k`, percent: toPercent(breakdown.crime_score, 25) },
+    { label: 'Literacy', value: `${metrics.literacy_rate}%`, percent: toPercent(breakdown.literacy_score, 20) },
+    { label: 'Temperature', value: `${metrics.avg_temperature}°C`, percent: toPercent(breakdown.temperature_score, 15) },
+    { label: 'Density', value: `${metrics.population_density.toLocaleString('en-IN')} /km²`, percent: toPercent(breakdown.density_score, 10) },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="glass-subtle rounded-xl p-4 flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-xl font-bold text-slate-900 dark:text-white truncate" title={city.name}>{city.name}</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">{city.state}</div>
+        </div>
+        <ScoreGauge score={metrics.livability_score} size={120} />
+      </div>
+
+      <div className="glass-subtle rounded-xl divide-y divide-white/40 dark:divide-white/10">
+        {rows.map((row) => {
+          const band = getScoreBand(row.percent);
+          return (
+            <div key={row.label} className="p-3">
+              <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">{row.label}</span>
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{row.value}</span>
+              </div>
+              <ProgressBar progress={row.percent} />
+              <div className={`text-xs mt-1 ${band.text}`}>{row.percent}/100 · {band.label}</div>
+            </div>
+          );
+        })}
+      </div>
+
+      {(breakdown.strengths.length > 0 || breakdown.weaknesses.length > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {breakdown.strengths.map((s) => (
+            <span key={`s-${s}`} className="text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">+ {s}</span>
+          ))}
+          {breakdown.weaknesses.map((w) => (
+            <span key={`w-${w}`} className="text-xs px-2.5 py-1 rounded-full bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">- {w}</span>
+          ))}
+        </div>
+      )}
+
+      <Link
+        to={`/city/${encodeURIComponent(city.name)}`}
+        className="inline-flex items-center text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+      >
+        View full details for {city.name} &rarr;
+      </Link>
+    </div>
+  );
+};
+
+export default ChatCityCard;

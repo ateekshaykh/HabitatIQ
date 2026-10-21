@@ -70,6 +70,17 @@ class OpenAIChatTests(TestCase):
         self.assertEqual({c['name'] for c in result['data']['comparison']}, {'Alpha', 'Beta'})
 
     @patch('services.ai_agent._get_openai_client')
+    def test_city_answer_carries_city_data_for_the_city_card(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('Alpha has clean air.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('City details for alpha')
+
+        self.assertEqual(result['intent'], 'city_info')
+        self.assertEqual(result['data']['city']['name'], 'Alpha')
+
+    @patch('services.ai_agent._get_openai_client')
     def test_model_classifies_messages_the_rules_cannot_place(self, mock_get_client, _refresh):
         client = MagicMock()
         client.chat.completions.create.side_effect = [completion('general_question'), completion('Scores blend metrics.')]
