@@ -55,9 +55,12 @@ const ChatPage = () => {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
+    <div className="flex flex-col h-[calc(100dvh-4rem)]">
       {messages.length === 0 ? (
-        <SuggestedQuestions onSelect={handleSendMessage} />
+        // Scrolls inside its own area so the prompt box always stays visible above the footer.
+        <div className="flex-grow min-h-0 overflow-y-auto">
+          <SuggestedQuestions onSelect={handleSendMessage} />
+        </div>
       ) : (
         <ChatWindow 
           messages={messages} 

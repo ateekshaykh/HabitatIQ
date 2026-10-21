@@ -18,7 +18,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ messages, loading, onFollowUpCl
   }, [messages, loading]);
 
   return (
-    <div ref={containerRef} className="flex-grow overflow-y-auto p-4 space-y-6">
+    <div ref={containerRef} className="flex-grow min-h-0 overflow-y-auto p-4 space-y-6">
       {messages.map((msg) => (
         <ChatMessageItem key={msg.id} message={msg} onFollowUpClick={onFollowUpClick} />
       ))}

@@ -39,7 +39,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">
+    <div className="relative overflow-hidden min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900">
       {/* Background effects - smaller on mobile */}
       <div className="absolute top-[10%] -left-16 w-48 h-48 md:w-96 md:h-96 bg-emerald-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>
       <div className="absolute bottom-[10%] -right-16 w-48 h-48 md:w-96 md:h-96 bg-teal-500/20 rounded-full mix-blend-multiply filter blur-3xl"></div>

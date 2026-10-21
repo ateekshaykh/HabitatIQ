@@ -62,11 +62,12 @@ const HomePage = () => {
           </div>
         </div>
 
-        <div className="inline-flex flex-wrap items-center justify-center glass rounded-full px-6 py-3 text-sm font-medium text-slate-600 dark:text-slate-300" role="status">
-          <span className="flex h-2 w-2 relative mr-3">
+        <div className="inline-flex items-start justify-center glass rounded-3xl sm:rounded-full px-6 py-3 text-sm font-medium text-slate-600 dark:text-slate-300" role="status">
+          <span className="flex h-2 w-2 relative mr-3 mt-1.5 shrink-0">
             {!failed && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
             <span className={`relative inline-flex rounded-full h-2 w-2 ${failed ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
           </span>
+          <span className="text-center">
           {loading ? (
             'Loading...'
           ) : failed ? (
@@ -81,6 +82,7 @@ const HomePage = () => {
           ) : (
             'Analyzing cities across 5 livability parameters'
           )}
+          </span>
         </div>
       </div>
     </div>

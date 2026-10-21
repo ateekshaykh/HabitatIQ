@@ -15,7 +15,7 @@ const SuggestedQuestions: React.FC<SuggestedQuestionsProps> = ({ onSelect }) => 
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 text-center animate-fade-in-up">
+    <div className="flex flex-col items-center justify-center min-h-full p-6 sm:p-8 text-center animate-fade-in-up">
       <div className="bg-emerald-100 dark:bg-emerald-900/30 p-4 rounded-full mb-6">
         <svg className="w-12 h-12 text-emerald-700 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
