@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ComparisonResults from '../compare/ComparisonResults';
 import CityDetailView from '../city/CityDetailView';
@@ -86,6 +86,13 @@ const ChatScreen = () => (
  */
 const ProductPreview = () => {
   const [active, setActive] = useState<TabId>('compare');
+  const screenRef = useRef<HTMLDivElement>(null);
+
+  // The screens are a preview, so keep visitors out of their links and fields. This is not the `inert` attribute,
+  // because inert also blocks touch scrolling and the table cards must still scroll sideways on a phone.
+  useEffect(() => {
+    screenRef.current?.querySelectorAll('a, button, input').forEach((el) => el.setAttribute('tabindex', '-1'));
+  }, [active]);
   const tab = tabs.find((t) => t.id === active) ?? tabs[0];
 
   return (
@@ -124,12 +131,15 @@ const ProductPreview = () => {
         <div id="preview-panel" role="tabpanel" aria-labelledby={`preview-tab-${active}`}>
           <p className="sr-only">{tab.description}</p>
           {/* The screens use the app's own responsive layouts, so on a phone visitors see what a phone user gets.
-              They are inert: visitors cannot tab into or click their links. */}
+              Links and fields are switched off (no clicks, no tab stops), but the table cards can still be swiped. */}
           <div className="overflow-x-hidden">
             <div
-              {...({ inert: '' } as Record<string, string>)}
+              ref={screenRef}
               aria-hidden="true"
-              className="pointer-events-none select-none"
+              className="select-none [&_a]:pointer-events-none [&_button]:pointer-events-none [&_input]:pointer-events-none"
+              onClickCapture={(e) => {
+                if ((e.target as HTMLElement).closest('a')) e.preventDefault();
+              }}
             >
               {active === 'compare' && (
                 <div className="pb-8">
@@ -147,6 +157,7 @@ const ProductPreview = () => {
       </div>
 
       <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+        <span className="sm:hidden">Swipe the tables sideways to see more. </span>
         Real screens from the app, shown with sample results.{' '}
         <Link to="/compare" className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
           Try it with your own shortlist &rarr;
