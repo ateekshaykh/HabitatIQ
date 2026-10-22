@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ChatWindow from '../components/chat/ChatWindow';
 import ChatInput from '../components/chat/ChatInput';
 import SuggestedQuestions from '../components/chat/SuggestedQuestions';
@@ -7,10 +7,17 @@ import { getErrorMessage, isRateLimited } from '../api/errors';
 import { ChatMessage } from '../types';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
+// Kept outside the component so the conversation survives a trip to a city page and back (a refresh clears it).
+let savedMessages: ChatMessage[] = [];
+
 const ChatPage = () => {
   useDocumentTitle('Ask AI');
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(savedMessages);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    savedMessages = messages;
+  }, [messages]);
 
   const handleSendMessage = async (text: string) => {
     // Add user message

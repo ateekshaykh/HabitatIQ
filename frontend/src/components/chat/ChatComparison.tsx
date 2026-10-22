@@ -36,6 +36,7 @@ const ChatComparison: React.FC<{ cities: CityDetail[] }> = ({ cities }) => {
             <div key={city.id} className="glass-subtle rounded-xl p-3 text-center overflow-hidden">
               <Link
                 to={`/city/${encodeURIComponent(city.name)}`}
+                state={{ from: '/chat' }}
                 className="block font-bold text-slate-900 dark:text-white truncate hover:text-emerald-700 dark:hover:text-emerald-400"
                 title={city.name}
               >

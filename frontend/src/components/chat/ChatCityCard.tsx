@@ -60,6 +60,7 @@ const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
 
       <Link
         to={`/city/${encodeURIComponent(city.name)}`}
+        state={{ from: '/chat' }}
         className="inline-flex items-center text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
       >
         View full details for {city.name} &rarr;

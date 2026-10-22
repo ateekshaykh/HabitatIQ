@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ScoreGauge from './ScoreGauge';
 import MetricsCard from './MetricsCard';
 import ParameterBreakdown from './ParameterBreakdown';
@@ -7,6 +7,8 @@ import type { CityDetail } from '../../types';
 
 /** The full city page body (hero, metrics, breakdown, AI analysis). Also used by the landing page preview. */
 const CityDetailView = ({ city }: { city: CityDetail }) => {
+  // Links from chat pass where the visitor came from, so "back" returns there instead of always going to Compare.
+  const fromChat = (useLocation().state as { from?: string } | null)?.from === '/chat';
   return (
     <div className="max-w-screen-xl mx-auto p-4 md:p-6 lg:p-8 animate-fade-in-up">
       {/* Hero Section */}
@@ -14,10 +16,11 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
         
         <div className="z-10 text-center md:text-left">
-          <Link to="/compare" className="text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline mb-2 inline-block">
-            &larr; Back to Compare
+          <Link to={fromChat ? '/chat' : '/compare'} className="text-sm font-medium text-emerald-700 dark:text-emerald-400 hover:underline mb-2 inline-block">
+            &larr; {fromChat ? 'Back to Ask AI' : 'Back to Compare'}
           </Link>
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-2">{city.name}</h1>
+          {/* Long names (Thiruvananthapuram) get a smaller phone size so they show in full instead of being clipped. */}
+          <h1 className={`${city.name.length > 12 ? 'text-2xl' : 'text-3xl'} md:text-5xl font-bold text-slate-900 dark:text-white mb-2 [overflow-wrap:anywhere]`}>{city.name}</h1>
           <p className="text-xl text-slate-500 dark:text-slate-400 font-medium mb-4">{city.state}</p>
           <div className="flex items-center gap-2 justify-center md:justify-start text-sm text-slate-500 dark:text-slate-400">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
