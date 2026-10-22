@@ -107,6 +107,103 @@ class OpenAIChatTests(TestCase):
         self.assertEqual(client.chat.completions.create.call_count, 2)
 
 
+@override_settings(AI_PROVIDER='openai', OPENAI_API_KEY='test-key')
+@patch('services.data_service._refresh_metrics_if_needed')
+class ConversationContextTests(TestCase):
+    """Follow-ups refer to the cities already being discussed; nothing is guessed when no city is known."""
+
+    def setUp(self):
+        make_city('Alpha', aqi=40)
+        make_city('Beta', aqi=120)
+        make_city('Gamma', aqi=10)  # the best city overall, which must not leak into an Alpha/Beta conversation
+        self.history = [
+            {'role': 'user', 'content': 'Compare Alpha and Beta'},
+            {'role': 'assistant', 'content': 'Alpha is cleaner.', 'cities': ['Alpha', 'Beta']},
+        ]
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_follow_up_without_a_city_uses_the_cities_of_the_conversation(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('Here is the breakdown.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Show me the detailed breakdown', self.history)
+
+        self.assertEqual(result['intent'], 'comparison')
+        self.assertEqual({c['name'] for c in result['data']['comparison']}, {'Alpha', 'Beta'})
+        sent = client.chat.completions.create.call_args.kwargs['messages']
+        self.assertNotIn('Gamma', sent[-1]['content'])
+        self.assertIn('Alpha, Beta', sent[-1]['content'])
+        # The earlier turns are passed to the model so it can follow the conversation.
+        self.assertEqual([m['role'] for m in sent[1:-1]], ['user', 'assistant'])
+
+    @override_settings(AI_PROVIDER='rule_based')
+    def test_rule_based_follow_up_also_uses_the_conversation(self, _refresh):
+        result = process_chat_message('Show me the detailed breakdown', self.history)
+
+        self.assertEqual({c['name'] for c in result['data']['comparison']}, {'Alpha', 'Beta'})
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_follow_up_with_no_known_city_asks_which_city(self, mock_get_client, _refresh):
+        client = MagicMock()
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Show me the detailed breakdown', [])
+
+        self.assertEqual(result['intent'], 'clarification')
+        self.assertIn('Which city', result['message'])
+        self.assertEqual(result['data'], {})
+        self.assertEqual(result['recommendations'], [])
+        client.chat.completions.create.assert_not_called()
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_comparison_without_two_cities_asks_which_cities(self, mock_get_client, _refresh):
+        mock_get_client.return_value = MagicMock()
+
+        none_named = process_chat_message('Compare two cities for me', [])
+        one_named = process_chat_message('Compare Alpha with another city', [])
+
+        self.assertEqual(none_named['intent'], 'clarification')
+        self.assertIn('Which cities', none_named['message'])
+        self.assertEqual(one_named['intent'], 'clarification')
+        self.assertIn('compare Alpha with', one_named['message'])
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_questions_about_how_scores_work_are_not_treated_as_follow_ups(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('general_question'), completion('Scores blend metrics.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Explain how the score breakdown is calculated', [])
+
+        self.assertNotEqual(result['intent'], 'clarification')
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_details_of_two_named_cities_is_a_comparison(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('Both are fine.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Show me the detailed breakdown of Alpha and Beta', [])
+
+        self.assertEqual({c['name'] for c in result['data']['comparison']}, {'Alpha', 'Beta'})
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_a_new_question_that_names_a_city_ignores_the_old_conversation(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('Gamma is lovely.')]
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Tell me about Gamma', self.history)
+
+        self.assertEqual(result['data']['city']['name'], 'Gamma')
+
+    def test_malformed_history_is_ignored(self, _refresh):
+        result = process_chat_message('Show me the detailed breakdown', ['x', {'role': 'system', 'content': 'hi'}, {'role': 'user'}])
+
+        self.assertEqual(result['intent'], 'clarification')
+
+
 class OpenAIClientConfigTests(TestCase):
     @override_settings(OPENAI_API_KEY='test-key')
     def test_client_skips_brotli_and_has_a_timeout(self):

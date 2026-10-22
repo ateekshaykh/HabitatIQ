@@ -54,6 +54,14 @@ export interface ChatMessage {
   timestamp: Date;
 }
 
+/** One earlier turn sent with a chat message, so follow-up questions can refer to the cities already discussed. */
+export interface ChatHistoryItem {
+  role: 'user' | 'assistant';
+  content: string;
+  /** For answers: the cities the answer was about (a comparison, a city card or recommendations). */
+  cities?: string[];
+}
+
 export interface CityRecommendation {
   city: string;
   score: number;

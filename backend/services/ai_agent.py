@@ -59,6 +59,8 @@ If the user only greets you or makes small talk (for example "Hi"), greet them b
 
 When comparing cities, the app shows a table and a chart with every number next to your answer, so give a short verdict (which city is stronger and why, in two or three sentences) instead of listing each metric. Likewise, when describing one city the app shows a card with its score and every metric, so write a short overview (two or three sentences on what stands out) and do not list the metrics as bullet points. Use plain text; **bold** is fine for a few key words.
 
+Use the conversation so far to understand follow-up questions ("them", "the breakdown", "tell me more") and keep talking about the cities the conversation is about. Never bring in other cities as the subject of your answer unless the user asks for suggestions. If it is unclear which city a question is about, ask the user which city they mean.
+
 Always be helpful, concise, and base your answers on the available data.
 If you need specific city data, ask the user which city they're interested in.
 If a user asks about a city that is not in the available list below, say it is not covered and suggest alternatives from the list.
@@ -175,13 +177,15 @@ def _determine_metric_from_message(message: str) -> str:
     return None
 
 
-def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
+def _generate_ai_response(client: OpenAI, message: str, intent: str, city_names: list[str] = None,
+                          history: list[dict] = None, from_history: bool = False) -> dict:
     """Generate a response using OpenAI. Raises if the API call fails, so the caller can fall back."""
     msg_lower = message.lower()
-    
+    city_names = city_names if city_names is not None else _extract_cities_from_message(message)
+    history = history or []
+
     # Gather relevant context based on intent
     context = {}
-    city_names = _extract_cities_from_message(message)
     metric = _determine_metric_from_message(message)
     
     if intent == "comparison" and len(city_names) >= 2:
@@ -202,11 +206,17 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
     # Build the prompt
     system_prompt = _build_system_prompt()
     user_prompt = _build_user_prompt(message, context)
-    
+    if from_history and city_names:
+        user_prompt += (
+            f"\n\nThe user is following up on the earlier conversation about: {', '.join(city_names)}. "
+            "Answer about these cities only."
+        )
+
     response = client.chat.completions.create(
         model=getattr(settings, 'OPENAI_MODEL', 'gpt-4'),
         messages=[
             {"role": "system", "content": system_prompt},
+            *[{"role": h["role"], "content": h["content"]} for h in history[-MAX_HISTORY_FOR_MODEL:]],
             {"role": "user", "content": user_prompt}
         ],
         max_tokens=500,
@@ -220,7 +230,7 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
         "intent": intent,
         "data": context,
         "recommendations": [],
-        "follow_up_questions": _generate_follow_questions(intent, city_names, metric)
+        "follow_up_questions": []
     }
     
     # Same key as the rule-based answer, so the app can show its comparison table and chart.
@@ -255,58 +265,58 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
                 "weaknesses": city.get("score_breakdown", {}).get("weaknesses", [])
             })
     
+    recommended = [r["city"] for r in result["recommendations"]]
+    result["follow_up_questions"] = _generate_follow_questions(intent, city_names, metric, recommended)
+
     return result
 
 
-def _generate_follow_questions(intent: str, cities: list[str], metric: str = None) -> list[str]:
-    """Generate relevant follow-up questions."""
-    questions = []
-    
+def _generate_follow_questions(intent: str, cities: list[str], metric: str = None,
+                               recommended: list[str] = None) -> list[str]:
+    """Generate relevant follow-up questions. They name their cities, so each one stands on its own."""
+    recommended = recommended or []
+
     if intent == "recommendation":
         if metric:
-            questions = [
+            return [
                 f"What about cities with lower {metric.replace('_', ' ')}?",
                 "Show me cities with better air quality",
                 "Which city has the lowest crime rate?"
             ]
-        else:
-            questions = [
-                "Tell me more about the top city",
-                "What makes these cities livable?",
-                "Compare these cities to others"
+        if len(recommended) >= 2:
+            return [
+                f"Tell me more about {recommended[0]}",
+                f"Compare {recommended[0]} and {recommended[1]}",
+                "Which city has the cleanest air?"
             ]
     elif intent == "comparison":
-        if cities:
-            questions = [
-                f"What makes {cities[0]} better than the others?",
-                "Show me the detailed breakdown",
-                "Suggest another city to compare"
+        if len(cities) >= 2:
+            return [
+                f"Show me the detailed breakdown of {' and '.join(cities[:3])}",
+                f"What makes {cities[0]} better than {cities[1]}?",
+                f"Suggest a city similar to {cities[0]}"
             ]
-        else:
-            questions = [
-                "Compare Pune and Nashik",
-                "Compare Delhi and Mumbai"
-            ]
-    elif intent == "city_info":
-        if cities:
-            questions = [
-                f"What are alternatives to {cities[0]}?",
-                f"Compare {cities[0]} with another city",
-                "Show me other cities in the same state"
-            ]
-    else:
-        questions = [
-            "Suggest a city for my family",
-            "Which city has the cleanest air?",
-            "Compare two cities for me"
+        return [
+            "Compare Pune and Nashik",
+            "Compare Delhi and Mumbai"
         ]
-    
-    return questions
+    elif intent == "city_info" and cities:
+        return [
+            f"What are alternatives to {cities[0]}?",
+            f"Compare {cities[0]} with another city",
+            "Show me other cities in the same state"
+        ]
+
+    return [
+        "Suggest a city for my family",
+        "Which city has the cleanest air?",
+        "Compare two cities for me"
+    ]
 
 
-def _fallback_response(message: str) -> dict:
-    """Rule-based fallback when AI is not available."""
-    intent = classify_intent(message)
+def _fallback_response(message: str, intent: str = None, city_names: list[str] = None) -> dict:
+    """Rule-based fallback when AI is not available. Cities and intent arrive already resolved from the conversation."""
+    intent = intent or classify_intent(message)
     msg_lower = message.lower()
     
     response = {
@@ -354,10 +364,8 @@ def _fallback_response(message: str) -> dict:
         ]
         
     elif intent == "comparison":
-        from core.models import City
-        city_names = [c.name for c in City.objects.all()]
-        detected_cities = [c for c in city_names if c.lower() in msg_lower]
-        
+        detected_cities = city_names if city_names is not None else _extract_cities_from_message(message)
+
         if len(detected_cities) >= 2:
             comp_data = get_comparison_data(detected_cities[:3])
             summary = generate_comparison_summary(comp_data)
@@ -375,10 +383,8 @@ def _fallback_response(message: str) -> dict:
             ]
             
     elif intent == "city_info":
-        from core.models import City
-        city_names = [c.name for c in City.objects.all()]
-        detected_cities = [c for c in city_names if c.lower() in msg_lower]
-        
+        detected_cities = city_names if city_names is not None else _extract_cities_from_message(message)
+
         if detected_cities:
             city_data = get_city(detected_cities[0])
             response["message"] = city_data.get("ai_explanation", "City information not available.")
@@ -448,30 +454,142 @@ def classify_intent(message: str) -> str:
     return "general_question"
 
 
-def process_chat_message(message: str) -> dict:
+MAX_HISTORY_FOR_MODEL = 6
+
+# Follow-ups that only make sense about cities already in the conversation: "the detailed breakdown", "tell me more",
+# "compare them", "is it safe?". A question that explains how scoring works is general, so it is excluded below.
+_FOLLOW_UP = re.compile(
+    r"\b(break\s?down|details?|detailed|more (?:about|info|information)|tell me more|elaborate|them|those|these|both|"
+    r"it|its|that city|this city|that one|this one|the (?:first|second|third|last|top) one|which (?:one|is better))\b",
+    re.IGNORECASE,
+)
+_ABOUT_SCORING = re.compile(r"how (?:is|are|do|does)|calculat|what (?:is|does|are)|\bmean", re.IGNORECASE)
+
+
+def _clean_history(history) -> list[dict]:
+    """Keep only well-formed user/assistant turns, so a bad client payload cannot reach the prompt."""
+    cleaned = []
+    for item in history or []:
+        if not isinstance(item, dict) or item.get("role") not in ("user", "assistant"):
+            continue
+        content = item.get("content")
+        if not isinstance(content, str) or not content.strip():
+            continue
+        cities = item.get("cities")
+        cities = [c for c in cities if isinstance(c, str)] if isinstance(cities, list) else []
+        cleaned.append({"role": item["role"], "content": content[:1000], "cities": cities[:5]})
+    return cleaned
+
+
+def _history_cities(history: list[dict]) -> list[str]:
+    """The cities the conversation is currently about: those of the latest turn that mentions any."""
+    for item in reversed(history):
+        names = item["cities"] if item["role"] == "assistant" and item["cities"] else None
+        if names is None and item["role"] == "user":
+            names = _extract_cities_from_message(item["content"])
+        if names:
+            return names
+    return []
+
+
+def _clarification(message: str, follow_ups: list[str] = None) -> dict:
+    return {
+        "message": message,
+        "intent": "clarification",
+        "data": {},
+        "recommendations": [],
+        "follow_up_questions": follow_ups or [],
+    }
+
+
+def _example_cities() -> list[str]:
+    """Two real cities to use as examples when asking which city the user means."""
+    from core.models import City
+
+    try:
+        known = [n for n in ("Pune", "Bengaluru") if City.objects.filter(name=n).exists()]
+        if len(known) == 2:
+            return known
+        top = [c["name"] for c in get_top_cities(limit=2)]
+        return (top + ["Pune", "Bengaluru"])[:2]
+    except Exception:
+        return ["Pune", "Bengaluru"]
+
+
+def _resolve_request(message: str, history: list[dict]):
+    """
+    Work out which cities a message is about, using the conversation when the message names none.
+
+    Returns (intent, city_names, from_history, clarification). A clarification is set when the answer would need a
+    city the user never named and the conversation does not supply one, so we ask instead of guessing.
+    """
+    intent = classify_intent(message)
+    names = _extract_cities_from_message(message)
+    from_history = False
+
+    if not names and _FOLLOW_UP.search(message) and not _ABOUT_SCORING.search(message):
+        names = _history_cities(history)[:3]
+        from_history = bool(names)
+        if names:
+            intent = "comparison" if len(names) >= 2 else "city_info"
+        else:
+            first, second = _example_cities()
+            return intent, [], False, _clarification(
+                "Which city do you mean? Tell me the name of the city you want to know about "
+                f"(for example {first} or {second}) and I'll pull up its details.",
+                [f"Tell me about {first}", f"Tell me about {second}", f"Compare {first} and {second}"],
+            )
+
+    # Two or more named cities means a comparison, even if the wording ("details of Pune and Delhi",
+    # "is Pune safer than Delhi?") does not use any of the comparison keywords.
+    if intent in ("city_info", "general_question") and len(names) >= 2:
+        intent = "comparison"
+
+    if intent == "comparison" and len(names) < 2:
+        first, second = _example_cities()
+        if names:
+            other = first if first != names[0] else second
+            return intent, names, from_history, _clarification(
+                f"Happy to compare! Which city would you like to compare {names[0]} with?",
+                [f"Compare {names[0]} and {other}"],
+            )
+        return intent, names, from_history, _clarification(
+            f"Happy to compare! Which cities would you like me to compare? Tell me at least two (for example {first} and {second}).",
+            [f"Compare {first} and {second}"],
+        )
+
+    return intent, names, from_history, None
+
+
+def process_chat_message(message: str, history=None) -> dict:
     """
     Process chat message using AI or fallback to rule-based.
-    
-    Uses OpenAI if AI_PROVIDER is set to 'openai' and API key is configured.
+
+    Uses OpenAI if AI_PROVIDER is set to 'openai' and API key is configured. `history` is the conversation so far
+    (oldest first), which lets follow-ups like "show me the detailed breakdown" refer to the cities already discussed.
     """
+    history = _clean_history(history)
+    intent, city_names, from_history, clarification = _resolve_request(message, history)
+    if clarification:
+        return clarification
+
     # Check if we should use AI
     ai_provider = getattr(settings, 'AI_PROVIDER', 'rule_based')
     client = _get_openai_client() if ai_provider == 'openai' else None
-    
+
     if client:
         try:
             # The built-in rules decide first so cards appear exactly as in rule-based mode;
             # the model only classifies messages the rules cannot place.
-            intent = classify_intent(message)
             if intent == "general_question":
                 intent = _classify_intent_with_ai(client, message)
 
             # Generate response with AI
-            return _generate_ai_response(client, message, intent)
+            return _generate_ai_response(client, message, intent, city_names, history, from_history)
         except Exception:
             # Quota, network, auth or decoding problems: log the cause and answer with the built-in rules,
             # so the visitor still gets recommendations instead of a technical error message.
             logger.warning("OpenAI chat request failed; using the rule-based fallback", exc_info=True)
 
     # Fall back to rule-based processing
-    return _fallback_response(message)
+    return _fallback_response(message, intent, city_names)

@@ -65,7 +65,7 @@ class AIChatView(APIView):
         if serializer.is_valid():
             message = serializer.validated_data['message']
             try:
-                response_data = process_chat_message(message)
+                response_data = process_chat_message(message, serializer.validated_data.get('history'))
                 
                 # Save history
                 UserQuery.objects.create(query=message, response=response_data)

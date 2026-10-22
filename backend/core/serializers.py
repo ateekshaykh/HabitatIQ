@@ -23,6 +23,8 @@ class CityDetailSerializer(serializers.Serializer):
 
 class ChatRequestSerializer(serializers.Serializer):
     message = serializers.CharField(max_length=500)
+    # The conversation so far (oldest first), so follow-up questions can refer to earlier cities.
+    history = serializers.ListField(child=serializers.DictField(), required=False, max_length=12)
 
 class ChatResponseSerializer(serializers.Serializer):
     message = serializers.CharField()
