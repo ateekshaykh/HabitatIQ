@@ -85,12 +85,12 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
 
         {message.follow_up_questions && message.follow_up_questions.length > 0 && (
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700/50">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
               {message.follow_up_questions.map((q, idx) => (
                 <button
                   key={idx}
                   onClick={() => onFollowUpClick(q)}
-                  className="text-xs px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors border border-emerald-100 dark:border-emerald-800"
+                  className="w-full sm:w-auto text-left sm:text-center text-xs px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors border border-emerald-100 dark:border-emerald-800"
                 >
                   {q}
                 </button>
