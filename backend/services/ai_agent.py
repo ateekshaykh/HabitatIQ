@@ -28,6 +28,15 @@ def _get_openai_client():
     return None
 
 
+def _available_city_names() -> str:
+    from core.models import City
+
+    try:
+        return ", ".join(City.objects.order_by("name").values_list("name", flat=True))
+    except Exception:
+        return "(unavailable)"
+
+
 def _build_system_prompt() -> str:
     """Build the system prompt for the AI agent."""
     return """You are HabitatIQ, an AI assistant that helps users discover the best cities to live in India.
@@ -52,7 +61,10 @@ When comparing cities, the app shows a table and a chart with every number next 
 
 Always be helpful, concise, and base your answers on the available data.
 If you need specific city data, ask the user which city they're interested in.
-If a user asks about a city you don't have data for, suggest alternatives from the available cities."""
+If a user asks about a city that is not in the available list below, say it is not covered and suggest alternatives from the list.
+Never say you lack data for a city that is in the list: its data is supplied with the question, and if something specific is missing, answer from the figures you do have.
+
+Available cities: {cities}""".replace("{cities}", _available_city_names())
 
 
 def _build_user_prompt(message: str, context: dict = None) -> str:
@@ -176,11 +188,16 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
         context = _get_city_context(city_names[:3])
     elif intent == "city_info" and city_names:
         context = _get_city_context([city_names[0]])
-    elif intent == "recommendation":
-        context = _get_top_cities_context(metric=metric, limit=5)
     else:
-        # For general questions, provide some general context
-        context = _get_top_cities_context(limit=3)
+        if intent == "recommendation":
+            context = _get_top_cities_context(metric=metric, limit=5)
+        else:
+            # For general questions, provide some general context
+            context = _get_top_cities_context(limit=3)
+        # Any city the user names always comes with its own data, whatever the intent. Without it the model
+        # only sees other cities and wrongly says it has no data for the one that was asked about.
+        if city_names:
+            context.update(_get_city_context(city_names[:3]))
     
     # Build the prompt
     system_prompt = _build_system_prompt()
@@ -213,6 +230,8 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str) -> dict:
     # Same key as the rule-based answer, so the app can show its city card.
     if intent == "city_info" and len(context.get("cities", [])) == 1:
         result["data"] = {"city": context["cities"][0]}
+    elif intent != "comparison" and len(context.get("cities", [])) == 1:
+        result["data"] = {**context, "city": context["cities"][0]}
 
     # Always add structured recommendations from actual data (not just OpenAI's generic response)
     if intent == "recommendation" and "top_cities" in context:

@@ -81,6 +81,20 @@ class OpenAIChatTests(TestCase):
         self.assertEqual(result['data']['city']['name'], 'Alpha')
 
     @patch('services.ai_agent._get_openai_client')
+    def test_named_city_data_is_sent_even_when_the_question_is_not_a_details_request(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.side_effect = [completion('Beta is a mixed picture.')]
+        mock_get_client.return_value = client
+
+        # Rules read this as a recommendation, which used to send only the top cities and no data for Beta.
+        result = process_chat_message('Is Beta good for living?')
+
+        messages = client.chat.completions.create.call_args.kwargs['messages']
+        self.assertIn('Available cities: Alpha, Beta', messages[0]['content'])
+        self.assertIn('"name": "Beta"', messages[1]['content'])
+        self.assertEqual(result['data']['city']['name'], 'Beta')
+
+    @patch('services.ai_agent._get_openai_client')
     def test_model_classifies_messages_the_rules_cannot_place(self, mock_get_client, _refresh):
         client = MagicMock()
         client.chat.completions.create.side_effect = [completion('general_question'), completion('Scores blend metrics.')]
