@@ -70,14 +70,14 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
                   <p className="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{rec.reason}</p>
                   
                   <div className="space-y-2 text-xs">
-                    <div className="overflow-hidden">
-                      <span className="text-green-600 dark:text-green-400 font-semibold mr-1">+</span>
-                      <span className="text-slate-600 dark:text-slate-400 truncate inline-block max-w-full">{rec.strengths.slice(0, 2).join(', ') || 'Solid overall'}</span>
+                    <div className="flex items-start gap-2">
+                      <span className="w-3 shrink-0 text-center text-green-600 dark:text-green-400 font-semibold" aria-hidden="true">+</span>
+                      <span className="min-w-0 text-slate-600 dark:text-slate-400"><span className="sr-only">Strengths: </span>{rec.strengths.slice(0, 2).join(', ') || 'Solid overall'}</span>
                     </div>
                     {rec.weaknesses.length > 0 && (
-                      <div className="overflow-hidden">
-                        <span className="text-red-500 dark:text-red-400 font-semibold mr-1">-</span>
-                        <span className="text-slate-600 dark:text-slate-400 truncate inline-block max-w-full">{rec.weaknesses.slice(0, 2).join(', ')}</span>
+                      <div className="flex items-start gap-2">
+                        <span className="w-3 shrink-0 text-center text-red-500 dark:text-red-400 font-semibold" aria-hidden="true">&minus;</span>
+                        <span className="min-w-0 text-slate-600 dark:text-slate-400"><span className="sr-only">Weaknesses: </span>{rec.weaknesses.slice(0, 2).join(', ')}</span>
                       </div>
                     )}
                   </div>
