@@ -60,15 +60,10 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, onFollowUpClick }) =
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 overflow-x-hidden">
               {message.recommendations.map((rec, idx) => (
                 <div key={idx} className="glass-subtle p-4 rounded-xl hover:shadow-md transition-shadow overflow-hidden">
-                  {/* The badge drops below a long name (Thiruvananthapuram) instead of cutting it off. */}
-                  <div className="flex flex-wrap justify-between items-start mb-2 gap-2">
-                    <span className={`min-w-0 font-bold text-slate-900 dark:text-white [overflow-wrap:anywhere] ${rec.city.length > 12 ? 'text-base' : 'text-lg'}`}>{rec.city}</span>
-                    <span className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 text-xs px-2 py-1 rounded-full font-bold shrink-0">
-                      {rec.metric ? `${rec.score}` : `${rec.score}/100`}
-                      {rec.metric && <span className="text-[10px] ml-1 opacity-75">{rec.metric}</span>}
-                    </span>
+                  <div className="mb-2 font-bold text-slate-900 dark:text-white [overflow-wrap:anywhere]">
+                    <span className={rec.city.length > 12 ? 'text-base' : 'text-lg'}>{rec.city}</span>
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{rec.reason}</p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{rec.metric ? rec.reason : `${rec.reason} (${rec.score}/100)`}</p>
                   
                   <div className="space-y-2 text-xs">
                     <div className="flex items-start gap-2">
