@@ -41,7 +41,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.aqi}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.aqi_score, 30).className}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.aqi_score, 30).className}`}>
                       {city.score_breakdown.aqi_score}/30 pts · {pointsBadge(city.score_breakdown.aqi_score, 30).label}
                     </span>
                   </div>
@@ -57,7 +57,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.avg_temperature}°C</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.temperature_score, 15).className}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.temperature_score, 15).className}`}>
                       {city.score_breakdown.temperature_score}/15 pts · {pointsBadge(city.score_breakdown.temperature_score, 15).label}
                     </span>
                   </div>
@@ -74,7 +74,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.population_density.toLocaleString()}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.density_score, 10).className}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.density_score, 10).className}`}>
                       {city.score_breakdown.density_score}/10 pts · {pointsBadge(city.score_breakdown.density_score, 10).label}
                     </span>
                   </div>
@@ -91,7 +91,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.literacy_rate}%</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.literacy_score, 20).className}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.literacy_score, 20).className}`}>
                       {city.score_breakdown.literacy_score}/20 pts · {pointsBadge(city.score_breakdown.literacy_score, 20).label}
                     </span>
                   </div>
@@ -108,7 +108,7 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
                     <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.crime_rate}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full mt-1 ${pointsBadge(city.score_breakdown.crime_score, 25).className}`}>
+                    <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.crime_score, 25).className}`}>
                       {city.score_breakdown.crime_score}/25 pts · {pointsBadge(city.score_breakdown.crime_score, 25).label}
                     </span>
                   </div>
