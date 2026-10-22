@@ -123,18 +123,13 @@ const ProductPreview = () => {
 
         <div id="preview-panel" role="tabpanel" aria-labelledby={`preview-tab-${active}`}>
           <p className="sr-only">{tab.description}</p>
-          {/* The scroll wrapper lets phones swipe sideways across the real layout; the screen inside is inert,
-              so visitors see it exactly as in the app but cannot tab into or click its links. */}
-          <div
-            className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500"
-            tabIndex={0}
-            role="region"
-            aria-label="Preview of this screen (scrolls sideways on small screens)"
-          >
+          {/* The screens use the app's own responsive layouts, so on a phone visitors see what a phone user gets.
+              They are inert: visitors cannot tab into or click their links. */}
+          <div className="overflow-x-hidden">
             <div
               {...({ inert: '' } as Record<string, string>)}
               aria-hidden="true"
-              className="min-w-[720px] pointer-events-none select-none"
+              className="pointer-events-none select-none"
             >
               {active === 'compare' && (
                 <div className="pb-8">
@@ -152,7 +147,6 @@ const ProductPreview = () => {
       </div>
 
       <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
-        <span className="sm:hidden">Swipe sideways to see the whole screen. </span>
         Real screens from the app, shown with sample results.{' '}
         <Link to="/compare" className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline">
           Try it with your own shortlist &rarr;

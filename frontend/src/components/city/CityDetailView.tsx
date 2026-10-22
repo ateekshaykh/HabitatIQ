@@ -10,7 +10,7 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
   return (
     <div className="max-w-screen-xl mx-auto p-4 md:p-6 lg:p-8 animate-fade-in-up">
       {/* Hero Section */}
-      <div className="glass-card p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
+      <div className="glass-card p-5 md:p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
         <div className="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
         
         <div className="z-10 text-center md:text-left">
@@ -25,7 +25,7 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
           </div>
         </div>
         
-        <div className="z-10 glass-subtle p-6 rounded-3xl shadow-sm">
+        <div className="z-10 glass-subtle p-4 sm:p-6 rounded-3xl shadow-sm">
           <ScoreGauge score={city.metrics.livability_score} size={220} />
         </div>
       </div>
