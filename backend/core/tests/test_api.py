@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 import requests
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
@@ -97,6 +98,7 @@ class ExternalAPIServiceTests(TestCase):
 
 class DataServiceLazyUpdateTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.city = City.objects.create(
             name="Mumbai",
             state="Maharashtra",
@@ -110,6 +112,7 @@ class DataServiceLazyUpdateTests(TestCase):
             population_density=20634,
             literacy_rate=89.7,
             crime_rate=345,
+            weather_updated_at=timezone.now(),
         )
         score_data = calculate_livability_score(metrics)
         metrics.livability_score = score_data["final_score"]
@@ -118,7 +121,7 @@ class DataServiceLazyUpdateTests(TestCase):
 
     def _make_metrics_stale(self):
         LivabilityMetrics.objects.filter(pk=self.metrics.pk).update(
-            updated_at=timezone.now() - timedelta(hours=2)
+            weather_updated_at=timezone.now() - timedelta(hours=2)
         )
         self.metrics.refresh_from_db()
 
@@ -181,7 +184,7 @@ class DataServiceLazyUpdateTests(TestCase):
 
         self._make_metrics_stale()
         LivabilityMetrics.objects.filter(pk=second_metrics.pk).update(
-            updated_at=timezone.now() - timedelta(hours=2)
+            weather_updated_at=timezone.now() - timedelta(hours=2)
         )
 
         mock_fetch.return_value = [

@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from core.models import City, LivabilityMetrics
 from services.ai_agent import _get_openai_client, process_chat_message
@@ -11,6 +12,7 @@ def make_city(name, aqi):
     city = City.objects.create(name=name, state='Test State', latitude=1.0, longitude=1.0)
     metrics = LivabilityMetrics(
         city=city, aqi=aqi, avg_temperature=25, population_density=4000, literacy_rate=88, crime_rate=250,
+        weather_updated_at=timezone.now(),
     )
     metrics.livability_score = calculate_livability_score(metrics)['final_score']
     metrics.save()

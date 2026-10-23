@@ -23,6 +23,9 @@ class LivabilityMetrics(models.Model):
     crime_rate = models.FloatField()  # 100-1500 per 100k
     livability_score = models.IntegerField(default=0)  # 0-100
     updated_at = models.DateTimeField(auto_now=True)
+    # When air quality and temperature were last fetched live. Empty while they are fallback defaults, so those
+    # are retried instead of being treated as fresh.
+    weather_updated_at = models.DateTimeField(null=True, blank=True)
 
 class UserQuery(models.Model):
     query = models.TextField()

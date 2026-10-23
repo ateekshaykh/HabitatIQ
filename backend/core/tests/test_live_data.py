@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 import requests
+from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 
 from core.models import City, LivabilityMetrics
@@ -144,6 +145,9 @@ class RateLimitRetryTests(SimpleTestCase):
 
 
 class BatchedRefreshTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     def make_cities(self, count):
         return [
             City.objects.create(name=f'City{i}', state='State', latitude=10.0 + i, longitude=70.0 + i)
@@ -197,8 +201,81 @@ class BatchedRefreshTests(TestCase):
         data_service.get_all_cities()
         self.assertEqual(set(LivabilityMetrics.objects.values_list('aqi', flat=True)), {100})
 
-        LivabilityMetrics.objects.update(updated_at=timezone.now() - timedelta(hours=2))
+        cache.clear()  # the failed attempt above started a cool-down; pretend it has passed
+        LivabilityMetrics.objects.update(weather_updated_at=timezone.now() - timedelta(hours=2))
         mock_bulk.return_value = [{'avg_temperature': 31.0, 'aqi': 150}, {'avg_temperature': 18.0, 'aqi': 35}]
         data_service.get_all_cities()
 
         self.assertEqual(sorted(LivabilityMetrics.objects.values_list('aqi', flat=True)), [35, 150])
+
+
+class FreshnessTests(TestCase):
+    """Only a real live reading counts as fresh; fallback defaults are retried."""
+
+    def setUp(self):
+        cache.clear()
+        self.city = City.objects.create(name='Pune', state='Maharashtra', latitude=18.5, longitude=73.8)
+
+    def metrics(self):
+        return LivabilityMetrics.objects.get(city=self.city)
+
+    @patch('services.data_service.fetch_live_data_for_locations', return_value=[None])
+    def test_a_failed_fetch_leaves_the_defaults_marked_as_not_fetched(self, _bulk):
+        data_service.get_all_cities()
+
+        self.assertEqual((self.metrics().aqi, self.metrics().avg_temperature), (100, 25.0))
+        self.assertIsNone(self.metrics().weather_updated_at)
+
+    @patch('services.data_service.fetch_live_data_for_locations')
+    def test_defaults_are_retried_once_the_cool_down_is_over(self, mock_bulk):
+        mock_bulk.return_value = [None]
+        data_service.get_all_cities()
+        cache.clear()
+        mock_bulk.return_value = [{'avg_temperature': 27.0, 'aqi': 90}]
+
+        data_service.get_all_cities()
+
+        self.assertEqual((self.metrics().aqi, self.metrics().avg_temperature), (90, 27.0))
+        self.assertIsNotNone(self.metrics().weather_updated_at)
+
+    @patch('services.data_service.fetch_live_data_for_locations')
+    def test_a_failure_pauses_further_attempts_for_a_few_minutes(self, mock_bulk):
+        mock_bulk.return_value = [None]
+        data_service.get_all_cities()
+        data_service.get_all_cities()
+        data_service.get_all_cities()
+
+        mock_bulk.assert_called_once()
+
+    @patch('services.data_service.fetch_live_weather_and_aqi', return_value=None)
+    def test_a_single_city_lookup_respects_the_pause_too(self, mock_single):
+        data_service.get_city('Pune')
+        data_service.get_city('Pune')
+
+        mock_single.assert_called_once()
+
+    @patch('services.data_service.fetch_live_data_for_locations')
+    def test_the_saved_time_is_what_decides_freshness_not_the_last_save(self, mock_bulk):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        mock_bulk.return_value = [{'avg_temperature': 27.0, 'aqi': 90}]
+        data_service.get_all_cities()
+        mock_bulk.reset_mock()
+        # Saving the row again (which changes updated_at) must not make the reading look newer than it is.
+        LivabilityMetrics.objects.update(weather_updated_at=timezone.now() - timedelta(hours=2))
+        self.metrics().save()
+
+        data_service.get_all_cities()
+
+        mock_bulk.assert_called_once()
+
+    @patch('services.data_service.fetch_live_data_for_locations')
+    def test_the_time_of_the_last_live_reading_is_in_the_api_data(self, mock_bulk):
+        mock_bulk.return_value = [{'avg_temperature': 27.0, 'aqi': 90}]
+        data_service.get_all_cities()
+
+        city = data_service.get_city('Pune')
+
+        self.assertIsNotNone(city['metrics']['weather_updated_at'])

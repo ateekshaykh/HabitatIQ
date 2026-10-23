@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
 
@@ -12,6 +13,21 @@ from services.scoring_engine import calculate_livability_score, generate_compari
 # Marks "live data not fetched yet", so a city that already had its turn in a batched request (and got None because
 # the request failed) is not asked for again one by one.
 _NOT_FETCHED = object()
+
+# After a failed live fetch, wait this long before asking Open-Meteo again, so a rate limited server is not hit by
+# every page view. Each server process keeps its own timer.
+FETCH_COOLDOWN_SECONDS = 300
+_COOLDOWN_KEY = 'open_meteo_fetch_cooldown'
+
+
+def _fetch_live_single(city: City):
+    """Live data for one city, unless a recent failure says to wait."""
+    if cache.get(_COOLDOWN_KEY):
+        return None
+    live = fetch_live_weather_and_aqi(city.latitude, city.longitude)
+    if live is None:
+        cache.set(_COOLDOWN_KEY, True, FETCH_COOLDOWN_SECONDS)
+    return live
 
 
 def _prefetch_live_data(cities) -> dict:
@@ -28,7 +44,12 @@ def _prefetch_live_data(cities) -> dict:
             needing.append(city)
     if not needing:
         return {}
+    if cache.get(_COOLDOWN_KEY):
+        # A recent attempt failed: do not ask again yet, and do not fall back to one request per city.
+        return {city.id: None for city in needing}
     results = fetch_live_data_for_locations([(c.latitude, c.longitude) for c in needing])
+    if not any(results):
+        cache.set(_COOLDOWN_KEY, True, FETCH_COOLDOWN_SECONDS)
     return {city.id: live for city, live in zip(needing, results)}
 
 
@@ -147,8 +168,11 @@ def get_cities_by_criteria(criteria: dict) -> list[dict]:
 
 def _is_metrics_stale(metrics: LivabilityMetrics) -> bool:
     """Check if weather/AQI data needs refresh (1 hour threshold)."""
+    # Values that were never fetched live (the fallback defaults) always count as stale, so they are retried.
+    if metrics.weather_updated_at is None:
+        return True
     threshold = timedelta(hours=settings.METRICS_REFRESH_THRESHOLD_HOURS)
-    return timezone.now() - metrics.updated_at > threshold
+    return timezone.now() - metrics.weather_updated_at > threshold
 
 
 def _needs_initial_data(metrics: LivabilityMetrics) -> bool:
@@ -218,11 +242,12 @@ def _refresh_metrics_if_needed(city: City, live=_NOT_FETCHED) -> None:
 def _refresh_weather_only(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED) -> None:
     """Refresh only weather/AQI, preserving demographic data."""
     # Use the batched result when there is one, otherwise ask Open-Meteo for this city alone
-    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude) if live is _NOT_FETCHED else live
+    live_data = _fetch_live_single(city) if live is _NOT_FETCHED else live
     
     if live_data is not None:
         metrics.aqi = live_data["aqi"]
         metrics.avg_temperature = live_data["avg_temperature"]
+        metrics.weather_updated_at = timezone.now()
     # If API fails, keep existing values
     
     # Recalculate score
@@ -257,11 +282,12 @@ def _fetch_all_metrics(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED
             metrics.crime_rate = 400  # Default moderate
     
     # Use the batched result when there is one, otherwise ask Open-Meteo for this city alone
-    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude) if live is _NOT_FETCHED else live
+    live_data = _fetch_live_single(city) if live is _NOT_FETCHED else live
     
     if live_data is not None:
         metrics.aqi = live_data["aqi"]
         metrics.avg_temperature = live_data["avg_temperature"]
+        metrics.weather_updated_at = timezone.now()
     else:
         # Use defaults if API fails - but prefer existing values
         if not metrics.aqi or metrics.aqi == 0:
@@ -307,6 +333,7 @@ def _format_city_detail(city: City) -> dict:
             "literacy_rate": metrics.literacy_rate,
             "crime_rate": metrics.crime_rate,
             "livability_score": metrics.livability_score,
+            "weather_updated_at": metrics.weather_updated_at.isoformat() if metrics.weather_updated_at else None,
         },
         "score_breakdown": score_data["breakdown"],
         "classification": score_data.get("classification", "Average"),

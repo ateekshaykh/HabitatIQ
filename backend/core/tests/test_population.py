@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
 
 from core.models import City, LivabilityMetrics
@@ -46,6 +47,9 @@ class DemographicDataTests(SimpleTestCase):
 
 
 class PopulationFlowTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
     def make_city(self, name):
         return City.objects.create(name=name, state='Test State', latitude=1.0, longitude=1.0)
 
