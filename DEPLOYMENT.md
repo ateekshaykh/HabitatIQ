@@ -37,13 +37,16 @@ git push -u origin master
 3. Database Password: Save this for later
 4. Wait for setup (1-2 minutes)
 
-5. Get connection string:
-   - Settings → Database → Connection String
-   - Copy the URI (it looks like `postgres://postgres:password@host:5432/postgres`)
+5. Get the connection details:
+   - Click the **Connect** button in the top bar of the project
+   - Choose **Session pooler** (the direct host is IPv6-only on the free plan, which Render may not reach)
+   - Choose the **Parameters** view to see each value separately
 
 6. Note these values:
-   - HOST: `your-project.supabase.co`
-   - PASSWORD: Your database password
+   - HOST: the pooler host, like `aws-0-<region>.pooler.supabase.com`
+   - PORT: `5432`
+   - USER: `postgres.<project-ref>` (with the project reference, not just `postgres`)
+   - PASSWORD: Your database password (reset it under Database → Settings if you forgot it)
 
 ---
 
@@ -66,16 +69,21 @@ git push -u origin master
    DJANGO_DEBUG = False
    DJANGO_ALLOWED_HOSTS = your-backend.onrender.com
    CORS_ALLOWED_ORIGINS = https://your-project.vercel.app
+   USE_POSTGRES = true
    POSTGRES_DB = postgres
-   POSTGRES_USER = postgres
+   POSTGRES_USER = postgres.<project-ref>
    POSTGRES_PASSWORD = (your Supabase password)
-   POSTGRES_HOST = your-project.supabase.co
+   POSTGRES_HOST = aws-0-<region>.pooler.supabase.com
    POSTGRES_PORT = 5432
    AI_PROVIDER = openai (or rule_based)
    OPENAI_API_KEY = your-openai-key (optional)
    OPENAI_MODEL = (a current model name from your OpenAI account; the built-in default is retired)
    ACCESS_CODE = your-shared-access-code (optional, leave out for open access)
    ```
+   `USE_POSTGRES` must be exactly `true` (no quotes, no spaces). Without it the app silently uses a SQLite file
+   inside the container, which Render erases on every restart and deploy, and the deploy log shows a
+   `core.W001` warning saying so. A working database prints `No migrations to apply` on later starts.
+
    Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add
    another (for example Cloudflare), set `THROTTLE_NUM_PROXIES=2` so rate limits use the real client address.
 
