@@ -19,7 +19,7 @@ const ROWS: Row[] = [
   { label: 'Crime rate', hint: 'lower is better', value: (c) => c.metrics.crime_rate, format: (n) => `${n}`, points: (c) => c.score_breakdown.crime_score, max: 25 },
   { label: 'Literacy', hint: 'higher is better', value: (c) => c.metrics.literacy_rate, format: (n) => `${n}%`, points: (c) => c.score_breakdown.literacy_score, max: 20 },
   { label: 'Temperature', hint: 'moderate is best', value: (c) => c.metrics.avg_temperature, format: (n) => `${n}°C`, points: (c) => c.score_breakdown.temperature_score, max: 15 },
-  { label: 'Density (/km²)', hint: 'moderate is best', value: (c) => c.metrics.population_density, format: (n) => n.toLocaleString('en-IN'), points: (c) => c.score_breakdown.density_score, max: 10 },
+  { label: 'Density (/km²)', hint: 'lower is better', value: (c) => c.metrics.population_density, format: (n) => n.toLocaleString('en-IN'), points: (c) => c.score_breakdown.density_score, max: 10 },
 ];
 
 /**

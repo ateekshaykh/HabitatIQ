@@ -92,7 +92,7 @@ def calculate_temperature_score(temp: float) -> float:
 def calculate_density_score(density: int) -> float:
     """
     Population Density Score (out of 10)
-    Moderate density is preferred
+    Lower density = less crowded = Higher score
 
     Based on Census 2011 distribution for Indian cities: 10 points at 1000 people per km² or fewer,
     9 at 3500, 7 at 7500, 4 at 15000, and 2 at 25000 and above.
