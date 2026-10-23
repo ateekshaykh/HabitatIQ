@@ -62,15 +62,27 @@ CITY_DATA = [
 
 
 class Command(BaseCommand):
-    help = 'Seeds the database with cities (metrics fetched from APIs on first request)'
+    help = (
+        'Adds any missing cities (metrics are fetched from APIs on first request). '
+        'Existing cities and their data are kept, so it is safe to run on every start.'
+    )
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--reset',
+            action='store_true',
+            help='Delete every city, and its metrics, first. Only for a throwaway database.',
+        )
 
     def handle(self, *args, **options):
-        self.stdout.write('Clearing existing city data...')
-        City.objects.all().delete()
-        
-        self.stdout.write('Creating cities...')
+        if options['reset']:
+            self.stdout.write('Clearing existing city data...')
+            City.objects.all().delete()
+
+        self.stdout.write('Adding missing cities...')
+        created = 0
         for data in CITY_DATA:
-            City.objects.get_or_create(
+            _city, was_created = City.objects.update_or_create(
                 name=data['name'],
                 state=data['state'],
                 defaults={
@@ -78,9 +90,13 @@ class Command(BaseCommand):
                     'longitude': data['lon'],
                 }
             )
-            self.stdout.write(self.style.SUCCESS(f'Created {data["name"]}'))
-            
-        self.stdout.write(self.style.SUCCESS(f'Successfully created {len(CITY_DATA)} cities.'))
+            created += was_created
+            if was_created:
+                self.stdout.write(self.style.SUCCESS(f'Created {data["name"]}'))
+
+        self.stdout.write(self.style.SUCCESS(
+            f'{created} cities added, {len(CITY_DATA) - created} already there ({len(CITY_DATA)} in total).'
+        ))
         self.stdout.write('')
         self.stdout.write('Note: Metrics (AQI, temperature, population, literacy, crime)')
         self.stdout.write('will be fetched from APIs on first request.')
