@@ -1,4 +1,5 @@
 import logging
+import time
 
 import requests
 from django.conf import settings
@@ -8,6 +9,11 @@ logger = logging.getLogger(__name__)
 
 class ExternalAPIError(Exception):
     """Raised when an external API call fails or returns unusable data."""
+
+    def __init__(self, message: str, status_code: int | None = None, retry_after: float | None = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after = retry_after
 
 
 # =============================================================================
@@ -107,6 +113,56 @@ def fetch_live_weather_and_aqi(lat: float, lon: float) -> dict | None:
     }
 
 
+# Open-Meteo accepts comma separated coordinates, so the whole city list is two requests instead of ninety-four.
+# Asking for every city one by one is what got the server rate limited (HTTP 429) and left cities on default values.
+BULK_CHUNK_SIZE = 50
+
+
+def fetch_live_data_for_locations(locations: list[tuple[float, float]]) -> list[dict | None]:
+    """
+    Live temperature and US AQI for many places, two requests per 50 places.
+
+    Returns one entry per location, in order: a dict like ``fetch_live_weather_and_aqi`` or None where the data could
+    not be fetched, so callers keep the existing values for those places.
+    """
+    results: list[dict | None] = [None] * len(locations)
+    for start in range(0, len(locations), BULK_CHUNK_SIZE):
+        chunk = locations[start:start + BULK_CHUNK_SIZE]
+        try:
+            temperatures = _fetch_many(settings.OPEN_METEO_WEATHER_URL, "temperature_2m", chunk)
+            aqis = _fetch_many(settings.OPEN_METEO_AQI_URL, "us_aqi", chunk)
+        except ExternalAPIError as exc:
+            logger.warning("Open-Meteo bulk fetch failed for %d places: %s", len(chunk), exc)
+            continue
+        for offset, (temperature, aqi) in enumerate(zip(temperatures, aqis)):
+            if temperature is None or aqi is None:
+                continue
+            results[start + offset] = {
+                "avg_temperature": round(float(temperature), 1),
+                "aqi": int(round(float(aqi))),
+            }
+    return results
+
+
+def _fetch_many(url: str, variable: str, locations: list[tuple[float, float]]) -> list:
+    """One current value per location for ``variable``. Open-Meteo answers one place with an object, several with a list."""
+    response = _get(
+        url,
+        params={
+            "latitude": ",".join(str(lat) for lat, _lon in locations),
+            "longitude": ",".join(str(lon) for _lat, lon in locations),
+            "current": variable,
+        },
+    )
+    items = response if isinstance(response, list) else [response]
+    if len(items) != len(locations):
+        raise ExternalAPIError(f"Expected {len(locations)} places in the {variable} response, got {len(items)}")
+    try:
+        return [item["current"][variable] for item in items]
+    except (KeyError, TypeError) as exc:
+        raise ExternalAPIError(f"Response missing {variable}") from exc
+
+
 def _fetch_current_temperature(lat: float, lon: float) -> float:
     response = _get(
         settings.OPEN_METEO_WEATHER_URL,
@@ -149,7 +205,10 @@ def _fetch_current_aqi(lat: float, lon: float) -> int:
     return int(round(float(aqi)))
 
 
-def _get(url: str, params: dict) -> dict:
+MAX_RATE_LIMIT_WAIT = 3.0
+
+
+def _get(url: str, params: dict, _retry_on_rate_limit: bool = True):
     try:
         response = requests.get(
             url,
@@ -163,8 +222,16 @@ def _get(url: str, params: dict) -> dict:
     except requests.HTTPError as exc:
         status_code = exc.response.status_code if exc.response is not None else "unknown"
         if status_code in (401, 403):
-            raise ExternalAPIError("Invalid or unauthorized API key") from exc
-        raise ExternalAPIError(f"HTTP error {status_code}") from exc
+            raise ExternalAPIError("Invalid or unauthorized API key", status_code=status_code) from exc
+        if status_code == 429 and _retry_on_rate_limit:
+            # Rate limited: wait the time the server asks for (a few seconds at most) and try once more.
+            try:
+                wait = float(exc.response.headers.get("Retry-After", 1))
+            except (TypeError, ValueError):
+                wait = 1.0
+            time.sleep(min(max(wait, 0.0), MAX_RATE_LIMIT_WAIT))
+            return _get(url, params, _retry_on_rate_limit=False)
+        raise ExternalAPIError(f"HTTP error {status_code}", status_code=status_code if isinstance(status_code, int) else None) from exc
     except requests.RequestException as exc:
         raise ExternalAPIError("Network request failed") from exc
     except ValueError as exc:

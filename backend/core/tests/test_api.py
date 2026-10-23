@@ -159,7 +159,7 @@ class DataServiceLazyUpdateTests(TestCase):
         self.assertEqual(result["metrics"]["avg_temperature"], original_temp)
         self.assertEqual(result["metrics"]["aqi"], original_aqi)
 
-    @patch("services.data_service.fetch_live_weather_and_aqi")
+    @patch("services.data_service.fetch_live_data_for_locations")
     def test_get_comparison_data_refreshes_stale_cities(self, mock_fetch):
         second_city = City.objects.create(
             name="Pune",
@@ -184,14 +184,17 @@ class DataServiceLazyUpdateTests(TestCase):
             updated_at=timezone.now() - timedelta(hours=2)
         )
 
-        mock_fetch.side_effect = [
+        mock_fetch.return_value = [
             {"avg_temperature": 29.0, "aqi": 70},
             {"avg_temperature": 24.0, "aqi": 90},
         ]
 
         result = get_comparison_data(["Mumbai", "Pune"])
 
-        self.assertEqual(mock_fetch.call_count, 2)
+        # Both cities come from one batched request, in the order they were asked for.
+        mock_fetch.assert_called_once()
+        asked = mock_fetch.call_args.args[0]
+        self.assertEqual(set(asked), {(19.076, 72.8777), (18.5204, 73.8567)})
         self.assertEqual(len(result), 2)
         refreshed = {city["name"]: city["metrics"] for city in result}
         self.assertEqual(refreshed["Mumbai"]["avg_temperature"], 29.0)

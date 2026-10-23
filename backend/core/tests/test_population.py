@@ -68,7 +68,7 @@ class PopulationFlowTests(TestCase):
         self.assertIsNone(city['metrics']['population'])
         self.assertEqual(city['metrics']['population_density'], 3500)
 
-    @patch('services.data_service.fetch_live_weather_and_aqi', return_value={'aqi': 60, 'avg_temperature': 25.0})
+    @patch('services.data_service.fetch_live_data_for_locations', return_value=[{'aqi': 60, 'avg_temperature': 25.0}] * 2)
     def test_the_comparison_data_carries_population_too(self, _live):
         self.make_city('Pune')
         self.make_city('Jammu')

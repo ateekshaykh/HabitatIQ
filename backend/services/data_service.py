@@ -5,8 +5,31 @@ from django.db.models import Q
 from django.utils import timezone
 
 from core.models import City, LivabilityMetrics
-from services.external_api_service import fetch_live_weather_and_aqi, get_demographic_data
+from services.external_api_service import fetch_live_data_for_locations, fetch_live_weather_and_aqi, get_demographic_data
 from services.scoring_engine import calculate_livability_score, generate_comparison_summary, suggest_alternatives
+
+
+# Marks "live data not fetched yet", so a city that already had its turn in a batched request (and got None because
+# the request failed) is not asked for again one by one.
+_NOT_FETCHED = object()
+
+
+def _prefetch_live_data(cities) -> dict:
+    """
+    Fetch live weather and air quality for every city that needs it, in one batched request.
+
+    Returns {city id: live data or None}. Looking cities up one by one made ninety-odd requests in a burst, which got
+    the server rate limited, so the multi-city views use this instead.
+    """
+    needing = []
+    for city in cities:
+        metrics = getattr(city, 'metrics', None)
+        if metrics is None or _needs_initial_data(metrics) or _is_metrics_stale(metrics):
+            needing.append(city)
+    if not needing:
+        return {}
+    results = fetch_live_data_for_locations([(c.latitude, c.longitude) for c in needing])
+    return {city.id: live for city, live in zip(needing, results)}
 
 
 def get_all_cities() -> list[dict]:
@@ -19,15 +42,16 @@ def get_all_cities() -> list[dict]:
     # Use select_related to avoid N+1 queries - fetch cities with their metrics
     cities = list(City.objects.all().select_related('metrics'))
     
-    # Only refresh metrics that are missing or stale
+    # Only refresh metrics that are missing or stale, with a single batched request for all of them
+    live = _prefetch_live_data(cities)
     for city in cities:
         metrics = getattr(city, 'metrics', None)
         if metrics is None:
-            _refresh_metrics_if_needed(city)
+            _refresh_metrics_if_needed(city, live.get(city.id, _NOT_FETCHED))
         elif _needs_initial_data(metrics) or _is_metrics_stale(metrics):
             # Only refresh if really needed, not every time
             try:
-                _refresh_metrics_if_needed(city)
+                _refresh_metrics_if_needed(city, live.get(city.id, _NOT_FETCHED))
             except Exception:
                 # If refresh fails, use existing data
                 pass
@@ -79,9 +103,10 @@ def get_city(name: str) -> dict:
 def get_comparison_data(city_names: list[str]) -> list[dict]:
     """Get comparison data for multiple cities."""
     cities = list(City.objects.filter(name__in=city_names).select_related('metrics'))
+    live = _prefetch_live_data(cities)
     for city in cities:
         try:
-            _refresh_metrics_if_needed(city)
+            _refresh_metrics_if_needed(city, live.get(city.id, _NOT_FETCHED))
             city.metrics.refresh_from_db()
         except Exception as e:
             # Log error but continue with existing data
@@ -98,12 +123,13 @@ def get_top_cities(metric: str = 'livability_score', limit: int = 5) -> list[dic
         if metric in ['aqi', 'crime_rate']:
             order_field = f"metrics__{metric}"  # Lower is better
         
-        cities = City.objects.all().select_related('metrics').order_by(order_field)[:limit]
+        cities = list(City.objects.all().select_related('metrics').order_by(order_field)[:limit])
+        live = _prefetch_live_data(cities)
         
         # Refresh metrics if needed (with error handling)
         for city in cities:
             try:
-                _refresh_metrics_if_needed(city)
+                _refresh_metrics_if_needed(city, live.get(city.id, _NOT_FETCHED))
             except Exception as e:
                 logging.warning(f"Failed to refresh metrics for {city.name}: {e}")
         
@@ -136,7 +162,7 @@ def _needs_initial_data(metrics: LivabilityMetrics) -> bool:
     )
 
 
-def _refresh_metrics_if_needed(city: City) -> None:
+def _refresh_metrics_if_needed(city: City, live=_NOT_FETCHED) -> None:
     """
     Fetch metrics from APIs if needed.
     
@@ -170,13 +196,13 @@ def _refresh_metrics_if_needed(city: City) -> None:
     
     # If new, fetch all metrics
     if created:
-        _fetch_all_metrics(city, metrics)
+        _fetch_all_metrics(city, metrics, live)
         return
     
     # Check if we have valid data (not default/zero values) - if not, fetch it
     if _needs_initial_data(metrics):
         try:
-            _fetch_all_metrics(city, metrics)
+            _fetch_all_metrics(city, metrics, live)
         except Exception as e:
             logging.warning(f"Failed to fetch initial metrics for {city.name}: {e}")
         return
@@ -184,15 +210,15 @@ def _refresh_metrics_if_needed(city: City) -> None:
     # If stale, refresh weather/AQI only - preserve demographic data
     if _is_metrics_stale(metrics):
         try:
-            _refresh_weather_only(city, metrics)
+            _refresh_weather_only(city, metrics, live)
         except Exception as e:
             logging.warning(f"Failed to refresh weather for {city.name}: {e}")
 
 
-def _refresh_weather_only(city: City, metrics: LivabilityMetrics) -> None:
+def _refresh_weather_only(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED) -> None:
     """Refresh only weather/AQI, preserving demographic data."""
-    # Fetch live weather and AQI from Open-Meteo
-    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude)
+    # Use the batched result when there is one, otherwise ask Open-Meteo for this city alone
+    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude) if live is _NOT_FETCHED else live
     
     if live_data is not None:
         metrics.aqi = live_data["aqi"]
@@ -205,7 +231,7 @@ def _refresh_weather_only(city: City, metrics: LivabilityMetrics) -> None:
     metrics.save()
 
 
-def _fetch_all_metrics(city: City, metrics: LivabilityMetrics) -> None:
+def _fetch_all_metrics(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED) -> None:
     """Fetch all metrics from available sources."""
     
     # Check if we already have valid demographic data
@@ -230,8 +256,8 @@ def _fetch_all_metrics(city: City, metrics: LivabilityMetrics) -> None:
             metrics.literacy_rate = 75.0  # Default average
             metrics.crime_rate = 400  # Default moderate
     
-    # Fetch live weather and AQI from Open-Meteo
-    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude)
+    # Use the batched result when there is one, otherwise ask Open-Meteo for this city alone
+    live_data = fetch_live_weather_and_aqi(city.latitude, city.longitude) if live is _NOT_FETCHED else live
     
     if live_data is not None:
         metrics.aqi = live_data["aqi"]
