@@ -56,6 +56,9 @@ git push -u origin master
    - Branch: `master`
    - Build Command: `pip install -r requirements.txt && python manage.py migrate`
    - Start Command: `gunicorn habitatiq.wsgi --workers 4 --timeout 120`
+     (If you also want the city list created on a new database, use
+     `python manage.py migrate && python manage.py seed_data && gunicorn habitatiq.wsgi --workers 4 --timeout 120`.
+     `seed_data` only adds missing cities and keeps everything else, so it is safe to run on every start.)
    
 4. Environment Variables (add these):
    ```
@@ -70,6 +73,7 @@ git push -u origin master
    POSTGRES_PORT = 5432
    AI_PROVIDER = openai (or rule_based)
    OPENAI_API_KEY = your-openai-key (optional)
+   OPENAI_MODEL = (a current model name from your OpenAI account; the built-in default is retired)
    ACCESS_CODE = your-shared-access-code (optional, leave out for open access)
    ```
    Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add

@@ -213,7 +213,7 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `ACCESS_CODE` | Shared access code. Empty means open access | — |
 | `ACCESS_TOKEN_MAX_AGE` | Token lifetime in seconds | `604800` |
 | `AI_PROVIDER` | `rule_based` or `openai` | `rule_based` |
-| `OPENAI_API_KEY` / `OPENAI_MODEL` | Used when `AI_PROVIDER=openai` | — / `gpt-4` |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | Used when `AI_PROVIDER=openai`. Set `OPENAI_MODEL` to a model your account can use: the default, `gpt-4`, has been retired | — / `gpt-4` |
 | `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite | SQLite |
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
