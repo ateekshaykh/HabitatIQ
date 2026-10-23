@@ -134,6 +134,31 @@ class RateLimitRetryTests(SimpleTestCase):
 
     @patch('services.external_api_service.time.sleep')
     @patch('services.external_api_service.requests.get')
+    def test_the_servers_reason_for_refusing_is_kept_for_the_log(self, mock_get, mock_sleep):
+        mock_get.return_value = response(
+            {"error": True, "reason": "Daily API request limit exceeded. Please try again tomorrow."}, status=429
+        )
+
+        with self.assertRaises(ExternalAPIError) as caught:
+            _get('https://example.test', {})
+
+        self.assertEqual(
+            str(caught.exception), 'HTTP error 429 (Daily API request limit exceeded. Please try again tomorrow.)'
+        )
+
+    @patch('services.external_api_service.time.sleep')
+    @patch('services.external_api_service.requests.get')
+    def test_a_refusal_without_a_readable_reason_still_reports_the_status(self, mock_get, mock_sleep):
+        mock_get.return_value = response(status=500)
+        mock_get.return_value.json.side_effect = ValueError('not json')
+
+        with self.assertRaises(ExternalAPIError) as caught:
+            _get('https://example.test', {})
+
+        self.assertEqual(str(caught.exception), 'HTTP error 500')
+
+    @patch('services.external_api_service.time.sleep')
+    @patch('services.external_api_service.requests.get')
     def test_other_errors_are_not_retried(self, mock_get, mock_sleep):
         mock_get.return_value = response(status=500)
 

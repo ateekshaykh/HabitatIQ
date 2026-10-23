@@ -208,6 +208,15 @@ def _fetch_current_aqi(lat: float, lon: float) -> int:
 MAX_RATE_LIMIT_WAIT = 3.0
 
 
+def _error_reason(response) -> str:
+    """Open-Meteo explains a refusal in its JSON body ("Hourly API request limit exceeded"); keep that for the log."""
+    try:
+        reason = response.json().get("reason")
+    except (AttributeError, ValueError, TypeError):
+        return ""
+    return str(reason)[:200] if reason else ""
+
+
 def _get(url: str, params: dict, _retry_on_rate_limit: bool = True):
     try:
         response = requests.get(
@@ -231,7 +240,9 @@ def _get(url: str, params: dict, _retry_on_rate_limit: bool = True):
                 wait = 1.0
             time.sleep(min(max(wait, 0.0), MAX_RATE_LIMIT_WAIT))
             return _get(url, params, _retry_on_rate_limit=False)
-        raise ExternalAPIError(f"HTTP error {status_code}", status_code=status_code if isinstance(status_code, int) else None) from exc
+        reason = _error_reason(exc.response)
+        message = f"HTTP error {status_code}" + (f" ({reason})" if reason else "")
+        raise ExternalAPIError(message, status_code=status_code if isinstance(status_code, int) else None) from exc
     except requests.RequestException as exc:
         raise ExternalAPIError("Network request failed") from exc
     except ValueError as exc:
