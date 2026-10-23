@@ -221,6 +221,7 @@ def _fetch_all_metrics(city: City, metrics: LivabilityMetrics) -> None:
         
         if demographic_data:
             metrics.population_density = demographic_data["population_density"]
+            metrics.population = demographic_data.get("population")
             metrics.literacy_rate = demographic_data["literacy_rate"]
             metrics.crime_rate = demographic_data["crime_rate"]
         else:
@@ -275,6 +276,7 @@ def _format_city_detail(city: City) -> dict:
         "metrics": {
             "aqi": metrics.aqi,
             "avg_temperature": metrics.avg_temperature,
+            "population": metrics.population,
             "population_density": metrics.population_density,
             "literacy_rate": metrics.literacy_rate,
             "crime_rate": metrics.crime_rate,

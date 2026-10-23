@@ -17,7 +17,8 @@ class LivabilityMetrics(models.Model):
     city = models.OneToOneField(City, on_delete=models.CASCADE, related_name='metrics')
     aqi = models.IntegerField()  # 20-400
     avg_temperature = models.FloatField()  # 15-40
-    population_density = models.IntegerField()  # 100-30000
+    population = models.IntegerField(null=True, blank=True)  # 2011 Census count; empty until the city's area is verified
+    population_density = models.IntegerField()  # people per km2 over the municipal area
     literacy_rate = models.FloatField()  # 65-95
     crime_rate = models.FloatField()  # 100-1500 per 100k
     livability_score = models.IntegerField(default=0)  # 0-100

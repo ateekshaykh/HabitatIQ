@@ -48,6 +48,7 @@ You have access to detailed livability data including:
 - Literacy Rate (%) - higher is better
 - Average Temperature (°C) - moderate (20-28°C) is ideal
 - Population Density (per sq km) - lower is better: less crowded cities score higher
+- Population (2011 Census, within municipal limits) - shown for information only, it is not part of the score. If a city's data has no population, say that figure is not available for it instead of estimating one.
 - Overall Livability Score (0-100)
 
 Your role is to:

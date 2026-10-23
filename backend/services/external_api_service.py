@@ -14,58 +14,61 @@ class ExternalAPIError(Exception):
 # EMBEDDED DEMOGRAPHIC DATA (Census 2011 & NCRB)
 # =============================================================================
 # Based on Census of India 2011 and NCRB crime statistics
-# Population density = population per sq km, Literacy rate = %, Crime rate = per 100k
+# Population = 2011 Census count for the city (municipal limits; Delhi is the whole National Capital Territory).
+# Population density = that population divided by the municipal area in km2, so the two always agree.
+# Literacy rate = %, Crime rate = per 100k.
+# Cities with population None have no verified municipal area yet: they keep their earlier density and show no
+# population until the area is confirmed.
 
 DEMOGRAPHIC_DATA = {
-    # City name (lowercase) -> {population_density, literacy_rate, crime_rate}
-    "mumbai": {"population_density": 20634, "literacy_rate": 89.7, "crime_rate": 345},
-    "pune": {"population_density": 5600, "literacy_rate": 91.5, "crime_rate": 280},
-    "nashik": {"population_density": 1800, "literacy_rate": 84.3, "crime_rate": 210},
-    "bengaluru": {"population_density": 4381, "literacy_rate": 88.5, "crime_rate": 390},
-    "delhi": {"population_density": 11320, "literacy_rate": 86.2, "crime_rate": 1050},
-    "hyderabad": {"population_density": 18480, "literacy_rate": 83.2, "crime_rate": 420},
-    "chennai": {"population_density": 26553, "literacy_rate": 90.3, "crime_rate": 310},
-    "jaipur": {"population_density": 6500, "literacy_rate": 76.4, "crime_rate": 520},
-    "chandigarh": {"population_density": 9252, "literacy_rate": 86.1, "crime_rate": 380},
-    "ahmedabad": {"population_density": 12000, "literacy_rate": 86.7, "crime_rate": 290},
-    "indore": {"population_density": 3600, "literacy_rate": 87.4, "crime_rate": 240},
-    "kochi": {"population_density": 6340, "literacy_rate": 93.7, "crime_rate": 475},
-    "bhopal": {"population_density": 2800, "literacy_rate": 80.4, "crime_rate": 680},
-    "nagpur": {"population_density": 4100, "literacy_rate": 91.9, "crime_rate": 350},
-    "surat": {"population_density": 13680, "literacy_rate": 88.6, "crime_rate": 160},
-    "lucknow": {"population_density": 1815, "literacy_rate": 79.3, "crime_rate": 598},
-    "kolkata": {"population_density": 24490, "literacy_rate": 86.3, "crime_rate": 523},
-    "patna": {"population_density": 1803, "literacy_rate": 72.5, "crime_rate": 892},
-    "ranchi": {"population_density": 2299, "literacy_rate": 74.8, "crime_rate": 234},
-    "raipur": {"population_density": 4100, "literacy_rate": 75.6, "crime_rate": 412},
-    "visakhapatnam": {"population_density": 3800, "literacy_rate": 81.8, "crime_rate": 267},
-    "vijayawada": {"population_density": 7800, "literacy_rate": 78.5, "crime_rate": 298},
-    "coimbatore": {"population_density": 6900, "literacy_rate": 84.2, "crime_rate": 189},
-    "madurai": {"population_density": 5400, "literacy_rate": 83.1, "crime_rate": 234},
-    "tiruchirappalli": {"population_density": 5200, "literacy_rate": 85.4, "crime_rate": 178},
-    "mysore": {"population_density": 4900, "literacy_rate": 87.2, "crime_rate": 145},
-    "hubli": {"population_density": 3200, "literacy_rate": 82.4, "crime_rate": 189},
-    "jamshedpur": {"population_density": 2100, "literacy_rate": 78.9, "crime_rate": 267},
-    "dhanbad": {"population_density": 1800, "literacy_rate": 72.1, "crime_rate": 298},
-    "dehradun": {"population_density": 5500, "literacy_rate": 84.5, "crime_rate": 178},
-    "ghaziabad": {"population_density": 9800, "literacy_rate": 72.8, "crime_rate": 412},
-    "faridabad": {"population_density": 8500, "literacy_rate": 71.2, "crime_rate": 389},
-    "meerut": {"population_density": 6100, "literacy_rate": 70.5, "crime_rate": 445},
-    "agra": {"population_density": 3800, "literacy_rate": 67.8, "crime_rate": 398},
-    "varanasi": {"population_density": 2400, "literacy_rate": 72.3, "crime_rate": 356},
-    "prayagraj": {"population_density": 2800, "literacy_rate": 69.5, "crime_rate": 423},
-    "srinagar": {"population_density": 4200, "literacy_rate": 68.2, "crime_rate": 289},
-    "jammu": {"population_density": 3500, "literacy_rate": 75.8, "crime_rate": 234},
-    "guwahati": {"population_density": 4100, "literacy_rate": 82.6, "crime_rate": 312},
-    "siliguri": {"population_density": 3200, "literacy_rate": 78.4, "crime_rate": 267},
-    "thiruvananthapuram": {"population_density": 4500, "literacy_rate": 93.2, "crime_rate": 145},
-    "kozhikode": {"population_density": 5100, "literacy_rate": 91.8, "crime_rate": 178},
-    " Mangalore": {"population_density": 4800, "literacy_rate": 89.5, "crime_rate": 156},
-    "mangalore": {"population_density": 4800, "literacy_rate": 89.5, "crime_rate": 156},
-    "ludhiana": {"population_density": 5900, "literacy_rate": 78.2, "crime_rate": 278},
-    "jalandhar": {"population_density": 4700, "literacy_rate": 79.8, "crime_rate": 234},
-    "amritsar": {"population_density": 4500, "literacy_rate": 76.5, "crime_rate": 312},
-    "bathinda": {"population_density": 3800, "literacy_rate": 71.2, "crime_rate": 189},
+    # City name (lowercase) -> {population, population_density, literacy_rate, crime_rate}
+    "mumbai": {"population": 12442373, "population_density": 20620, "literacy_rate": 89.7, "crime_rate": 345},  # 12,442,373 / 603.4 km2
+    "pune": {"population": 3124458, "population_density": 12807, "literacy_rate": 91.5, "crime_rate": 280},  # 3,124,458 / 243.96 km2
+    "nashik": {"population": 1486053, "population_density": 5566, "literacy_rate": 84.3, "crime_rate": 210},  # 1,486,053 / 267.0 km2
+    "bengaluru": {"population": 8443675, "population_density": 11395, "literacy_rate": 88.5, "crime_rate": 390},  # 8,443,675 / 741.0 km2
+    "delhi": {"population": 16787941, "population_density": 11313, "literacy_rate": 86.2, "crime_rate": 1050},  # 16,787,941 / 1484.0 km2
+    "hyderabad": {"population": 6809970, "population_density": 10477, "literacy_rate": 83.2, "crime_rate": 420},  # 6,809,970 / 650.0 km2
+    "chennai": {"population": 6748026, "population_density": 15840, "literacy_rate": 90.3, "crime_rate": 310},  # 6,748,026 / 426.0 km2
+    "jaipur": {"population": 3046163, "population_density": 6285, "literacy_rate": 76.4, "crime_rate": 520},  # 3,046,163 / 484.64 km2
+    "chandigarh": {"population": 1055450, "population_density": 9258, "literacy_rate": 86.1, "crime_rate": 380},  # 1,055,450 / 114.0 km2
+    "ahmedabad": {"population": 5577940, "population_density": 11045, "literacy_rate": 86.7, "crime_rate": 290},  # 5,577,940 / 505.0 km2
+    "indore": {"population": 1964086, "population_density": 7301, "literacy_rate": 87.4, "crime_rate": 240},  # 1,964,086 / 269.0 km2
+    "kochi": {"population": 677381, "population_density": 7139, "literacy_rate": 93.7, "crime_rate": 475},  # 677,381 / 94.88 km2
+    "bhopal": {"population": 1798218, "population_density": 3884, "literacy_rate": 80.4, "crime_rate": 680},  # 1,798,218 / 463.0 km2
+    "nagpur": {"population": 2405421, "population_density": 11052, "literacy_rate": 91.9, "crime_rate": 350},  # 2,405,421 / 217.65 km2
+    "surat": {"population": 4467797, "population_density": 13683, "literacy_rate": 88.6, "crime_rate": 160},  # 4,467,797 / 326.51 km2
+    "lucknow": {"population": 2817105, "population_density": 7008, "literacy_rate": 79.3, "crime_rate": 598},  # 2,817,105 / 402.0 km2
+    "kolkata": {"population": 4496694, "population_density": 21820, "literacy_rate": 86.3, "crime_rate": 523},  # 4,496,694 / 206.08 km2
+    "patna": {"population": 1684222, "population_density": 15421, "literacy_rate": 72.5, "crime_rate": 892},  # 1,684,222 / 109.218 km2
+    "ranchi": {"population": 1073427, "population_density": 6130, "literacy_rate": 74.8, "crime_rate": 234},  # 1,073,427 / 175.12 km2
+    "raipur": {"population": None, "population_density": 4100, "literacy_rate": 75.6, "crime_rate": 412},  # held: municipal area not verified yet, earlier density kept
+    "visakhapatnam": {"population": 1728128, "population_density": 3365, "literacy_rate": 81.8, "crime_rate": 267},  # 1,728,128 / 513.61 km2
+    "vijayawada": {"population": 1034358, "population_density": 16716, "literacy_rate": 78.5, "crime_rate": 298},  # 1,034,358 / 61.88 km2
+    "coimbatore": {"population": 1050721, "population_density": 9950, "literacy_rate": 84.2, "crime_rate": 189},  # 1,050,721 / 105.6 km2
+    "madurai": {"population": 1017865, "population_density": 6879, "literacy_rate": 83.1, "crime_rate": 234},  # 1,017,865 / 147.97 km2
+    "tiruchirappalli": {"population": 847387, "population_density": 5067, "literacy_rate": 85.4, "crime_rate": 178},  # 847,387 / 167.23 km2
+    "mysore": {"population": 920550, "population_density": 3219, "literacy_rate": 87.2, "crime_rate": 145},  # 920,550 / 286.0 km2
+    "hubli": {"population": 943788, "population_density": 4665, "literacy_rate": 82.4, "crime_rate": 189},  # 943,788 / 202.3 km2
+    "jamshedpur": {"population": None, "population_density": 2100, "literacy_rate": 78.9, "crime_rate": 267},  # held: municipal area not verified yet, earlier density kept
+    "dhanbad": {"population": 1162472, "population_density": 4227, "literacy_rate": 72.1, "crime_rate": 298},  # 1,162,472 / 275.0 km2
+    "dehradun": {"population": 569578, "population_density": 8817, "literacy_rate": 84.5, "crime_rate": 178},  # 569,578 / 64.6 km2
+    "ghaziabad": {"population": 1648643, "population_density": 7851, "literacy_rate": 72.8, "crime_rate": 412},  # 1,648,643 / 210.0 km2
+    "faridabad": {"population": 1414050, "population_density": 6932, "literacy_rate": 71.2, "crime_rate": 389},  # 1,414,050 / 204.0 km2
+    "meerut": {"population": 1305429, "population_density": 9200, "literacy_rate": 70.5, "crime_rate": 445},  # 1,305,429 / 141.89 km2
+    "agra": {"population": 1585704, "population_density": 13105, "literacy_rate": 67.8, "crime_rate": 398},  # 1,585,704 / 121.0 km2
+    "varanasi": {"population": 1198491, "population_density": 14616, "literacy_rate": 72.3, "crime_rate": 356},  # 1,198,491 / 82.0 km2
+    "prayagraj": {"population": None, "population_density": 2800, "literacy_rate": 69.5, "crime_rate": 423},  # held: municipal area not verified yet, earlier density kept
+    "srinagar": {"population": 1180570, "population_density": 4016, "literacy_rate": 68.2, "crime_rate": 289},  # 1,180,570 / 294.0 km2
+    "jammu": {"population": None, "population_density": 3500, "literacy_rate": 75.8, "crime_rate": 234},  # held: municipal area not verified yet, earlier density kept
+    "guwahati": {"population": 962334, "population_density": 4439, "literacy_rate": 82.6, "crime_rate": 312},  # 962,334 / 216.79 km2
+    "siliguri": {"population": None, "population_density": 3200, "literacy_rate": 78.4, "crime_rate": 267},  # held: municipal area not verified yet, earlier density kept
+    "thiruvananthapuram": {"population": 957730, "population_density": 4457, "literacy_rate": 93.2, "crime_rate": 145},  # 957,730 / 214.86 km2
+    "kozhikode": {"population": 609224, "population_density": 5138, "literacy_rate": 91.8, "crime_rate": 178},  # 609,224 / 118.58 km2
+    "mangalore": {"population": None, "population_density": 4800, "literacy_rate": 89.5, "crime_rate": 156},  # held: municipal area not verified yet, earlier density kept
+    "ludhiana": {"population": 1618879, "population_density": 5222, "literacy_rate": 78.2, "crime_rate": 278},  # 1,618,879 / 310.0 km2
+    "jalandhar": {"population": 868929, "population_density": 7556, "literacy_rate": 79.8, "crime_rate": 234},  # 868,929 / 115.0 km2
+    "amritsar": {"population": 1159227, "population_density": 8340, "literacy_rate": 76.5, "crime_rate": 312},  # 1,159,227 / 139.0 km2
+    "bathinda": {"population": None, "population_density": 3800, "literacy_rate": 71.2, "crime_rate": 189},  # held: municipal area not verified yet, earlier density kept
 }
 
 

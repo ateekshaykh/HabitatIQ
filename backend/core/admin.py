@@ -8,7 +8,7 @@ class CityAdmin(admin.ModelAdmin):
 
 @admin.register(LivabilityMetrics)
 class LivabilityMetricsAdmin(admin.ModelAdmin):
-    list_display = ('city', 'livability_score', 'aqi', 'avg_temperature', 'population_density', 'literacy_rate', 'crime_rate', 'updated_at')
+    list_display = ('city', 'livability_score', 'aqi', 'avg_temperature', 'population', 'population_density', 'literacy_rate', 'crime_rate', 'updated_at')
     search_fields = ('city__name', 'city__state')
 
 @admin.register(UserQuery)
