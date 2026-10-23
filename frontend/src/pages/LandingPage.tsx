@@ -5,10 +5,10 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const parameters = [
   { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, scored so cleaner air ranks higher.' },
-  { name: 'Safety', weight: 25, desc: 'Crime rates per 100,000 people, based on NCRB statistics and compared fairly across cities.' },
-  { name: 'Education', weight: 20, desc: 'Literacy rates based on the 2011 Census, a signal of schooling and opportunity.' },
+  { name: 'Safety', weight: 25, desc: 'Crimes per 100,000 people, based on NCRB statistics and compared fairly across cities. Fewer crimes scores higher.' },
+  { name: 'Education', weight: 20, desc: 'Share of people who can read and write, from the 2011 Census, a signal of schooling and opportunity. A higher share scores higher.' },
   { name: 'Climate', weight: 15, desc: 'Current temperature from Open-Meteo, scored so comfortable weather ranks higher.' },
-  { name: 'Crowding', weight: 10, desc: 'Population density from the 2011 Census, showing how much room you get to breathe.' },
+  { name: 'Crowding', weight: 10, desc: 'People per km² from the 2011 Census, showing how much room you get to breathe. Less crowded scores higher.' },
 ];
 
 const steps = [
