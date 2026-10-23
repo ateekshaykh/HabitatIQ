@@ -4,6 +4,7 @@ import { CityDetail } from '../../types';
 import ScoreGauge from '../city/ScoreGauge';
 import ProgressBar from '../shared/ProgressBar';
 import { getScoreBand, toPercent } from '../../utils/scoreBand';
+import { formatPopulation } from '../../utils/formatPopulation';
 
 /** Compact version of the city page, shown under a city answer in chat. */
 const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
@@ -25,6 +26,11 @@ const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
           {/* Long names get a smaller size so they keep a margin inside the card instead of touching its edges. */}
           <div className={`font-bold text-slate-900 dark:text-white [overflow-wrap:anywhere] ${city.name.length > 12 ? 'text-base' : 'text-xl'}`}>{city.name}</div>
           <div className="text-sm text-slate-500 dark:text-slate-400">{city.state}</div>
+          {metrics.population != null && (
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5" title="2011 Census, municipal limits">
+              Population {formatPopulation(metrics.population)}
+            </div>
+          )}
         </div>
         <div className="shrink-0">
           <ScoreGauge score={metrics.livability_score} size={160} />

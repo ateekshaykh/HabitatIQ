@@ -10,6 +10,8 @@ export interface City {
 export interface LivabilityMetrics {
   aqi: number;
   avg_temperature: number;
+  /** 2011 Census count within the municipal limits; null while the city's area is not verified. */
+  population: number | null;
   population_density: number;
   literacy_rate: number;
   crime_rate: number;

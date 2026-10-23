@@ -11,27 +11,28 @@ export const previewCities: CityDetail[] = [
     "state": "Tamil Nadu",
     "latitude": 13.0827,
     "longitude": 80.2707,
-    "livability_score": 81,
+    "livability_score": 83,
     "metrics": {
       "aqi": 48,
       "avg_temperature": 26.9,
-      "population_density": 26553,
+      "population": 6748026,
+      "population_density": 15840,
       "literacy_rate": 90.3,
       "crime_rate": 310.0,
-      "livability_score": 81
+      "livability_score": 83
     },
     "score_breakdown": {
       "aqi_score": 27.7,
       "crime_score": 17.6,
       "literacy_score": 18.6,
       "temperature_score": 15.0,
-      "density_score": 2.0,
+      "density_score": 3.8,
       "weighted_scores": {
         "aqi": 27.7,
         "crime": 17.6,
         "literacy": 18.6,
         "temperature": 15.0,
-        "density": 2.0
+        "density": 3.8
       },
       "strengths": [
         "Air Quality",
@@ -42,7 +43,7 @@ export const previewCities: CityDetail[] = [
         "Crowding (Density)"
       ]
     },
-    "ai_explanation": "Chennai has a livability score of 81/100. Strengths include Air Quality, Education (Literacy), Climate (Temperature). Areas for improvement include Crowding (Density)."
+    "ai_explanation": "Chennai has a livability score of 83/100. Strengths include Air Quality, Education (Literacy), Climate (Temperature). Areas for improvement include Crowding (Density)."
   },
   {
     "id": 5,
@@ -54,7 +55,8 @@ export const previewCities: CityDetail[] = [
     "metrics": {
       "aqi": 152,
       "avg_temperature": 21.7,
-      "population_density": 11320,
+      "population": 16787941,
+      "population_density": 11313,
       "literacy_rate": 86.2,
       "crime_rate": 1050.0,
       "livability_score": 54
@@ -92,7 +94,8 @@ export const previewCities: CityDetail[] = [
     "metrics": {
       "aqi": 219,
       "avg_temperature": 30.3,
-      "population_density": 20634,
+      "population": 12442373,
+      "population_density": 20620,
       "literacy_rate": 89.7,
       "crime_rate": 345.0,
       "livability_score": 54
@@ -124,7 +127,7 @@ export const previewCities: CityDetail[] = [
 ];
 
 export const previewSummary =
-  "Chennai comes out on top with a livability score of 81. It has notable strengths in Air Quality, Education (Literacy), Climate (Temperature). Meanwhile, Delhi trails with a score of 54.";
+  "Chennai comes out on top with a livability score of 83. It has notable strengths in Air Quality, Education (Literacy), Climate (Temperature). Meanwhile, Delhi trails with a score of 54.";
 
 const fixedDate = new Date('2026-10-20T10:00:00Z');
 

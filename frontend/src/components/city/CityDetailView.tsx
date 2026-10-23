@@ -3,6 +3,7 @@ import ScoreGauge from './ScoreGauge';
 import MetricsCard from './MetricsCard';
 import ParameterBreakdown from './ParameterBreakdown';
 import { toPercent } from '../../utils/scoreBand';
+import { formatPopulation } from '../../utils/formatPopulation';
 import type { CityDetail } from '../../types';
 
 /** The full city page body (hero, metrics, breakdown, AI analysis). Also used by the landing page preview. */
@@ -22,6 +23,15 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
           {/* Long names (Thiruvananthapuram) get a smaller phone size so they show in full instead of being clipped. */}
           <h1 className={`${city.name.length > 12 ? 'text-2xl' : 'text-3xl'} md:text-5xl font-bold text-slate-900 dark:text-white mb-2 [overflow-wrap:anywhere]`}>{city.name}</h1>
           <p className="text-xl text-slate-500 dark:text-slate-400 font-medium mb-4">{city.state}</p>
+          {city.metrics.population != null && (
+            <p className="text-sm text-slate-600 dark:text-slate-300 mb-2">
+              Population{' '}
+              <span className="font-semibold text-slate-800 dark:text-slate-100" title={city.metrics.population.toLocaleString('en-IN')}>
+                {formatPopulation(city.metrics.population)}
+              </span>{' '}
+              <span className="text-slate-500 dark:text-slate-400">(2011 Census, municipal limits)</span>
+            </p>
+          )}
           <div className="flex items-center gap-2 justify-center md:justify-start text-sm text-slate-500 dark:text-slate-400">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             {city.latitude}, {city.longitude}
@@ -61,7 +71,7 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
         />
         <MetricsCard 
           label="Population Density" 
-          value={city.metrics.population_density} 
+          value={city.metrics.population_density.toLocaleString('en-IN')} 
           unit="people/km²" 
           score={toPercent(city.score_breakdown.density_score, 10)} 
         />
