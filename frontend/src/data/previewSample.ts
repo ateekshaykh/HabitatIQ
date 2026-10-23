@@ -11,27 +11,27 @@ export const previewCities: CityDetail[] = [
     "state": "Tamil Nadu",
     "latitude": 13.0827,
     "longitude": 80.2707,
-    "livability_score": 82,
+    "livability_score": 81,
     "metrics": {
       "aqi": 48,
       "avg_temperature": 26.9,
       "population_density": 26553,
       "literacy_rate": 90.3,
       "crime_rate": 310.0,
-      "livability_score": 82
+      "livability_score": 81
     },
     "score_breakdown": {
-      "aqi_score": 30,
-      "crime_score": 15,
-      "literacy_score": 20,
-      "temperature_score": 15,
-      "density_score": 2,
+      "aqi_score": 27.7,
+      "crime_score": 17.6,
+      "literacy_score": 18.6,
+      "temperature_score": 15.0,
+      "density_score": 2.0,
       "weighted_scores": {
-        "aqi": 30,
-        "crime": 15,
-        "literacy": 20,
-        "temperature": 15,
-        "density": 2
+        "aqi": 27.7,
+        "crime": 17.6,
+        "literacy": 18.6,
+        "temperature": 15.0,
+        "density": 2.0
       },
       "strengths": [
         "Air Quality",
@@ -42,7 +42,7 @@ export const previewCities: CityDetail[] = [
         "Crowding (Density)"
       ]
     },
-    "ai_explanation": "Chennai has a livability score of 82/100. Strengths include Air Quality, Education (Literacy), Climate (Temperature). Areas for improvement include Crowding (Density)."
+    "ai_explanation": "Chennai has a livability score of 81/100. Strengths include Air Quality, Education (Literacy), Climate (Temperature). Areas for improvement include Crowding (Density)."
   },
   {
     "id": 5,
@@ -50,39 +50,37 @@ export const previewCities: CityDetail[] = [
     "state": "Delhi",
     "latitude": 28.7041,
     "longitude": 77.1025,
-    "livability_score": 48,
+    "livability_score": 54,
     "metrics": {
       "aqi": 152,
       "avg_temperature": 21.7,
       "population_density": 11320,
       "literacy_rate": 86.2,
       "crime_rate": 1050.0,
-      "livability_score": 48
+      "livability_score": 54
     },
     "score_breakdown": {
-      "aqi_score": 10,
-      "crime_score": 2,
-      "literacy_score": 17,
-      "temperature_score": 15,
-      "density_score": 4,
+      "aqi_score": 13.7,
+      "crime_score": 2.0,
+      "literacy_score": 17.4,
+      "temperature_score": 15.0,
+      "density_score": 5.5,
       "weighted_scores": {
-        "aqi": 10,
-        "crime": 2,
-        "literacy": 17,
-        "temperature": 15,
-        "density": 4
+        "aqi": 13.7,
+        "crime": 2.0,
+        "literacy": 17.4,
+        "temperature": 15.0,
+        "density": 5.5
       },
       "strengths": [
         "Education (Literacy)",
         "Climate (Temperature)"
       ],
       "weaknesses": [
-        "Air Quality",
-        "Safety (Crime Rate)",
-        "Crowding (Density)"
+        "Safety (Crime Rate)"
       ]
     },
-    "ai_explanation": "Delhi has a livability score of 48/100. Strengths include Education (Literacy), Climate (Temperature). Areas for improvement include Air Quality, Safety (Crime Rate), Crowding (Density)."
+    "ai_explanation": "Delhi has a livability score of 54/100. Strengths include Education (Literacy), Climate (Temperature). Areas for improvement include Safety (Crime Rate)."
   },
   {
     "id": 1,
@@ -90,27 +88,27 @@ export const previewCities: CityDetail[] = [
     "state": "Maharashtra",
     "latitude": 19.076,
     "longitude": 72.8777,
-    "livability_score": 46,
+    "livability_score": 54,
     "metrics": {
       "aqi": 219,
       "avg_temperature": 30.3,
       "population_density": 20634,
       "literacy_rate": 89.7,
       "crime_rate": 345.0,
-      "livability_score": 46
+      "livability_score": 54
     },
     "score_breakdown": {
-      "aqi_score": 0,
-      "crime_score": 15,
-      "literacy_score": 17,
-      "temperature_score": 12,
-      "density_score": 2,
+      "aqi_score": 4.1,
+      "crime_score": 16.6,
+      "literacy_score": 18.4,
+      "temperature_score": 12.2,
+      "density_score": 2.9,
       "weighted_scores": {
-        "aqi": 0,
-        "crime": 15,
-        "literacy": 17,
-        "temperature": 12,
-        "density": 2
+        "aqi": 4.1,
+        "crime": 16.6,
+        "literacy": 18.4,
+        "temperature": 12.2,
+        "density": 2.9
       },
       "strengths": [
         "Education (Literacy)",
@@ -121,12 +119,12 @@ export const previewCities: CityDetail[] = [
         "Crowding (Density)"
       ]
     },
-    "ai_explanation": "Mumbai has a livability score of 46/100. Strengths include Education (Literacy), Climate (Temperature). Areas for improvement include Air Quality, Crowding (Density)."
+    "ai_explanation": "Mumbai has a livability score of 54/100. Strengths include Education (Literacy), Climate (Temperature). Areas for improvement include Air Quality, Crowding (Density)."
   }
 ];
 
 export const previewSummary =
-  "Chennai comes out on top with a livability score of 82. It has notable strengths in Air Quality, Education (Literacy), Climate (Temperature). Meanwhile, Delhi trails with a score of 48.";
+  "Chennai comes out on top with a livability score of 81. It has notable strengths in Air Quality, Education (Literacy), Climate (Temperature). Meanwhile, Delhi trails with a score of 54.";
 
 const fixedDate = new Date('2026-10-20T10:00:00Z');
 

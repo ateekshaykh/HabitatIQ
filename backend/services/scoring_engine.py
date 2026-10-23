@@ -3,11 +3,17 @@ Livability Scoring Engine
 
 Implements the scoring rules as specified:
 - Air Quality Index: 30% weight
-- Crime Rate: 25% weight  
+- Crime Rate: 25% weight
 - Literacy Rate: 20% weight
 - Average Temperature: 15% weight
 - Population Density: 10% weight
+
+Each parameter earns points out of its weight. The points change smoothly with the value: they follow a straight
+line between a few anchor points (one per former scoring band), so a tiny change in a value never makes the score
+jump. Points are rounded to one decimal and the final score is the sum, rounded to a whole number.
 """
+
+import math
 
 from django.conf import settings
 
@@ -15,114 +21,83 @@ from django.conf import settings
 # =============================================================================
 # INDIVIDUAL PARAMETER SCORING (Out of max points)
 # =============================================================================
+#
+# Anchors are (value, points) pairs. Between two anchors the points follow a straight line; beyond the first and
+# last anchor they stay flat. Each anchor sits in the middle of one of the original scoring bands and carries that
+# band's points, so the average score over a band is unchanged; only the sudden jumps at band edges are gone.
 
-def calculate_aqi_score(aqi: int) -> int:
+AQI_ANCHORS = [(25, 30), (75, 25), (125, 18), (175, 10), (250, 0)]
+CRIME_ANCHORS = [(75, 25), (225, 20), (400, 15), (650, 8), (1000, 2)]
+LITERACY_ANCHORS = [(50, 2), (65, 8), (75, 13), (85, 17), (95, 20)]
+# Temperature has a comfortable range, 20-28 °C, where the score is full; it falls away on either side.
+TEMPERATURE_ANCHORS = [(5, 2), (12.5, 7), (17.5, 12), (20, 15), (28, 15), (30.5, 12), (34.5, 7), (40, 2)]
+DENSITY_ANCHORS = [(1000, 10), (3500, 9), (7500, 7), (15000, 4), (25000, 2)]
+
+
+def _interpolate(value: float, anchors: list) -> float:
+    """Points for `value`: a straight line between neighbouring anchors, flat beyond the ends."""
+    if value <= anchors[0][0]:
+        return float(anchors[0][1])
+    for (x0, y0), (x1, y1) in zip(anchors, anchors[1:]):
+        if value <= x1:
+            return y0 + (y1 - y0) * (value - x0) / (x1 - x0)
+    return float(anchors[-1][1])
+
+
+def _points(value: float, anchors: list) -> float:
+    return round(_interpolate(value, anchors), 1)
+
+
+def calculate_aqi_score(aqi: int) -> float:
     """
     Air Quality Index Score (out of 30)
     Lower AQI = Better air quality = Higher score
-    
-    0-50: 30 (Good)
-    51-100: 25 (Moderate)
-    101-150: 18 (Unhealthy for Sensitive Groups)
-    151-200: 10 (Unhealthy)
-    Above 200: 0 (Very Unhealthy)
+
+    30 points at AQI 25 or better, 25 at 75, 18 at 125, 10 at 175, falling to 0 at 250 and above.
     """
-    if aqi <= 50:
-        return 30
-    if aqi <= 100:
-        return 25
-    if aqi <= 150:
-        return 18
-    if aqi <= 200:
-        return 10
-    return 0
+    return _points(aqi, AQI_ANCHORS)
 
 
-def calculate_crime_score(crime_rate: float) -> int:
+def calculate_crime_score(crime_rate: float) -> float:
     """
     Crime Rate Score (out of 25)
     Lower crime rate = Safer = Higher score
-    
-    Crime rate is categorized and scored:
-    - Very Low (below 150): 25
-    - Low (150-300): 20
-    - Moderate (300-500): 15
-    - High (500-800): 8
-    - Very High (above 800): 2
+
+    25 points at 75 crimes per 100k or fewer, 20 at 225, 15 at 400, 8 at 650, down to 2 at 1000 and above.
     """
-    if crime_rate < 150:
-        return 25
-    if crime_rate <= 300:
-        return 20
-    if crime_rate <= 500:
-        return 15
-    if crime_rate <= 800:
-        return 8
-    return 2
+    return _points(crime_rate, CRIME_ANCHORS)
 
 
-def calculate_literacy_score(literacy_rate: float) -> int:
+def calculate_literacy_score(literacy_rate: float) -> float:
     """
     Literacy Rate Score (out of 20)
     Higher literacy rate = Better education = Higher score
-    
-    Above 90%: 20
-    80-90%: 17
-    70-79%: 13
-    60-69%: 8
-    Below 60%: 2
+
+    2 points at 50% or below, 8 at 65%, 13 at 75%, 17 at 85%, up to 20 at 95% and above.
     """
-    if literacy_rate > 90:
-        return 20
-    if literacy_rate >= 80:
-        return 17
-    if literacy_rate >= 70:
-        return 13
-    if literacy_rate >= 60:
-        return 8
-    return 2
+    return _points(literacy_rate, LITERACY_ANCHORS)
 
 
-def calculate_temperature_score(temp: float) -> int:
+def calculate_temperature_score(temp: float) -> float:
     """
     Temperature Score (out of 15)
     Moderate temperatures get higher scores
-    
-    20-28°C: 15 (Optimal comfort range)
-    16-19°C or 29-32°C: 12 (Acceptable)
-    10-15°C or 33-36°C: 7 (Extreme)
-    Below 10°C or Above 36°C: 2 (Very extreme)
+
+    15 points from 20 to 28 °C (the comfortable range). Outside it the score falls: 12 at 17.5 and 30.5 °C,
+    7 at 12.5 and 34.5 °C, and 2 at 5 °C or below and 40 °C or above.
     """
-    if 20 <= temp <= 28:
-        return 15
-    if (16 <= temp <= 19) or (29 <= temp <= 32):
-        return 12
-    if (10 <= temp <= 15) or (33 <= temp <= 36):
-        return 7
-    return 2
+    return _points(temp, TEMPERATURE_ANCHORS)
 
 
-def calculate_density_score(density: int) -> int:
+def calculate_density_score(density: int) -> float:
     """
     Population Density Score (out of 10)
     Moderate density is preferred
-    
-    Based on Census 2011 distribution for Indian cities:
-    - Very Low (below 2000): 10
-    - Low (2000-5000): 9
-    - Moderate (5000-10000): 7
-    - High (10000-20000): 4
-    - Very High (above 20000): 2
+
+    Based on Census 2011 distribution for Indian cities: 10 points at 1000 people per km² or fewer,
+    9 at 3500, 7 at 7500, 4 at 15000, and 2 at 25000 and above.
     """
-    if density < 2000:
-        return 10
-    if density <= 5000:
-        return 9
-    if density <= 10000:
-        return 7
-    if density <= 20000:
-        return 4
-    return 2
+    return _points(density, DENSITY_ANCHORS)
 
 
 # =============================================================================
@@ -224,9 +199,9 @@ def calculate_livability_score(metrics) -> dict:
     breakdown = get_score_breakdown(metrics)
     weighted = breakdown["weighted_scores"]
     
-    # Sum weighted scores (already in their max-point scale)
-    final_score = sum(weighted.values())
-    final_score = round(final_score)
+    # Sum weighted scores (already in their max-point scale). Round half up, so the whole number always matches
+    # what the app shows when it adds up the one-decimal parameter points.
+    final_score = math.floor(round(sum(weighted.values()), 1) + 0.5)
     
     # Clamp to 0-100
     final_score = max(0, min(100, final_score))

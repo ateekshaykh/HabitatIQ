@@ -58,7 +58,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
               <td className="px-6 py-3"></td>
               <td className="px-6 py-3 text-center">100%</td>
               <td className="px-6 py-3 text-center text-lg text-emerald-700 dark:text-emerald-400">
-                {parameters.reduce((acc, curr) => acc + curr.contribution, 0)}
+                {Math.round(Number(parameters.reduce((acc, curr) => acc + curr.contribution, 0).toFixed(1)))}
               </td>
             </tr>
           </tfoot>
