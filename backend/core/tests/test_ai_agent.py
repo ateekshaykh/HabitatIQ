@@ -204,6 +204,70 @@ class ConversationContextTests(TestCase):
         self.assertEqual(result['intent'], 'clarification')
 
 
+@override_settings(AI_PROVIDER='rule_based')
+@patch('services.data_service._refresh_metrics_if_needed')
+class CityNameMatchingTests(TestCase):
+    """Alternate names and typos resolve to the right city; unsure matches are checked with the user."""
+
+    def setUp(self):
+        for name in ['Bengaluru', 'Mangalore', 'Chennai', 'Madurai', 'Mumbai', 'Pune', 'Delhi', 'Kolkata', 'Thiruvananthapuram']:
+            make_city(name, aqi=50)
+
+    def test_alternate_names_resolve_to_the_database_city(self, _refresh):
+        from services.ai_agent import _extract_cities_from_message as extract
+
+        self.assertEqual(extract('Compare Mumbai vs Bangalore'), ['Mumbai', 'Bengaluru'])
+        self.assertEqual(extract('tell me about Bombay'), ['Mumbai'])
+        self.assertEqual(extract('Calcutta or Madras'), ['Kolkata', 'Chennai'])
+        self.assertEqual(extract('trivandrum details'), ['Thiruvananthapuram'])
+
+    def test_a_similar_looking_city_is_never_picked_by_mistake(self, _refresh):
+        from services.ai_agent import _extract_cities_from_message as extract
+
+        # Plain fuzzy matching would read these as Mangalore and Madurai.
+        self.assertEqual(extract('Banglore'), ['Bengaluru'])
+        self.assertEqual(extract('Madras'), ['Chennai'])
+
+    def test_near_certain_typos_are_accepted(self, _refresh):
+        from services.ai_agent import _extract_cities_from_message as extract
+
+        self.assertEqual(extract('Dehli'), ['Delhi'])
+        self.assertEqual(extract('Chenai'), ['Chennai'])
+        self.assertEqual(extract('Kolkatta'), ['Kolkata'])
+
+    def test_a_less_certain_spelling_asks_did_you_mean(self, _refresh):
+        result = process_chat_message('Tell me about Puna')
+
+        self.assertEqual(result['intent'], 'clarification')
+        self.assertIn('Did you mean Pune?', result['message'])
+        self.assertEqual(result['follow_up_questions'], ['Tell me about Pune'])
+        self.assertEqual(result['data'], {})
+
+    def test_did_you_mean_keeps_the_other_city_of_a_comparison(self, _refresh):
+        result = process_chat_message('Compare Delhi and Puna')
+
+        self.assertEqual(result['intent'], 'clarification')
+        self.assertIn('Did you mean Pune?', result['message'])
+        self.assertEqual(result['follow_up_questions'], ['Compare Delhi and Pune'])
+
+    def test_ordinary_questions_are_not_mistaken_for_cities(self, _refresh):
+        from services.ai_agent import _extract_cities_from_message as extract, _suggest_city as suggest
+
+        for question in [
+            'Which city has the cleanest air?', 'How is the livability score calculated?', 'Is it safe in India?',
+            'Tell me about Indian cities', 'Is Goa a good place?', 'Best cities for retirees', 'Thanks a lot!',
+        ]:
+            with self.subTest(question):
+                self.assertEqual(extract(question), [])
+                self.assertIsNone(suggest(question, []))
+
+    def test_cities_come_back_in_the_order_they_were_typed(self, _refresh):
+        from services.ai_agent import _extract_cities_from_message as extract
+
+        self.assertEqual(extract('Compare Pune and Bengaluru'), ['Pune', 'Bengaluru'])
+        self.assertEqual(extract('Compare Bengaluru and Pune'), ['Bengaluru', 'Pune'])
+
+
 class OpenAIClientConfigTests(TestCase):
     @override_settings(OPENAI_API_KEY='test-key')
     def test_client_skips_brotli_and_has_a_timeout(self):

@@ -1,3 +1,4 @@
+import difflib
 import json
 import logging
 import re
@@ -141,22 +142,129 @@ Respond with ONLY the intent name, nothing else."""},
     return intent if intent in valid_intents else "general_question"
 
 
-def _extract_cities_from_message(message: str) -> list[str]:
-    """Extract city names from the user message."""
+# Other names people use for the cities in the database: former names, local spellings and common misspellings.
+# They come first because fuzzy matching alone would turn "Banglore" into Mangalore and "Madras" into Madurai.
+_CITY_ALIASES = {
+    "Bengaluru": ["bangalore", "bengalore", "bangaluru", "banglore", "bangalor", "bengluru", "bengalooru"],
+    "Mumbai": ["bombay", "mumbay", "mumbi"],
+    "Chennai": ["madras", "chenai", "chennei"],
+    "Kolkata": ["calcutta", "kolkatta", "culcutta"],
+    "Thiruvananthapuram": ["trivandrum", "thiruvanthapuram", "thiruvananthpuram", "tvm"],
+    "Mysore": ["mysuru", "mysoor"],
+    "Visakhapatnam": ["vizag", "vishakhapatnam", "vishakapatnam", "visakapatnam"],
+    "Kochi": ["cochin"],
+    "Kozhikode": ["calicut"],
+    "Tiruchirappalli": ["trichy", "tiruchirapalli", "trichirapalli"],
+    "Varanasi": ["benaras", "banaras", "kashi"],
+    "Prayagraj": ["allahabad"],
+    "Mangalore": ["mangaluru"],
+    "Hubli": ["hubballi"],
+    "Hyderabad": ["hydrabad", "hyderbad"],
+    "Delhi": ["dilli"],
+    "Ahmedabad": ["amdavad"],
+    "Nashik": ["nasik"],
+}
+
+# Words that look a little like a city name but never mean one.
+_NOT_CITIES = {"india", "indian", "indians", "asia"}
+
+# A fuzzy match is only trusted when the first letter agrees: typos rarely change it, and it keeps
+# "Banglore" away from Mangalore.
+_AUTO_ACCEPT_RATIO = 0.9
+_SUGGEST_RATIO = 0.74
+_NAME_PREPOSITIONS = {"about", "in", "of", "for", "to", "with", "vs", "versus", "and", "between", "than", "compare", "like", "near"}
+
+
+def _city_names_in_db() -> list[str]:
     from core.models import City
-    
+
     try:
-        cities = City.objects.all()
-        city_names = []
-        msg_lower = message.lower()
-        
-        for city in cities:
-            if city.name.lower() in msg_lower:
-                city_names.append(city.name)
-        
-        return city_names
+        return list(City.objects.values_list("name", flat=True))
     except Exception:
         return []
+
+
+def _words(message: str):
+    return [(m.start(), m.group()) for m in re.finditer(r"[A-Za-z]+", message)]
+
+
+def _best_fuzzy(word: str, names: list[str]):
+    """The closest city name to `word` that starts with the same letter, with its similarity, or (None, 0)."""
+    word = word.lower()
+    best, best_ratio = None, 0.0
+    for name in names:
+        low = name.lower()
+        if low[0] != word[0]:
+            continue
+        ratio = difflib.SequenceMatcher(None, word, low).ratio()
+        # Same letters in a different order ("Dehli" for Delhi) is a transposition typo, so trust it.
+        if sorted(word) == sorted(low) and len(word) >= 4:
+            ratio = max(ratio, _AUTO_ACCEPT_RATIO)
+        if ratio > best_ratio:
+            best, best_ratio = name, ratio
+    return best, best_ratio
+
+
+def _extract_cities_from_message(message: str) -> list[str]:
+    """Cities named in the message, in the order they appear: exact names, alternate names, then near-certain typos."""
+    names = _city_names_in_db()
+    if not names:
+        return []
+    msg_lower = message.lower()
+    found: dict[str, int] = {}
+
+    for name in names:
+        position = msg_lower.find(name.lower())
+        if position != -1:
+            found[name] = position
+
+    for city, aliases in _CITY_ALIASES.items():
+        if city in found or city not in names:
+            continue
+        for alias in aliases:
+            match = re.search(rf"\b{re.escape(alias)}\b", msg_lower)
+            if match:
+                found[city] = match.start()
+                break
+
+    known = {n.lower() for n in names}
+    aliased = {a for aliases in _CITY_ALIASES.values() for a in aliases}
+    for position, word in _words(message):
+        low = word.lower()
+        if len(word) < 5 or low in known or low in aliased or low in _NOT_CITIES:
+            continue
+        city, ratio = _best_fuzzy(word, names)
+        if city and ratio >= _AUTO_ACCEPT_RATIO and city not in found:
+            found[city] = position
+
+    return sorted(found, key=found.get)
+
+
+def _suggest_city(message: str, matched: list[str]):
+    """
+    A city the user probably meant but spelled too differently to trust, as (what they typed, city), else None.
+    Only words that look like a place name are considered (capitalised, or after "about", "in", "vs"...), so ordinary
+    words in a question are never mistaken for a city.
+    """
+    names = _city_names_in_db()
+    if not names:
+        return None
+    known = {n.lower() for n in names}
+    aliased = {a for aliases in _CITY_ALIASES.values() for a in aliases}
+    words = _words(message)
+    best = None
+    for index, (position, word) in enumerate(words):
+        low = word.lower()
+        if len(word) < 4 or low in known or low in aliased or low in _NOT_CITIES:
+            continue
+        previous = words[index - 1][1].lower() if index else ""
+        looks_like_a_name = (word[0].isupper() and index > 0) or previous in _NAME_PREPOSITIONS
+        if not looks_like_a_name:
+            continue
+        city, ratio = _best_fuzzy(word, names)
+        if city and city not in matched and ratio >= _SUGGEST_RATIO and (best is None or ratio > best[2]):
+            best = (word, city, ratio)
+    return (best[0], best[1]) if best else None
 
 
 def _determine_metric_from_message(message: str) -> str:
@@ -526,6 +634,17 @@ def _resolve_request(message: str, history: list[dict]):
     intent = classify_intent(message)
     names = _extract_cities_from_message(message)
     from_history = False
+
+    # A word that looks like a city but is spelled too differently to trust: check with the user, never guess.
+    if not names or (intent == "comparison" and len(names) < 2):
+        hit = _suggest_city(message, names)
+        if hit:
+            typed, city = hit
+            retry = f"Compare {names[0]} and {city}" if names and intent == "comparison" else f"Tell me about {city}"
+            return intent, names, False, _clarification(
+                f"I couldn't find a city called \u201c{typed}\u201d. Did you mean {city}?",
+                [retry],
+            )
 
     if not names and _FOLLOW_UP.search(message) and not _ABOUT_SCORING.search(message):
         names = _history_cities(history)[:3]
