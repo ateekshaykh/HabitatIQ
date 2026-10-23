@@ -128,6 +128,11 @@ const LandingPage = () => {
             </Link>
           ))}
         </div>
+        <p className="mt-6 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
+          It remembers what you are discussing, so follow-ups like &ldquo;show me the detailed breakdown&rdquo; just work.
+          Answers come with score cards and comparison charts, it understands names like Bangalore or Bombay, and if
+          it is unsure which city you mean, it asks.
+        </p>
       </section>
 
       {/* Parameters */}
