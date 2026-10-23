@@ -22,7 +22,7 @@ const exampleQuestions = [
   'Suggest a city for my family',
   'Which city has the cleanest air?',
   'Best cities for retirees',
-  'Compare Mumbai vs Bangalore',
+  'Compare Mumbai vs Bengaluru',
 ];
 
 const ProductPreview = lazy(() => import('../components/landing/ProductPreview'));
