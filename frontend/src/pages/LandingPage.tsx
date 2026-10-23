@@ -5,15 +5,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const parameters = [
   { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, scored so cleaner air ranks higher.' },
-  { name: 'Safety', weight: 25, desc: 'Crime rates from official NCRB data, compared fairly across cities.' },
-  { name: 'Education', weight: 20, desc: 'Literacy rates from Census data, a signal of schooling and opportunity.' },
-  { name: 'Climate', weight: 15, desc: 'Average temperature and weather conditions from Open-Meteo.' },
-  { name: 'Crowding', weight: 10, desc: 'Population density, showing how much room you get to breathe.' },
+  { name: 'Safety', weight: 25, desc: 'Crime rates per 100,000 people, based on NCRB statistics and compared fairly across cities.' },
+  { name: 'Education', weight: 20, desc: 'Literacy rates based on the 2011 Census, a signal of schooling and opportunity.' },
+  { name: 'Climate', weight: 15, desc: 'Current temperature from Open-Meteo, scored so comfortable weather ranks higher.' },
+  { name: 'Crowding', weight: 10, desc: 'Population density from the 2011 Census, showing how much room you get to breathe.' },
 ];
 
 const steps = [
   { title: 'Ask in plain language', desc: 'Tell us what matters, such as a city for your family or the cleanest air.' },
-  { title: 'AI analysis', desc: 'We score each city on live and official data across five parameters.' },
+  { title: 'AI analysis', desc: 'We score each city on live air and weather data plus official statistics across five parameters.' },
   { title: 'Get recommendations', desc: 'Receive a 0–100 livability score with a detailed breakdown per city.' },
   { title: 'Compare and decide', desc: 'Put cities side by side and read an AI summary to make the call.' },
 ];
@@ -166,9 +166,9 @@ const LandingPage = () => {
       <section id="data" className="relative z-10 px-4 max-w-3xl mx-auto py-12 sm:py-16 text-center">
         <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Built on real data</h2>
         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-          HabitatIQ combines transparent rule-based scoring with AI-generated insights. Live weather and air quality
-          come from Open-Meteo and are refreshed regularly, while crime and literacy figures come from official
-          government sources, so every recommendation reflects the latest data available.
+          HabitatIQ combines transparent rule-based scoring with AI-generated insights. Air quality and temperature are
+          live from Open-Meteo and refreshed about every hour. Crime, literacy and population density are fixed figures
+          based on NCRB statistics and the 2011 Census, so they do not change from day to day.
         </p>
       </section>
 
