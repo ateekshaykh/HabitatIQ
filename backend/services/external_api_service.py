@@ -105,12 +105,41 @@ def fetch_live_weather_and_aqi(lat: float, lon: float) -> dict | None:
         aqi = _fetch_current_aqi(lat, lon)
     except ExternalAPIError as exc:
         logger.warning("Open-Meteo fetch failed for (%s, %s): %s", lat, lon, exc)
-        return None
+        return _fetch_fallback(lat, lon)
 
     return {
         "avg_temperature": temperature,
         "aqi": aqi,
     }
+
+
+# =============================================================================
+# FALLBACK SOURCE (WAQI / aqicn.org, needs a free token in AQI_API_KEY)
+# =============================================================================
+
+def _fetch_fallback(lat: float, lon: float) -> dict | None:
+    """
+    Temperature and US AQI from the nearest WAQI station, for when Open-Meteo refused.
+
+    Returns None when no token is set, the request fails, or the station reports no temperature or AQI.
+    """
+    if not settings.AQI_API_KEY:
+        return None
+    try:
+        response = _get(f"{settings.WAQI_API_URL}/feed/geo:{lat};{lon}/", params={"token": settings.AQI_API_KEY})
+        if not isinstance(response, dict) or response.get("status") != "ok":
+            detail = response.get("data") if isinstance(response, dict) else response
+            raise ExternalAPIError(f"WAQI refused the request ({str(detail)[:100]})")
+        data = response["data"]
+        aqi = data["aqi"]
+        temperature = data["iaqi"]["t"]["v"]
+        # A station without a reading reports "-" instead of a number.
+        return {"avg_temperature": round(float(temperature), 1), "aqi": int(round(float(aqi)))}
+    except ExternalAPIError as exc:
+        logger.warning("WAQI fallback failed for (%s, %s): %s", lat, lon, exc)
+    except (KeyError, TypeError, ValueError):
+        logger.warning("WAQI fallback for (%s, %s) had no temperature or AQI reading", lat, lon)
+    return None
 
 
 # Open-Meteo accepts comma separated coordinates, so the whole city list is two requests instead of ninety-four.
@@ -141,6 +170,11 @@ def fetch_live_data_for_locations(locations: list[tuple[float, float]]) -> list[
                 "avg_temperature": round(float(temperature), 1),
                 "aqi": int(round(float(aqi))),
             }
+
+    if settings.AQI_API_KEY:
+        for index, location in enumerate(locations):
+            if results[index] is None:
+                results[index] = _fetch_fallback(*location)
     return results
 
 

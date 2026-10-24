@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import requests
 from django.core.cache import cache
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.models import City, LivabilityMetrics
 from services import data_service
@@ -11,6 +11,7 @@ from services.external_api_service import (
     ExternalAPIError,
     _get,
     fetch_live_data_for_locations,
+    fetch_live_weather_and_aqi,
 )
 
 
@@ -100,6 +101,84 @@ class BulkFetchTests(SimpleTestCase):
             results = fetch_live_data_for_locations([(1.0, 1.0), (2.0, 2.0), (3.0, 3.0)])
 
         self.assertEqual(results, [None, None, None])
+
+
+def waqi(aqi=157, temperature=22.46, status='ok'):
+    if status != 'ok':
+        return {'status': status, 'data': 'Invalid key'}
+    iaqi = {'t': {'v': temperature}} if temperature is not None else {}
+    return {'status': 'ok', 'data': {'aqi': aqi, 'iaqi': iaqi}}
+
+
+@override_settings(AQI_API_KEY='test-token', WAQI_API_URL='https://waqi.test')
+class FallbackSourceTests(SimpleTestCase):
+    @patch('services.external_api_service.requests.get')
+    def test_waqi_fills_places_open_meteo_refused(self, mock_get):
+        mock_get.side_effect = [response(status=429, headers={'Retry-After': '0'}), response(status=429), response(waqi())]
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            with patch('services.external_api_service.time.sleep'):
+                results = fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(results, [{'avg_temperature': 22.5, 'aqi': 157}])
+        url = mock_get.call_args.args[0]
+        self.assertEqual(url, 'https://waqi.test/feed/geo:19.0;72.0/')
+        self.assertEqual(mock_get.call_args.kwargs['params'], {'token': 'test-token'})
+
+    @patch('services.external_api_service.requests.get')
+    def test_waqi_is_not_called_when_open_meteo_works(self, mock_get):
+        mock_get.side_effect = [response(weather_for(1)), response(aqi_for(1))]
+
+        fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(mock_get.call_count, 2)
+
+    @patch('services.external_api_service.requests.get')
+    def test_station_without_a_reading_gives_none(self, mock_get):
+        mock_get.side_effect = [response(status=500), response(waqi(aqi='-'))]
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            results = fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(results, [None])
+
+    @patch('services.external_api_service.requests.get')
+    def test_station_without_temperature_gives_none(self, mock_get):
+        mock_get.side_effect = [response(status=500), response(waqi(temperature=None))]
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            results = fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(results, [None])
+
+    @patch('services.external_api_service.requests.get')
+    def test_waqi_error_status_gives_none(self, mock_get):
+        mock_get.side_effect = [response(status=500), response(waqi(status='error'))]
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            results = fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(results, [None])
+
+    @patch('services.external_api_service.requests.get')
+    def test_single_place_fetch_uses_waqi_too(self, mock_get):
+        mock_get.side_effect = [response(status=500), response(waqi())]
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            result = fetch_live_weather_and_aqi(19.0, 72.0)
+
+        self.assertEqual(result, {'avg_temperature': 22.5, 'aqi': 157})
+
+    @override_settings(AQI_API_KEY='')
+    @patch('services.external_api_service.requests.get')
+    def test_no_token_means_no_fallback(self, mock_get):
+        mock_get.return_value = response(status=500)
+
+        with self.assertLogs('services.external_api_service', level='WARNING'):
+            results = fetch_live_data_for_locations([(19.0, 72.0)])
+
+        self.assertEqual(results, [None])
+        self.assertEqual(mock_get.call_count, 1)
 
 
 class RateLimitRetryTests(SimpleTestCase):

@@ -154,7 +154,7 @@ The scoring rules live in `backend/services/scoring_engine.py`. Weights are fixe
 
 ### Data freshness
 
-- Weather and AQI come from Open-Meteo and are refreshed when a city's data is older than `METRICS_REFRESH_THRESHOLD_HOURS` (default 1 hour). If the live request fails, the last known values are kept.
+- Weather and AQI come from Open-Meteo and are refreshed when a city's data is older than `METRICS_REFRESH_THRESHOLD_HOURS` (default 1 hour). If Open-Meteo refuses and `AQI_API_KEY` (a free [WAQI](https://aqicn.org/data-platform/token/) token) is set, the nearest WAQI station is used instead. If every live request fails, the last known values are kept.
 - Demographic figures (literacy, crime, density) come from an embedded dataset based on Census 2011 and NCRB data, and are refreshed on a longer cycle (`DEMOGRAPHICS_REFRESH_THRESHOLD_HOURS`, default 24).
 - The frontend caches city data for 5 minutes, so a refreshed reading can take a few minutes to appear for someone who already has the page open.
 
