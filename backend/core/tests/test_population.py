@@ -9,8 +9,6 @@ from core.models import City, LivabilityMetrics
 from services import data_service
 from services.external_api_service import DEMOGRAPHIC_DATA, get_demographic_data
 
-HELD_CITIES = {'bathinda', 'jammu', 'jamshedpur', 'mangalore', 'prayagraj', 'raipur', 'siliguri'}
-
 
 class DemographicDataTests(SimpleTestCase):
     def test_every_entry_has_the_four_fields(self):
@@ -22,29 +20,24 @@ class DemographicDataTests(SimpleTestCase):
         for city in DEMOGRAPHIC_DATA:
             self.assertEqual(city, city.strip().lower())
 
-    def test_cities_without_a_verified_area_have_no_population(self):
+    def test_every_city_has_a_population(self):
         for city, data in DEMOGRAPHIC_DATA.items():
             with self.subTest(city=city):
-                if city in HELD_CITIES:
-                    self.assertIsNone(data['population'])
-                else:
-                    self.assertGreater(data['population'], 100_000)
+                self.assertGreater(data['population'], 100_000)
 
     def test_density_is_plausible_for_the_population(self):
         """Population over density is the area, so it must be a real city-sized area, not a district's."""
         for city, data in DEMOGRAPHIC_DATA.items():
-            if data['population'] is None:
-                continue
             area = data['population'] / data['population_density']
             with self.subTest(city=city, area=round(area, 1)):
-                # Municipal areas in this list run from about 60 km2 (Vijayawada) to 1,484 km2 (the Delhi territory).
-                self.assertGreater(area, 55)
+                # Areas in this list run from about 42 km2 (Siliguri) to 1,484 km2 (the Delhi territory).
+                self.assertGreater(area, 40)
                 self.assertLess(area, 1500)
 
     def test_known_cities_use_their_municipal_figures(self):
         self.assertEqual(get_demographic_data('Pune')['population'], 3124458)
-        self.assertEqual(get_demographic_data('Pune')['population_density'], 12807)
-        self.assertEqual(get_demographic_data('Mumbai')['population_density'], 20620)
+        self.assertEqual(get_demographic_data('Pune')['population_density'], 12533)
+        self.assertEqual(get_demographic_data('Mumbai')['population_density'], 20634)
         self.assertEqual(get_demographic_data(' Mumbai ')['population'], 12442373)
 
 
@@ -62,17 +55,17 @@ class PopulationFlowTests(TestCase):
         city = data_service.get_city('Pune')
 
         self.assertEqual(city['metrics']['population'], 3124458)
-        self.assertEqual(city['metrics']['population_density'], 12807)
+        self.assertEqual(city['metrics']['population_density'], 12533)
         self.assertEqual(LivabilityMetrics.objects.get(city__name='Pune').population, 3124458)
 
     @patch('services.data_service.fetch_live_weather_and_aqi', return_value={'aqi': 60, 'avg_temperature': 25.0})
-    def test_a_held_city_has_no_population_but_keeps_its_density(self, _live):
+    def test_a_city_stores_its_census_unit_population_and_density(self, _live):
         self.make_city('Jammu')
 
         city = data_service.get_city('Jammu')
 
-        self.assertIsNone(city['metrics']['population'])
-        self.assertEqual(city['metrics']['population_density'], 3500)
+        self.assertEqual(city['metrics']['population'], 576198)
+        self.assertEqual(city['metrics']['population_density'], 3616)
 
     def make_saved_metrics(self, city, weather_updated_at, **overrides):
         """A metrics row as an earlier deploy left it: old demographic figures, weather fetched when given."""
@@ -103,12 +96,14 @@ class PopulationFlowTests(TestCase):
         self.assertEqual(saved.literacy_rate, DEMOGRAPHIC_DATA['pune']['literacy_rate'])
         self.assertEqual(saved.aqi, 70)
 
-    def test_a_held_city_loses_a_population_that_the_data_no_longer_has(self):
+    def test_a_population_the_data_no_longer_has_is_cleared(self):
         city = self.make_city('Jammu')
         self.make_saved_metrics(city, timezone.now(), population=502197, population_density=3500,
-                                literacy_rate=DEMOGRAPHIC_DATA['jammu']['literacy_rate'], crime_rate=234)
+                                literacy_rate=89.0, crime_rate=234)
+        without_population = {**DEMOGRAPHIC_DATA['jammu'], 'population': None}
 
-        data_service.get_city('Jammu')
+        with patch.dict(DEMOGRAPHIC_DATA, {'jammu': without_population}):
+            data_service.get_city('Jammu')
 
         self.assertIsNone(LivabilityMetrics.objects.get(city=city).population)
 
@@ -130,4 +125,4 @@ class PopulationFlowTests(TestCase):
         cities = {c['name']: c for c in data_service.get_comparison_data(['Pune', 'Jammu'])}
 
         self.assertEqual(cities['Pune']['metrics']['population'], 3124458)
-        self.assertIsNone(cities['Jammu']['metrics']['population'])
+        self.assertEqual(cities['Jammu']['metrics']['population'], 576198)

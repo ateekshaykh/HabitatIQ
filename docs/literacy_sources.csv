@@ -1,48 +1,48 @@
-city,census_literacy_pct,app_literacy_pct,census_row,census_row_population,note
-Mumbai,89.73,89.7,Greater Mumbai (M Corp.),12442373,
-Pune,89.56,89.6,Pune (M Corp.),3124458,
-Nashik,89.85,89.9,Nashik (M Corp.),1486053,
-Bengaluru,88.71,88.5,BBMP (M Corp.),8443675,
-Delhi,86.32,86.2,Delhi UA,16349831,file has no row for the whole territory; Delhi UA used
-Hyderabad,83.26,83.2,GHMC (M Corp.),6731790,app population differs from the census row; city corporation row used
-Chennai,90.18,90.3,Chennai (M Corp.),4646732,app population differs from the census row; city corporation row used
-Jaipur,83.33,83.3,Jaipur (M Corp.),3046163,
-Chandigarh,86.42,86.1,Chandigarh (M Corp.),961587,app population differs from the census row; city corporation row used
-Ahmedabad,88.29,88.3,Ahmadabad (M Corp.),5577940,
-Indore,85.87,85.9,Indore (M Corp.),1964086,
-Kochi,97.36,97.4,Kochi (M Corp.),602046,app population differs from the census row; city corporation row used
-Bhopal,83.47,83.5,Bhopal (M Corp.),1798218,
-Nagpur,91.92,91.9,Nagpur (M Corp.),2405665,
-Surat,87.89,87.9,Surat (M Corp.),4467797,
-Lucknow,82.50,82.5,Lucknow (M Corp.),2817105,
-Kolkata,86.31,86.3,Kolkata (M Corp.),4496694,
-Patna,83.37,83.4,Patna (M Corp.),1684222,
-Ranchi,87.37,87.4,Ranchi (M Corp.),1073427,
-Raipur,85.95,86.0,Raipur (M Corp.),1010433,app has no population for this city yet; city corporation row used
-Visakhapatnam,81.79,81.8,GVMC,1728128,
-Vijayawada,81.24,81.2,Vijayawada (M Corp.),1034358,
-Coimbatore,91.30,91.3,Coimbatore (M Corp.),1050721,
-Madurai,90.91,90.9,Madurai (M Corp.),1017865,
-Tiruchirappalli,91.38,91.4,Tiruchirappalli (M Corp.),847387,
-Mysore,87.71,87.2,Mysore (M Corp.+OG),920550,
-Hubli,86.79,86.8,Hubli-Dharwad (M Corp.),943788,
-Jamshedpur,86.91,86.9,Jamshedpur (NAC),631364,app has no population for this city yet; city corporation row used
-Dhanbad,79.47,79.5,Dhanbad (M Corp.),1162472,
-Dehradun,88.36,88.4,Dehradun (M Corp.),569578,
-Ghaziabad,84.78,84.8,Ghaziabad (M Corp.),1648643,
-Faridabad,83.83,83.8,Faridabad (M Corp.),1414050,
-Meerut,75.66,75.7,Meerut (M Corp.),1305429,
-Agra,73.11,73.1,Agra (M Corp.),1585704,
-Varanasi,79.27,79.3,Varanasi (M Corp.),1198491,
-Prayagraj,84.76,84.8,Allahabad (M Corp.),1112544,app has no population for this city yet; city corporation row used
-Srinagar,69.15,69.2,Srinagar (M Corp.),1180570,
-Jammu,90.14,90.1,Jammu (M Corp.),502197,app has no population for this city yet; city corporation row used
-Guwahati,91.50,91.5,Guwahati (M Corp.+OG),962334,
-Siliguri,85.91,85.9,Siliguri (M Corp.),513264,app has no population for this city yet; city corporation row used
-Thiruvananthapuram,95.10,95.1,Thiruvananthapuram (M Corp.),743691,app population differs from the census row; city corporation row used
-Kozhikode,96.53,96.5,Kozhikode (M Corp.),431560,app population differs from the census row; city corporation row used
-Mangalore,93.72,93.7,Mangalore (M Corp.),488968,app has no population for this city yet; city corporation row used
-Ludhiana,85.77,85.8,Ludhiana (M Corp.),1618879,
-Jalandhar,86.20,86.2,Jalandhar (M Corp.+OG),868929,
-Amritsar,83.81,83.8,Amritsar (M Corp.+OG),1159227,
-Bathinda,81.66,81.7,Bathinda (M Corp.),285788,app has no population for this city yet; city corporation row used
+city,census_literacy_pct,app_literacy_pct,census_row,census_row_population,app_population,area_km2,app_density,area_source,note
+Mumbai,89.73,89.7,Greater Mumbai (M Corp.),12442373,12442373,603,20634,"District Census Handbook 2011, Part A, Statement I: DH_2011_2723_PART_A_DCHB_MUMBAI.pdf p80 (157) + DH_2011_2722_PART_A_DCHB_MUMBAI_SUBURBAN.pdf p80 (446)",
+Pune,89.56,89.6,Pune (M Corp.),3124458,3124458,249.29,12533,"District Census Handbook 2011, Part A, Statement I: DH_2011_2725_PART_A_DCHB_PUNE.pdf p1256",
+Nashik,89.85,89.9,Nashik (M Corp.),1486053,1486053,259.13,5735,"District Census Handbook 2011, Part A, Statement I: DH_2011_2720_PART_A_DCHB_NASHIK.pdf p1256",
+Bengaluru,88.68,88.7,BBMP (M Corp.+OG),8495492,8495492,740.6,11471,"District Census Handbook 2011, Part A, Statement I: DH_2011_2918_PART_A_DCHB_BANGALORE.pdf p430 (BBMP, M Corp. + OG)",
+Delhi,86.32,86.2,Delhi UA,16349831,16787941,1483,11320,"A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, NCT OF DELHI (state row)",file has no row for the whole territory; Delhi UA used
+Hyderabad,82.93,82.9,GHMC (M Corp.+OG),6993262,6993262,976.52,7161,"District Census Handbook 2011, Part A, Statement I: DH_2011_2805_PART_A_DCHB_HYDERABAD.pdf p118 (190.28) + DH_2011_2806_PART_A_DCHB_RANGAREDDY.pdf p844 (751.01) + DH_2011_2804_PART_A_DCHB_MEDAK.pdf p1020 (35.23); parts' households sum to the Census row",
+Chennai,90.18,90.2,Chennai (M Corp.),4646732,4646732,175,26553,"District Census Handbook 2011, Part A, Statement I: DH_2011_3302_PART_A_DCHB_CHENNAI.pdf p66",
+Jaipur,83.33,83.3,Jaipur (M Corp.),3046163,3046163,484.64,6285,"District Census Handbook 2011, Part A, Statement I: DH_2011_0812_PART_A_DCHB_JAIPUR.pdf p1123",
+Chandigarh,86.42,86.1,Chandigarh (M Corp.),961587,1055450,114,9258,"A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, CHANDIGARH (union territory row)","app population is the whole union territory, which the file has no row for; city corporation row used"
+Ahmedabad,88.29,88.3,Ahmadabad (M Corp.),5577940,5577940,468.92,11895,"District Census Handbook 2011, Part A, Statement I: DH_2011_2407_PART_A_DCHB_AHMADABAD.pdf p452",
+Indore,85.87,85.9,Indore (M Corp.),1964086,1964086,172.39,11393,"District Census Handbook 2011, Part A, Statement I: DH_2011_2322_PART_A_DCHB_INDORE.pdf p410 (households match the corporation row)",
+Kochi,97.31,97.3,Kochi (M Corp.+OG),633553,633553,107.13,5914,"District Census Handbook 2011, Part A, Statement I: DH_2011_3208_PART_A_DCHB_ERNAKULAM.pdf p247 (6.36 + 45.47 + 55.3); parts' households sum to the Census row",
+Bhopal,83.47,83.5,Bhopal (M Corp.),1798218,1798218,285.88,6290,"District Census Handbook 2011, Part A, Statement I: DH_2011_2327_PART_A_DCHB_BHOPAL.pdf p344",
+Nagpur,91.92,91.9,Nagpur (M Corp.),2405665,2405665,217.56,11057,"District Census Handbook 2011, Part A, Statement I: DH_2011_2709_PART_A_DCHB_NAGPUR.pdf p1268",
+Surat,87.89,87.9,Surat (M Corp.),4467797,4467797,335.8,13305,"District Census Handbook 2011, Part A, Statement I: DH_2011_2425_PART_A_DCHB_SURAT.pdf p502",
+Lucknow,82.50,82.5,Lucknow (M Corp.),2817105,2817105,348.8,8077,"District Census Handbook 2011, Part A, Statement I: DH_2011_0926_PART_A_DCHB_LUCKNOW.pdf p302",
+Kolkata,86.31,86.3,Kolkata (M Corp.),4496694,4496694,185,24306,"District Census Handbook 2011, Part A, Statement I: DH_2011_1916_PART_A_DCHB_KOLKATA.pdf p113",
+Patna,83.37,83.4,Patna (M Corp.+OG),1684297,1684297,107.69,15640,"District Census Handbook 2011, Part A, Statement I: DH_2011_1028_PART_A_DCHB_PATNA.pdf p942 (M Corp. + OG)",
+Ranchi,87.37,87.4,Ranchi (M Corp.),1073427,1073427,175.12,6130,"District Census Handbook 2011, Part A, Statement I: DH_2011_2019_PART_A_DCHB_RANCHI.pdf p692",
+Raipur,85.94,85.9,Raipur (M Corp.+OG),1027264,1027264,155.7,6598,"District Census Handbook 2011, Part A, Statement I: DH_2011_2211_PART_A_DCHB_RAIPUR.pdf p769",
+Visakhapatnam,81.79,81.8,GVMC,1728128,1728128,513.61,3365,"District Census Handbook 2011, Part A, Statement I: DH_2011_2813_PART_A_DCHB_VISAKHAPATNAM.pdf p2068",
+Vijayawada,81.30,81.3,Vijayawada (M Corp.+OG),1143232,1143232,181.04,6315,"District Census Handbook 2011, Part A, Statement I: DH_2011_2816_PART_A_DCHB_KRISHNA.pdf p942 (M Corp. + OG)",
+Coimbatore,91.30,91.3,Coimbatore (M Corp.),1050721,1050721,105.6,9950,"District Census Handbook 2011, Part A, Statement I: DH_2011_3331_PART_A_DCHB_COIMBATORE.pdf p367",
+Madurai,90.91,90.9,Madurai (M Corp.),1017865,1017865,51.96,19589,"District Census Handbook 2011, Part A, Statement I: DH_2011_3322_PART_A_DCHB_MADURAI.pdf p475",
+Tiruchirappalli,91.38,91.4,Tiruchirappalli (M Corp.),847387,847387,146.9,5768,"District Census Handbook 2011, Part A, Statement I: DH_2011_3313_PART_A_DCHB_TIRUCHIRAPPALLI.pdf p410",
+Mysore,87.71,87.7,Mysore (M Corp.+OG),920550,920550,112.8,8161,"District Census Handbook 2011, Part A, Statement I: DH_2011_2923_PART_A_DCHB_MYSORE.pdf p752",
+Hubli,86.79,86.8,Hubli-Dharwad (M Corp.),943788,943788,213.4,4423,"District Census Handbook 2011, Part A, Statement I: DH_2011_2908_PART_A_DCHB_DHARWAD.pdf p318",
+Jamshedpur,86.40,86.4,Jamshedpur (NAC+OG),677350,677350,99.75,6790,"District Census Handbook 2011, Part A, Statement I: DH_2011_2012_PART_A_DCHB_PURBI_SINGHBHUM.pdf p883",
+Dhanbad,79.47,79.5,Dhanbad (M Corp.),1162472,1162472,207.0,5616,Cross-checked against A-01: A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx sub-district Dhanbad-Cum-Kenduadih-Cum-Jagata urban area 231.85 minus the five census towns 24.85 (DH_2011_2009_PART_B_DCHB_DHANBAD.pdf p33); the handbook's own 33.05 (Part A p661) and 1.58 (Part B) conflict with it,
+Dehradun,88.36,88.4,Dehradun (M Corp.),569578,569578,71.62,7953,"District Census Handbook 2011, Part A, Statement I: DH_2011_0505_PART_A_DCHB_DEHRADUN.pdf p411 (households match the corporation row)",
+Ghaziabad,84.78,84.8,Ghaziabad (M Corp.),1648643,1648643,220,7494,"District Census Handbook 2011, Part A, Statement I: DH_2011_0909_PART_A_DCHB_GHAZIABAD.pdf p279",
+Faridabad,83.83,83.8,Faridabad (M Corp.),1414050,1414050,204,6932,"District Census Handbook 2011, Part A, Statement I: DH_2011_0620_PART_A_DCHB_FARIDABAD.pdf p182",
+Meerut,75.66,75.7,Meerut (M Corp.),1305429,1305429,141.94,9197,"District Census Handbook 2011, Part A, Statement I: DH_2011_0907_PART_A_DCHB_MEERUT.pdf p323",
+Agra,73.11,73.1,Agra (M Corp.),1585704,1585704,120.57,13152,"District Census Handbook 2011, Part A, Statement I: DH_2011_0915_PART_A_DCHB_AGRA.pdf p398",
+Varanasi,79.27,79.3,Varanasi (M Corp.),1198491,1198491,82.1,14598,"District Census Handbook 2011, Part A, Statement I: DH_2011_0966_PART_A_DCHB_VARANASI.pdf p416",
+Prayagraj,84.67,84.7,Allahabad (M Corp.+OG),1168385,1168385,70.05,16679,"District Census Handbook 2011, Part A, Statement I: DH_2011_0944_PART_A_DCHB_ALLAHABAD.pdf p768",
+Srinagar,69.15,69.2,Srinagar (M Corp.),1180570,1180570,278.6,4238,Cross-checked against A-01: A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx sub-district Srinagar (North) urban area 286.48 minus Badami Bagh (CB) 5.9 and Khonmoh (CT) 1.98 (DH_2011_0110_PART_A_DCHB_SRINAGAR.pdf p170); population and households match A-01 exactly,
+Jammu,89.00,89.0,Jammu (M Corp.+OG),576198,576198,159.36,3616,"District Census Handbook 2011, Part A, Statement I: DH_2011_0121_PART_A_DCHB_JAMMU.pdf p504",
+Guwahati,91.50,91.5,Guwahati (M Corp.+OG),962334,962334,219.06,4393,"District Census Handbook 2011, Part A, Statement I: DH_2011_1823_PART_A_DCHB_KAMRUP_METROPOLITAN.pdf p212 (M Corp. + OG)",
+Siliguri,85.91,85.9,Siliguri (M Corp.),513264,513264,41.9,12250,"District Census Handbook 2011, Part A, Statement I: DH_2011_1902_PART_A_DCHB_JALPAIGURI.pdf p463 (21.8) + Darjiling Part B town table DH_2011_1901_PART_B_DCHB_DARJILING.pdf p43 (20.10); parts' households sum to the Census row",
+Thiruvananthapuram,94.79,94.8,Thiruvananthapuram (M Corp.+OG),788271,788271,150.43,5240,"District Census Handbook 2011, Part A, Statement I: DH_2011_3214_PART_A_DCHB_THIRUVANANTHAPURAM.pdf p231",
+Kozhikode,96.32,96.3,Kozhikode (M Corp.+OG),550440,550440,124.57,4419,"District Census Handbook 2011, Part A, Statement I: DH_2011_3204_PART_A_DCHB_KOZHIKODE.pdf p186",
+Mangalore,93.67,93.7,Mangalore (M Corp.+OG),499487,499487,151.9,3288,"District Census Handbook 2011, Part A, Statement I: DH_2011_2921_PART_A_DCHB_DAKSHINA_KANNADA.pdf p328",
+Ludhiana,85.77,85.8,Ludhiana (M Corp.),1618879,1618879,159.37,10158,"District Census Handbook 2011, Part A, Statement I: DH_2011_0307_PART_A_DCHB_LUDHIANA.pdf p406",
+Jalandhar,86.22,86.2,Jalandhar (M Corp.),862886,862886,101.43,8507,"District Census Handbook 2011, Part A, Statement I: DH_2011_0303_PART_A_DCHB_JALANDHAR.pdf p447 (households match the corporation row)",
+Amritsar,84.19,84.2,Amritsar (M Corp.),1132383,1132383,136,8326,"District Census Handbook 2011, Part A, Statement I: DH_2011_0315_PART_A_DCHB_AMRITSAR.pdf p370 (households match the corporation row)",
+Bathinda,81.66,81.7,Bathinda (M Corp.),285788,285788,68.5,4172,"District Census Handbook 2011, Part A, Statement I: DH_2011_0312_PART_A_DCHB_BATHINDA.pdf p211",
