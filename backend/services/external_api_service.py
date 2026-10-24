@@ -107,6 +107,7 @@ def fetch_live_weather_and_aqi(lat: float, lon: float) -> dict | None:
         logger.warning("Open-Meteo fetch failed for (%s, %s): %s", lat, lon, exc)
         return _fetch_fallback(lat, lon)
 
+    logger.info("Live data for (%s, %s) from Open-Meteo", lat, lon)
     return {
         "avg_temperature": temperature,
         "aqi": aqi,
@@ -134,7 +135,9 @@ def _fetch_fallback(lat: float, lon: float) -> dict | None:
         aqi = data["aqi"]
         temperature = data["iaqi"]["t"]["v"]
         # A station without a reading reports "-" instead of a number.
-        return {"avg_temperature": round(float(temperature), 1), "aqi": int(round(float(aqi)))}
+        result = {"avg_temperature": round(float(temperature), 1), "aqi": int(round(float(aqi)))}
+        logger.info("Live data for (%s, %s) from WAQI fallback", lat, lon)
+        return result
     except ExternalAPIError as exc:
         logger.warning("WAQI fallback failed for (%s, %s): %s", lat, lon, exc)
     except (KeyError, TypeError, ValueError):
@@ -171,10 +174,16 @@ def fetch_live_data_for_locations(locations: list[tuple[float, float]]) -> list[
                 "aqi": int(round(float(aqi))),
             }
 
+    from_open_meteo = sum(result is not None for result in results)
     if settings.AQI_API_KEY:
         for index, location in enumerate(locations):
             if results[index] is None:
                 results[index] = _fetch_fallback(*location)
+    from_waqi = sum(result is not None for result in results) - from_open_meteo
+    logger.info(
+        "Live data for %d places: %d from Open-Meteo, %d from WAQI fallback, %d unavailable",
+        len(locations), from_open_meteo, from_waqi, len(locations) - from_open_meteo - from_waqi,
+    )
     return results
 
 

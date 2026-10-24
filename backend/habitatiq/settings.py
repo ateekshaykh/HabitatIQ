@@ -178,6 +178,20 @@ OPEN_METEO_WEATHER_URL = os.environ.get(
 OPEN_METEO_AQI_URL = os.environ.get(
     'OPEN_METEO_AQI_URL', 'https://air-quality-api.open-meteo.com/v1/air-quality'
 )
+# Send the app's own log lines (which source supplied live data, fetch failures) to the console, so they show in Render.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'services': {
+            'handlers': ['console'],
+            'level': os.environ.get('APP_LOG_LEVEL', 'INFO'),
+            'propagate': False,
+        },
+    },
+}
+
 # Fallback used when Open-Meteo refuses: WAQI (aqicn.org), needs a free token in AQI_API_KEY
 WAQI_API_URL = os.environ.get('WAQI_API_URL', 'https://api.waqi.info')
 EXTERNAL_API_TIMEOUT =int(os.environ.get('EXTERNAL_API_TIMEOUT', '10'))
