@@ -57,6 +57,11 @@ const PrivacyPage = () => {
             Only city coordinates are sent. Nothing about you is shared.
           </li>
           <li>
+            <strong>World Air Quality Index (WAQI).</strong> If Open-Meteo cannot answer, our server asks WAQI for the
+            nearest air quality station to a city. Only city coordinates and our own access token are sent. Nothing about
+            you is shared.
+          </li>
+          <li>
             <strong>OpenAI.</strong> Only if the site is configured to use OpenAI for chat, the text of your message is sent
             to OpenAI to generate the reply. Otherwise chat is answered by our own built-in rules and nothing leaves our
             server.

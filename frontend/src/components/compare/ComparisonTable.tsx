@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { CityDetail } from '../../types';
 import { getScoreBand, toPercent } from '../../utils/scoreBand';
+import { crimeBasisNote, formatCrimeRate } from '../../utils/crime';
 
 interface ComparisonTableProps {
   cities: CityDetail[];
@@ -101,13 +102,19 @@ const ComparisonTable: React.FC<ComparisonTableProps> = ({ cities }) => {
             <tr className="border-b border-white/40 dark:border-white/10 hover:bg-white/40 dark:hover:bg-white/5">
               <th scope="row" className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap dark:text-white flex items-center">
                 <span className="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
-                Crime Rate
-                <span className="text-xs text-slate-500 ml-1" title="Crimes registered per 100,000 population">(per 100k people)</span>
+                Safety (crime)
+                <span className="text-xs text-slate-500 ml-1" title="Reported crime and serious violent crime, per 100,000 people (NCRB 2024)">(per 100k people)</span>
               </th>
               {cities.map(city => (
                 <td key={city.id} className="px-6 py-4 text-center">
                   <div className="flex flex-col items-center">
-                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">{city.metrics.crime_rate}</span>
+                    <span className="text-lg font-semibold text-slate-800 dark:text-slate-200" title="Reported crime: cases registered under IPC/BNS per 100k">{formatCrimeRate(city.metrics.crime_rate)}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400" title="Serious violent crime per 100k, simple hurt left out">
+                      {city.metrics.violent_crime_rate != null ? `${formatCrimeRate(city.metrics.violent_crime_rate)} serious violent` : 'violent crime n/a'}
+                    </span>
+                    {crimeBasisNote(city.metrics.crime_basis) && (
+                      <span className="text-xs text-amber-700 dark:text-amber-400 cursor-help" title={crimeBasisNote(city.metrics.crime_basis)?.detail}>approximate</span>
+                    )}
                     <span className={`text-xs px-2.5 py-0.5 rounded-full mt-1 whitespace-nowrap ${pointsBadge(city.score_breakdown.crime_score, 25).className}`}>
                       {city.score_breakdown.crime_score}/25 pts · {pointsBadge(city.score_breakdown.crime_score, 25).label}
                     </span>

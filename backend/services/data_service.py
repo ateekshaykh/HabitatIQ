@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from core.models import City, LivabilityMetrics
 from services.external_api_service import fetch_live_data_for_locations, fetch_live_weather_and_aqi, get_demographic_data
-from services.scoring_engine import calculate_livability_score, generate_comparison_summary, suggest_alternatives
+from services.scoring_engine import calculate_crime_score, calculate_livability_score, generate_comparison_summary, suggest_alternatives
 
 
 # Marks "live data not fetched yet", so a city that already had its turn in a batched request (and got None because
@@ -140,11 +140,14 @@ def get_top_cities(metric: str = 'livability_score', limit: int = 5) -> list[dic
     """Get top cities sorted by a specific metric."""
     import logging
     try:
-        order_field = f"-metrics__{metric}" if metric in ['livability_score', 'literacy_rate'] else f"metrics__{metric}"
-        if metric in ['aqi', 'crime_rate']:
-            order_field = f"metrics__{metric}"  # Lower is better
-        
-        cities = list(City.objects.all().select_related('metrics').order_by(order_field)[:limit])
+        if metric == 'crime_rate':
+            # Safest first, by the same crime score the livability score uses (reported crime and serious violent crime).
+            cities = sorted(City.objects.all().select_related('metrics'), key=_crime_points, reverse=True)[:limit]
+        else:
+            order_field = f"-metrics__{metric}" if metric in ['livability_score', 'literacy_rate'] else f"metrics__{metric}"
+            if metric == 'aqi':
+                order_field = f"metrics__{metric}"  # Lower is better
+            cities = list(City.objects.all().select_related('metrics').order_by(order_field)[:limit])
         live = _prefetch_live_data(cities)
         
         # Refresh metrics if needed (with error handling)
@@ -158,6 +161,17 @@ def get_top_cities(metric: str = 'livability_score', limit: int = 5) -> list[dic
     except Exception as e:
         logging.error(f"Error getting top cities: {e}")
         return []
+
+
+def _crime_points(city: City) -> float:
+    """The city's crime score from the embedded data, so ranking does not wait for its metrics row to exist."""
+    data = get_demographic_data(city.name)
+    if data:
+        return calculate_crime_score(data["crime_rate"], data["violent_crime_rate"])
+    metrics = getattr(city, 'metrics', None)
+    if metrics is not None and metrics.crime_rate:
+        return calculate_crime_score(metrics.crime_rate, metrics.violent_crime_rate)
+    return -1.0
 
 
 def get_cities_by_criteria(criteria: dict) -> list[dict]:
@@ -248,7 +262,7 @@ def _refresh_metrics_if_needed(city: City, live=_NOT_FETCHED) -> None:
         metrics.save()
 
 
-DEMOGRAPHIC_FIELDS = ("population", "population_density", "literacy_rate", "crime_rate")
+DEMOGRAPHIC_FIELDS = ("population", "population_density", "literacy_rate", "crime_rate", "violent_crime_rate", "crime_basis")
 
 
 def _sync_demographics(city: City, metrics: LivabilityMetrics) -> bool:
@@ -305,6 +319,8 @@ def _fetch_all_metrics(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED
             metrics.population = demographic_data.get("population")
             metrics.literacy_rate = demographic_data["literacy_rate"]
             metrics.crime_rate = demographic_data["crime_rate"]
+            metrics.violent_crime_rate = demographic_data["violent_crime_rate"]
+            metrics.crime_basis = demographic_data["crime_basis"]
         else:
             # Use default values if city not found in dataset
             metrics.population_density = 5000  # Default moderate
@@ -362,6 +378,8 @@ def _format_city_detail(city: City) -> dict:
             "population_density": metrics.population_density,
             "literacy_rate": metrics.literacy_rate,
             "crime_rate": metrics.crime_rate,
+            "violent_crime_rate": metrics.violent_crime_rate,
+            "crime_basis": metrics.crime_basis,
             "livability_score": metrics.livability_score,
             "weather_updated_at": metrics.weather_updated_at.isoformat() if metrics.weather_updated_at else None,
         },

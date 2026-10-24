@@ -5,10 +5,10 @@ from django.test import SimpleTestCase
 from services import scoring_engine as se
 
 
-def metrics(aqi=50, avg_temperature=24, population_density=4000, literacy_rate=88, crime_rate=250):
+def metrics(aqi=50, avg_temperature=24, population_density=4000, literacy_rate=88, crime_rate=250, violent_crime_rate=None):
     return SimpleNamespace(
         aqi=aqi, avg_temperature=avg_temperature, population_density=population_density,
-        literacy_rate=literacy_rate, crime_rate=crime_rate,
+        literacy_rate=literacy_rate, crime_rate=crime_rate, violent_crime_rate=violent_crime_rate,
     )
 
 
@@ -22,7 +22,8 @@ def frange(start, stop, step):
 # (function, anchors, maximum points)
 PARAMETERS = {
     'aqi': (se.calculate_aqi_score, se.AQI_ANCHORS, 30),
-    'crime': (se.calculate_crime_score, se.CRIME_ANCHORS, 25),
+    'registered crime': (se.calculate_registered_crime_score, se.REGISTERED_CRIME_ANCHORS, 25),
+    'violent crime': (se.calculate_violent_crime_score, se.SERIOUS_VIOLENT_CRIME_ANCHORS, 25),
     'literacy': (se.calculate_literacy_score, se.LITERACY_ANCHORS, 20),
     'temperature': (se.calculate_temperature_score, se.TEMPERATURE_ANCHORS, 15),
     'density': (se.calculate_density_score, se.DENSITY_ANCHORS, 10),
@@ -53,7 +54,8 @@ class ParameterScoringTests(SimpleTestCase):
         """The old bands jumped by 3 to 5 points at an edge (literacy 90.0 to 90.1 was 17 to 20)."""
         sweeps = {
             'aqi': (se.calculate_aqi_score, frange(0, 400, 1)),
-            'crime': (se.calculate_crime_score, frange(0, 1500, 1)),
+            'registered crime': (se.calculate_registered_crime_score, frange(0, 1500, 1)),
+            'violent crime': (se.calculate_violent_crime_score, frange(0, 120, 0.1)),
             'literacy': (se.calculate_literacy_score, frange(30, 100, 0.1)),
             'temperature': (se.calculate_temperature_score, frange(-5, 50, 0.1)),
             'density': (se.calculate_density_score, frange(0, 30000, 10)),
@@ -72,7 +74,8 @@ class ParameterScoringTests(SimpleTestCase):
 
     def test_the_direction_of_each_parameter_is_right(self):
         # Lower is better: air quality, crime, density.
-        for score in (se.calculate_aqi_score, se.calculate_crime_score, se.calculate_density_score):
+        for score in (se.calculate_aqi_score, se.calculate_registered_crime_score, se.calculate_violent_crime_score,
+                      se.calculate_crime_score, se.calculate_density_score):
             values = [score(v) for v in (0, 50, 100, 200, 400, 1000, 5000, 30000)]
             self.assertEqual(values, sorted(values, reverse=True))
         # Higher is better: literacy.
@@ -95,6 +98,41 @@ class ParameterScoringTests(SimpleTestCase):
                 points = score(value)
                 with self.subTest(parameter=name, value=value):
                     self.assertEqual(points, round(points, 1))
+
+
+class CrimeScoringTests(SimpleTestCase):
+    def test_a_city_at_the_ncrb_metro_average_earns_fifteen_points(self):
+        self.assertEqual(se.calculate_registered_crime_score(se.NCRB_METRO_AVG_REGISTERED_CRIME), 15)
+        self.assertEqual(se.calculate_violent_crime_score(se.NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME), 15)
+        self.assertEqual(se.calculate_crime_score(se.NCRB_METRO_AVG_REGISTERED_CRIME, se.NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME), 15)
+
+    def test_the_anchors_follow_the_two_constants(self):
+        for average, anchors in ((se.NCRB_METRO_AVG_REGISTERED_CRIME, se.REGISTERED_CRIME_ANCHORS),
+                                 (se.NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME, se.SERIOUS_VIOLENT_CRIME_ANCHORS)):
+            self.assertEqual([points for _value, points in anchors], [points for _multiple, points in se.CRIME_MULTIPLES])
+            for (value, _points), (multiple, _p) in zip(anchors, se.CRIME_MULTIPLES):
+                self.assertAlmostEqual(value, average * multiple, delta=0.06)
+
+    def test_the_crime_score_is_the_average_of_the_two_scores(self):
+        registered = se.calculate_registered_crime_score(1111.4)
+        violent = se.calculate_violent_crime_score(24.1)
+        self.assertEqual(se.calculate_crime_score(1111.4, 24.1), round((registered + violent) / 2, 1))
+        # Everyday crime is very high there but serious violence is not, so the hybrid sits between the two.
+        self.assertGreater(se.calculate_crime_score(1111.4, 24.1), registered)
+        self.assertLess(se.calculate_crime_score(1111.4, 24.1), violent)
+
+    def test_a_city_without_a_violent_figure_is_scored_on_registered_crime_alone(self):
+        self.assertEqual(se.calculate_crime_score(300), se.calculate_registered_crime_score(300))
+        self.assertEqual(se.calculate_crime_score(300, None), se.calculate_registered_crime_score(300))
+
+    def test_the_breakdown_reports_both_parts(self):
+        both = se.get_score_breakdown(metrics(crime_rate=400, violent_crime_rate=40))
+        self.assertEqual(both['crime_registered_score'], se.calculate_registered_crime_score(400))
+        self.assertEqual(both['crime_violent_score'], se.calculate_violent_crime_score(40))
+        self.assertEqual(both['crime_score'], se.calculate_crime_score(400, 40))
+        alone = se.get_score_breakdown(metrics(crime_rate=400))
+        self.assertIsNone(alone['crime_violent_score'])
+        self.assertEqual(alone['crime_score'], alone['crime_registered_score'])
 
 
 class FinalScoreTests(SimpleTestCase):

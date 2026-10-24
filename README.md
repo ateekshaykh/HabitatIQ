@@ -140,22 +140,40 @@ The chat endpoint is limited per client IP (`CHAT_THROTTLE_BURST`, default `20/m
 
 ## Scoring
 
-Each city is scored out of 100 from five parameters:
+Each city is scored out of 100 from five parameters. Within each parameter the points follow a straight line between the anchor values below, so a tiny change in a value never makes the score jump.
 
-| Parameter | Max points | Bands |
-|-----------|-----------:|-------|
-| Air quality (AQI) | 30 | ≤50 → 30 · ≤100 → 25 · ≤150 → 18 · ≤200 → 10 · above → 0 |
-| Safety (crimes per 100k) | 25 | <150 → 25 · ≤300 → 20 · ≤500 → 15 · ≤800 → 8 · above → 2 |
-| Education (literacy %) | 20 | >90 → 20 · ≥80 → 17 · ≥70 → 13 · ≥60 → 8 · below → 2 |
-| Climate (average °C) | 15 | 20–28 → 15 · 16–19 or 29–32 → 12 · 10–15 or 33–36 → 7 · else → 2 |
-| Crowding (people per km²) | 10 | <2,000 → 10 · ≤5,000 → 9 · ≤10,000 → 7 · ≤20,000 → 4 · above → 2 |
+| Parameter | Max points | Anchors (value → points) |
+|-----------|-----------:|--------------------------|
+| Air quality (AQI) | 30 | ≤25 → 30 · 75 → 25 · 125 → 18 · 175 → 10 · ≥250 → 0 |
+| Safety (crime per 100k) | 25 | the average of two scores, see [How safety is scored](#how-safety-is-scored) |
+| Education (literacy %) | 20 | ≤50 → 2 · 65 → 8 · 75 → 13 · 85 → 17 · ≥95 → 20 |
+| Climate (average °C) | 15 | 20–28 → 15 · 17.5 and 30.5 → 12 · 12.5 and 34.5 → 7 · ≤5 and ≥40 → 2 |
+| Crowding (people per km²) | 10 | ≤1,000 → 10 · 3,500 → 9 · 7,500 → 7 · 15,000 → 4 · ≥25,000 → 2 |
 
 The scoring rules live in `backend/services/scoring_engine.py`. Weights are fixed in code, not configured through environment variables.
+
+### How safety is scored
+
+The 25 safety points are the average of two scores, each out of 25, both from NCRB's *Crime in India 2024*:
+
+- **Reported crime**: IPC/BNS cognizable crimes registered per 100,000 people. This counts everyday offences (theft, fraud, rash driving) as well as serious ones.
+- **Serious violent crime**: NCRB's violent-crime heads (murder, attempted murder, culpable homicide, rape, kidnapping, robbery, dacoity, riots, arson and similar) **without** Hurt or Grievous Hurt. NCRB added simple hurt to its 2024 violent total under the new BNS law, which made the headline figure jump about 70% from 2023 and made it partly a registration measure, so it is left out.
+
+Each score is measured against NCRB's own yardstick: the pooled rate of its metropolitan cities (the 19 mega cities and the 34 other metropolitan cities). A city **at that average earns 15 of the 25 points**. The other anchor levels are multiples of it (0.2× → 25, 0.5× → 20, 1.0× → 15, 1.6× → 8, 2.4× → 2). The averages are 492.4 reported crimes and 30.6 serious violent crimes per 100k, set by `NCRB_METRO_AVG_REGISTERED_CRIME` and `NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME` in `scoring_engine.py`. **The multiples are this app's own choice; NCRB publishes no scoring bands or grades.**
+
+Things to keep in mind:
+
+- NCRB itself cautions that crime figures alone should not be used to compare or rank places. How readily crimes get registered differs from place to place (Kerala's cities, for example, show high reported-crime rates), which is why half the score uses serious violent crime.
+- NCRB publishes city rates only for its metropolitan cities. For nine others the figures are **approximate**, and the app says so next to them: the cities with a police commissionerate (Mysore, Hubli-Dharwad, Mangalore, Guwahati, Jalandhar, Siliguri) use NCRB's count for that police area over the city's 2011 population, and Dehradun, Jammu and Bathinda use the **whole district**. `crime_basis` in the data says which applies to each city.
+- NCRB's city rates use 2011 Census populations for the urban agglomeration, which are not the Census-unit populations used for the density figure.
+- The crime figures are fixed 2024 data. **When a newer *Crime in India* is loaded, recompute the two averages** (total cases over total population in lakhs, for the same metropolitan cities) and update the two constants; the anchors follow. A city outside the embedded dataset has no violent-crime figure and is scored on reported crime alone.
+
+[`docs/literacy_sources.csv`](docs/literacy_sources.csv) records, for every city, the figures used and the NCRB tables and files they come from.
 
 ### Data freshness
 
 - Weather and AQI come from Open-Meteo and are refreshed when a city's data is older than `METRICS_REFRESH_THRESHOLD_HOURS` (default 1 hour). If Open-Meteo refuses and `AQI_API_KEY` (a free [WAQI](https://aqicn.org/data-platform/token/) token) is set, the nearest WAQI station is used instead. If every live request fails, the last known values are kept.
-- Demographic figures (literacy, crime, density) come from an embedded dataset based on Census 2011 and NCRB data, and are stored on first request. When the embedded figures change in a new deploy, saved cities pick up the new values the next time they are loaded or refreshed.
+- Demographic and crime figures (literacy, crime, density) come from an embedded dataset based on the 2011 Census and NCRB *Crime in India 2024*, and are stored on first request. When the embedded figures change in a new deploy, saved cities pick up the new values the next time they are loaded or refreshed.
 - **Where the literacy figures come from:** the Census of India 2011 Primary Census Abstract for urban agglomerations (file `PCA11-UA-0000.xlsx`, published by the Registrar General of India on censusindia.gov.in). Literacy is the Census's own measure, literates divided by the population aged 7 and over, taken from the row for the same municipal limits as the city's population. [`docs/literacy_sources.csv`](docs/literacy_sources.csv) lists, for each city, the literacy figure, the Census row behind it, and the area and District Census Handbook page that the population density is based on (density is the Census unit's population over that unit's area). To re-check them, download that file into a local `data/` folder, which is gitignored.
 - The frontend caches city data for 5 minutes, so a refreshed reading can take a few minutes to appear for someone who already has the page open.
 

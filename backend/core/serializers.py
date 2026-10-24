@@ -9,7 +9,7 @@ class CitySerializer(serializers.ModelSerializer):
 class LivabilityMetricsSerializer(serializers.ModelSerializer):
     class Meta:
         model = LivabilityMetrics
-        fields = ['aqi', 'avg_temperature', 'population', 'population_density', 'literacy_rate', 'crime_rate', 'livability_score', 'updated_at', 'weather_updated_at']
+        fields = ['aqi', 'avg_temperature', 'population', 'population_density', 'literacy_rate', 'crime_rate', 'violent_crime_rate', 'crime_basis', 'livability_score', 'updated_at', 'weather_updated_at']
 
 class CityDetailSerializer(serializers.Serializer):
     id = serializers.IntegerField()

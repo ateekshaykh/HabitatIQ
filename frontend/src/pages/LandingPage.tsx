@@ -4,11 +4,11 @@ import { preloadPage } from './lazyPages';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const parameters = [
-  { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, scored so cleaner air ranks higher.' },
-  { name: 'Safety', weight: 25, desc: 'Crimes per 100,000 people, based on NCRB statistics and compared fairly across cities. Fewer crimes scores higher.' },
-  { name: 'Education', weight: 20, desc: 'Share of people who can read and write, from the 2011 Census, a signal of schooling and opportunity. A higher share scores higher.' },
-  { name: 'Climate', weight: 15, desc: 'Current temperature from Open-Meteo, scored so comfortable weather ranks higher.' },
-  { name: 'Crowding', weight: 10, desc: 'People per km² within city limits, from the 2011 Census, showing how much room you get to breathe. Less crowded scores higher.' },
+  { name: 'Air Quality', weight: 30, desc: 'Live air quality index from Open-Meteo, with the World Air Quality Index (WAQI) as a backup, scored so cleaner air ranks higher.' },
+  { name: 'Safety', weight: 25, desc: 'Half reported crime and half serious violent crime, per 100,000 people, from NCRB Crime in India 2024 and compared with the NCRB metropolitan-city average. Fewer crimes scores higher. NCRB cautions that crime figures alone should not be used to rank cities.' },
+  { name: 'Education', weight: 20, desc: 'Share of people aged 7 and over who can read and write, from the 2011 Census, a signal of schooling and opportunity. A higher share scores higher.' },
+  { name: 'Climate', weight: 15, desc: 'Current temperature from Open-Meteo, with the nearest WAQI station as a backup, scored so comfortable weather ranks higher.' },
+  { name: 'Crowding', weight: 10, desc: 'People per km² over each city’s Census area, from the 2011 Census and its District Census Handbooks, showing how much room you get to breathe. Less crowded scores higher.' },
 ];
 
 const steps = [
@@ -167,8 +167,11 @@ const LandingPage = () => {
         <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Built on real data</h2>
         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
           HabitatIQ combines transparent rule-based scoring with AI-generated insights. Air quality and temperature are
-          live from Open-Meteo and refreshed about every hour. Crime, literacy and population density are fixed figures
-          based on NCRB statistics and the 2011 Census, so they do not change from day to day.
+          live from Open-Meteo and refreshed about every hour. If Open-Meteo cannot answer, the nearest World Air Quality
+          Index (WAQI) station is used instead. Crime comes from the National Crime Records Bureau's Crime in India 2024,
+          and literacy, population and density from the 2011 Census and its District Census Handbooks. Those are fixed
+          figures, so they do not change from day to day. A few cities' crime figures are marked approximate where NCRB
+          publishes no city figure.
         </p>
       </section>
 

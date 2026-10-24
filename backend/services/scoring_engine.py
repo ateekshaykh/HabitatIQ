@@ -3,7 +3,7 @@ Livability Scoring Engine
 
 Implements the scoring rules as specified:
 - Air Quality Index: 30% weight
-- Crime Rate: 25% weight
+- Crime: 25% weight (half registered crime, half serious violent crime)
 - Literacy Rate: 20% weight
 - Average Temperature: 15% weight
 - Population Density: 10% weight
@@ -27,7 +27,24 @@ from django.conf import settings
 # band's points, so the average score over a band is unchanged; only the sudden jumps at band edges are gone.
 
 AQI_ANCHORS = [(25, 30), (75, 25), (125, 18), (175, 10), (250, 0)]
-CRIME_ANCHORS = [(75, 25), (225, 20), (400, 15), (650, 8), (1000, 2)]
+
+# Crime is scored against NCRB's own yardstick: the pooled rate of its metropolitan cities in Crime in India 2024
+# (the 19 mega cities and the 34 other metropolitan cities, 2011 Census populations). A city at that average earns 15 of
+# the 25 points, and the other levels are fixed multiples of it. When a new NCRB edition is loaded, recompute both
+# averages (total cases over total population, in lakhs) and change the two constants below; the anchors follow.
+#   Registered crime: IPC/BNS cognizable crimes, 791,451 cases over 1,607.3 lakh people.
+#   Serious violent crime: NCRB's violent crimes without Hurt or Grievous Hurt, 49,120 cases over 1,607.3 lakh.
+NCRB_METRO_AVG_REGISTERED_CRIME = 492.4
+NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME = 30.6
+CRIME_MULTIPLES = [(0.2, 25), (0.5, 20), (1.0, 15), (1.6, 8), (2.4, 2)]
+
+
+def _scaled_anchors(average: float) -> list:
+    return [(round(average * multiple, 1), points) for multiple, points in CRIME_MULTIPLES]
+
+
+REGISTERED_CRIME_ANCHORS = _scaled_anchors(NCRB_METRO_AVG_REGISTERED_CRIME)
+SERIOUS_VIOLENT_CRIME_ANCHORS = _scaled_anchors(NCRB_METRO_AVG_SERIOUS_VIOLENT_CRIME)
 LITERACY_ANCHORS = [(50, 2), (65, 8), (75, 13), (85, 17), (95, 20)]
 # Temperature has a comfortable range, 20-28 °C, where the score is full; it falls away on either side.
 TEMPERATURE_ANCHORS = [(5, 2), (12.5, 7), (17.5, 12), (20, 15), (28, 15), (30.5, 12), (34.5, 7), (40, 2)]
@@ -58,14 +75,28 @@ def calculate_aqi_score(aqi: int) -> float:
     return _points(aqi, AQI_ANCHORS)
 
 
-def calculate_crime_score(crime_rate: float) -> float:
-    """
-    Crime Rate Score (out of 25)
-    Lower crime rate = Safer = Higher score
+def calculate_registered_crime_score(crime_rate: float) -> float:
+    """Registered crime (everyday and serious, per 100k) scored out of 25: 15 points at the NCRB metro average."""
+    return _points(crime_rate, REGISTERED_CRIME_ANCHORS)
 
-    25 points at 75 crimes per 100k or fewer, 20 at 225, 15 at 400, 8 at 650, down to 2 at 1000 and above.
+
+def calculate_violent_crime_score(violent_crime_rate: float) -> float:
+    """Serious violent crime (per 100k) scored out of 25: 15 points at the NCRB metro average."""
+    return _points(violent_crime_rate, SERIOUS_VIOLENT_CRIME_ANCHORS)
+
+
+def calculate_crime_score(crime_rate: float, violent_crime_rate: float | None = None) -> float:
     """
-    return _points(crime_rate, CRIME_ANCHORS)
+    Crime Score (out of 25)
+    Lower crime = Safer = Higher score
+
+    The average of two scores, each out of 25: registered crime and serious violent crime. A city with no violent
+    crime figure (outside the embedded dataset) is scored on registered crime alone.
+    """
+    registered = calculate_registered_crime_score(crime_rate)
+    if violent_crime_rate is None:
+        return registered
+    return round((registered + calculate_violent_crime_score(violent_crime_rate)) / 2, 1)
 
 
 def calculate_literacy_score(literacy_rate: float) -> float:
@@ -108,7 +139,8 @@ def get_score_breakdown(metrics) -> dict:
     """Generate detailed score breakdown for each parameter."""
     # Calculate individual parameter scores (each out of their max: AQI=30, Crime=25, Literacy=20, Temp=15, Density=10)
     aqi_score = calculate_aqi_score(metrics.aqi)
-    crime_score = calculate_crime_score(metrics.crime_rate)
+    violent_crime_rate = getattr(metrics, "violent_crime_rate", None)
+    crime_score = calculate_crime_score(metrics.crime_rate, violent_crime_rate)
     literacy_score = calculate_literacy_score(metrics.literacy_rate)
     temperature_score = calculate_temperature_score(metrics.avg_temperature)
     density_score = calculate_density_score(metrics.population_density)
@@ -136,6 +168,8 @@ def get_score_breakdown(metrics) -> dict:
     return {
         "aqi_score": aqi_score,
         "crime_score": crime_score,
+        "crime_registered_score": calculate_registered_crime_score(metrics.crime_rate),
+        "crime_violent_score": calculate_violent_crime_score(violent_crime_rate) if violent_crime_rate is not None else None,
         "literacy_score": literacy_score,
         "temperature_score": temperature_score,
         "density_score": density_score,
@@ -151,14 +185,14 @@ def identify_strengths_weaknesses(breakdown: dict) -> dict:
     
     mapping = {
         "Air Quality": breakdown["aqi_score"],
-        "Safety (Crime Rate)": breakdown["crime_score"],
+        "Safety (Crime)": breakdown["crime_score"],
         "Education (Literacy)": breakdown["literacy_score"],
         "Climate (Temperature)": breakdown["temperature_score"],
         "Crowding (Density)": breakdown["density_score"]
     }
     
     # Thresholds: score >= 80% of max = strength, <= 40% = weakness
-    max_scores = {"Air Quality": 30, "Safety (Crime Rate)": 25, "Education (Literacy)": 20, 
+    max_scores = {"Air Quality": 30, "Safety (Crime)": 25, "Education (Literacy)": 20, 
                   "Climate (Temperature)": 15, "Crowding (Density)": 10}
     
     for param, score in mapping.items():

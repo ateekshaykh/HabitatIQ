@@ -14,13 +14,21 @@ export interface LivabilityMetrics {
   population: number | null;
   population_density: number;
   literacy_rate: number;
+  /** IPC/BNS crimes registered per 100k people (NCRB, 2024): everyday and serious crime together. */
   crime_rate: number;
+  /** Serious violent crime per 100k (NCRB's violent crimes without simple hurt); null outside the embedded dataset. */
+  violent_crime_rate: number | null;
+  /** What the crime figures cover: NCRB's own city rate, the city's police area, or the whole district. */
+  crime_basis: 'published' | 'police_unit' | 'district';
   livability_score: number;
 }
 
 export interface ScoreBreakdown {
   aqi_score: number;
   crime_score: number;
+  /** The two halves of crime_score; the violent half is null when a city has no violent-crime figure. */
+  crime_registered_score: number;
+  crime_violent_score: number | null;
   literacy_score: number;
   temperature_score: number;
   density_score: number;

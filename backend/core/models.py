@@ -20,7 +20,14 @@ class LivabilityMetrics(models.Model):
     population = models.IntegerField(null=True, blank=True)  # 2011 Census count; empty until the city's area is verified
     population_density = models.IntegerField()  # people per km2 over the municipal area
     literacy_rate = models.FloatField()  # 65-95
-    crime_rate = models.FloatField()  # 100-1500 per 100k
+    # Cases registered under IPC/BNS per 100k people (NCRB, 2024): everyday crime as well as serious crime.
+    crime_rate = models.FloatField()
+    # Serious violent crime per 100k: NCRB's violent-crime heads without simple hurt, which NCRB added to its 2024
+    # violent total. Empty for a city outside the embedded dataset, which is then scored on crime_rate alone.
+    violent_crime_rate = models.FloatField(null=True, blank=True)
+    # What crime_rate and violent_crime_rate were measured over: NCRB's own city figure, the city's police unit over
+    # its agglomeration population, or the whole district (not a city rate).
+    crime_basis = models.CharField(max_length=20, default='published')
     livability_score = models.IntegerField(default=0)  # 0-100
     updated_at = models.DateTimeField(auto_now=True)
     # When air quality and temperature were last fetched live. Empty while they are fallback defaults, so those

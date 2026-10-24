@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import ScoreGauge from './ScoreGauge';
 import MetricsCard from './MetricsCard';
+import CrimeCard from './CrimeCard';
 import ParameterBreakdown from './ParameterBreakdown';
 import { toPercent } from '../../utils/scoreBand';
 import { formatPopulation } from '../../utils/formatPopulation';
@@ -51,12 +52,7 @@ const CityDetailView = ({ city }: { city: CityDetail }) => {
           value={city.metrics.aqi} 
           score={toPercent(city.score_breakdown.aqi_score, 30)} 
         />
-        <MetricsCard 
-          label="Crime Rate" 
-          value={city.metrics.crime_rate} 
-          unit="per 100k" 
-          score={toPercent(city.score_breakdown.crime_score, 25)} 
-        />
+        <CrimeCard metrics={city.metrics} score={toPercent(city.score_breakdown.crime_score, 25)} />
         <MetricsCard 
           label="Literacy Rate" 
           value={city.metrics.literacy_rate} 

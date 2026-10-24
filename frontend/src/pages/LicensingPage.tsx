@@ -28,9 +28,21 @@ const LicensingPage = () => {
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={legalLinkClass}>CC BY 4.0</a>.
           </li>
           <li>
-            <strong>Literacy, crime and population density:</strong> figures compiled from the Census of India 2011 and
-            National Crime Records Bureau (NCRB) statistics. They are public statistics, and they are older than the live
-            weather data.
+            <strong>Backup air quality and temperature:</strong> when Open-Meteo cannot answer, readings come from the{' '}
+            <a href="https://waqi.info/" target="_blank" rel="noopener noreferrer" className={legalLinkClass}>World Air Quality Index Project</a>{' '}
+            (waqi.info), from the station nearest the city.
+          </li>
+          <li>
+            <strong>Literacy, population and population density:</strong> figures compiled from the Census of India 2011
+            (Primary Census Abstract and District Census Handbooks).
+          </li>
+          <li>
+            <strong>Crime:</strong> National Crime Records Bureau (NCRB), Crime in India 2024. NCRB publishes city figures
+            only for its metropolitan cities, so a few cities use NCRB's district-wise table and are marked approximate.
+            NCRB cautions that crime figures alone should not be used to rank places.
+          </li>
+          <li>
+            These are public statistics, and they are older than the live weather data.
           </li>
         </LegalList>
         <p>

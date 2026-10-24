@@ -44,7 +44,7 @@ def _build_system_prompt() -> str:
 
 You have access to detailed livability data including:
 - Air Quality Index (AQI) - lower is better
-- Crime Rate (per 100k population) - lower is better
+- Safety: reported crime and serious violent crime (per 100k population, NCRB 2024) - lower is better. Some cities' figures are marked approximate (whole district or police area); say so when it applies. NCRB cautions that crime figures alone should not be used to rank cities.
 - Literacy Rate (%) - higher is better
 - Average Temperature (°C) - moderate (20-28°C) is ideal
 - Population Density (per sq km) - lower is better: less crowded cities score higher
@@ -94,6 +94,15 @@ def _get_city_context(city_names: list[str]) -> dict:
         return {"cities": data}
     except Exception:
         return {}
+
+
+def _metric_reason(metric: str, city_metrics: dict, prefix: str) -> str:
+    """One line saying what a recommendation is based on; crime shows both of its figures."""
+    value = city_metrics[metric]
+    if metric == "crime_rate" and city_metrics.get("violent_crime_rate") is not None:
+        approx = " (approximate)" if city_metrics.get("crime_basis", "published") != "published" else ""
+        return f"{prefix}safety: {value} reported, {city_metrics['violent_crime_rate']} serious violent per 100k{approx}"
+    return f"{prefix}{metric.replace('_', ' ')}: {value}"
 
 
 def _get_top_cities_context(metric: str = None, limit: int = 5) -> dict:
@@ -360,7 +369,7 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str, city_names:
             if metric and metric in city_metrics:
                 metric_value = city_metrics[metric]
                 display_score = metric_value
-                reason = f"{metric.replace('_', ' ')}: {metric_value}"
+                reason = _metric_reason(metric, city_metrics, "")
             else:
                 display_score = city_metrics.get("livability_score")
                 reason = f"Strong performance in {metric or 'overall livability'}"
@@ -452,7 +461,7 @@ def _fallback_response(message: str, intent: str = None, city_names: list[str] =
             if metric and metric in city_metrics:
                 metric_value = city_metrics[metric]
                 display_score = metric_value
-                reason = f"Excellent {metric.replace('_', ' ')}: {metric_value}"
+                reason = _metric_reason(metric, city_metrics, "Excellent ")
             else:
                 display_score = city_metrics.get("livability_score")
                 reason = f"Excellent {metric.replace('_', ' ')}"

@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom';
 import { CityDetail } from '../../types';
 import ComparisonChart from '../compare/ComparisonChart';
 import { getScoreBand, toPercent } from '../../utils/scoreBand';
+import { crimeBasisNote, formatCrimeRate } from '../../utils/crime';
 
 interface Row {
   label: string;
   hint: string;
   value: (city: CityDetail) => number;
   format: (n: number) => string;
+  /** An optional second line under the value, for a figure that has two parts. */
+  detail?: (city: CityDetail) => string | null;
   /** The parameter's score in points, and the most points it can earn (matches the weights in the bar chart). */
   points: (city: CityDetail) => number;
   max: number;
@@ -16,7 +19,15 @@ interface Row {
 
 const ROWS: Row[] = [
   { label: 'Air quality (AQI)', hint: 'lower is better', value: (c) => c.metrics.aqi, format: (n) => `${n}`, points: (c) => c.score_breakdown.aqi_score, max: 30 },
-  { label: 'Crime rate', hint: 'lower is better', value: (c) => c.metrics.crime_rate, format: (n) => `${n}`, points: (c) => c.score_breakdown.crime_score, max: 25 },
+  {
+    label: 'Safety (crime)',
+    hint: 'lower is better',
+    value: (c) => c.metrics.crime_rate,
+    format: (n) => `${formatCrimeRate(n)} reported`,
+    detail: (c) =>
+      (c.metrics.violent_crime_rate != null ? `${formatCrimeRate(c.metrics.violent_crime_rate)} violent` : null) +
+      (crimeBasisNote(c.metrics.crime_basis) ? ' (approx.)' : ''),
+    points: (c) => c.score_breakdown.crime_score, max: 25 },
   { label: 'Literacy', hint: 'higher is better', value: (c) => c.metrics.literacy_rate, format: (n) => `${n}%`, points: (c) => c.score_breakdown.literacy_score, max: 20 },
   { label: 'Temperature', hint: 'moderate is best', value: (c) => c.metrics.avg_temperature, format: (n) => `${n}°C`, points: (c) => c.score_breakdown.temperature_score, max: 15 },
   { label: 'Density (/km²)', hint: 'lower is better', value: (c) => c.metrics.population_density, format: (n) => n.toLocaleString('en-IN'), points: (c) => c.score_breakdown.density_score, max: 10 },
@@ -107,6 +118,9 @@ const ChatComparison: React.FC<{ cities: CityDetail[] }> = ({ cities }) => {
                         <div className={`text-sm font-semibold ${isBest ? 'text-green-800 dark:text-green-400' : 'text-slate-700 dark:text-slate-300'}`}>
                           {row.format(values[i])}
                           {isBest && <span className="sr-only"> (best)</span>}
+                          {row.detail && row.detail(city) && (
+                            <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{row.detail(city)}</span>
+                          )}
                         </div>
                         <div className={`text-xs ${band.text}`}>
                           {points[i]}/{row.max} · {band.label}

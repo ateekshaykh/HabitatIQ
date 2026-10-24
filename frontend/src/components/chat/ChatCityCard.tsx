@@ -5,6 +5,7 @@ import ScoreGauge from '../city/ScoreGauge';
 import ProgressBar from '../shared/ProgressBar';
 import { getScoreBand, toPercent } from '../../utils/scoreBand';
 import { formatPopulation } from '../../utils/formatPopulation';
+import { crimeBasisNote, formatCrimeRate } from '../../utils/crime';
 
 /** Compact version of the city page, shown under a city answer in chat. */
 const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
@@ -12,7 +13,11 @@ const ChatCityCard: React.FC<{ city: CityDetail }> = ({ city }) => {
 
   const rows = [
     { label: 'Air quality (AQI)', value: `${metrics.aqi}`, percent: toPercent(breakdown.aqi_score, 30) },
-    { label: 'Crime rate', value: `${metrics.crime_rate} per 100k`, percent: toPercent(breakdown.crime_score, 25) },
+    {
+      label: 'Safety (crime)',
+      value: `${formatCrimeRate(metrics.crime_rate)} reported${metrics.violent_crime_rate != null ? `, ${formatCrimeRate(metrics.violent_crime_rate)} violent` : ''} /100k${crimeBasisNote(metrics.crime_basis) ? ' ~' : ''}`,
+      percent: toPercent(breakdown.crime_score, 25),
+    },
     { label: 'Literacy', value: `${metrics.literacy_rate}%`, percent: toPercent(breakdown.literacy_score, 20) },
     { label: 'Temperature', value: `${metrics.avg_temperature}°C`, percent: toPercent(breakdown.temperature_score, 15) },
     { label: 'Density', value: `${metrics.population_density.toLocaleString('en-IN')} /km²`, percent: toPercent(breakdown.density_score, 10) },

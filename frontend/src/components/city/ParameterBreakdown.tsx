@@ -10,7 +10,7 @@ const ParameterBreakdown: React.FC<ParameterBreakdownProps> = ({ breakdown }) =>
   // Each parameter earns points out of its weight, so convert to a percentage before showing /100 or colouring.
   const parameters = [
     { label: 'Air Quality (AQI)', subtitle: 'lower is better', score: toPercent(breakdown.aqi_score, 30), weight: 30, contribution: breakdown.weighted_scores.aqi },
-    { label: 'Crime Rate', subtitle: 'per 100k people', score: toPercent(breakdown.crime_score, 25), weight: 25, contribution: breakdown.weighted_scores.crime },
+    { label: 'Safety (crime)', subtitle: 'half reported crime, half serious violent crime', score: toPercent(breakdown.crime_score, 25), weight: 25, contribution: breakdown.weighted_scores.crime },
     { label: 'Literacy Rate', subtitle: '% of population', score: toPercent(breakdown.literacy_score, 20), weight: 20, contribution: breakdown.weighted_scores.literacy },
     { label: 'Temperature', subtitle: 'average °C', score: toPercent(breakdown.temperature_score, 15), weight: 15, contribution: breakdown.weighted_scores.temperature },
     { label: 'Population Density', subtitle: 'people per km²', score: toPercent(breakdown.density_score, 10), weight: 10, contribution: breakdown.weighted_scores.density },
