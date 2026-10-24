@@ -194,11 +194,8 @@ LOGGING = {
 
 # Fallback used when Open-Meteo refuses: WAQI (aqicn.org), needs a free token in AQI_API_KEY
 WAQI_API_URL = os.environ.get('WAQI_API_URL', 'https://api.waqi.info')
-EXTERNAL_API_TIMEOUT =int(os.environ.get('EXTERNAL_API_TIMEOUT', '10'))
+EXTERNAL_API_TIMEOUT = int(os.environ.get('EXTERNAL_API_TIMEOUT', '10'))
 METRICS_REFRESH_THRESHOLD_HOURS = int(os.environ.get('METRICS_REFRESH_THRESHOLD_HOURS', '1'))
-
-# Demographic data refresh threshold (in hours) - Census/NCRB data changes infrequently
-DEMOGRAPHICS_REFRESH_THRESHOLD_HOURS = int(os.environ.get('DEMOGRAPHICS_REFRESH_THRESHOLD_HOURS', '24'))
 
 # Scoring weights (must sum to 100)
 SCORING_WEIGHTS = {

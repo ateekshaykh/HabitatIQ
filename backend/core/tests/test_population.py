@@ -1,7 +1,9 @@
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
 
 from core.models import City, LivabilityMetrics
 from services import data_service
@@ -71,6 +73,54 @@ class PopulationFlowTests(TestCase):
 
         self.assertIsNone(city['metrics']['population'])
         self.assertEqual(city['metrics']['population_density'], 3500)
+
+    def make_saved_metrics(self, city, weather_updated_at, **overrides):
+        """A metrics row as an earlier deploy left it: old demographic figures, weather fetched when given."""
+        values = dict(aqi=60, avg_temperature=25.0, population=3124458, population_density=12807,
+                      literacy_rate=91.5, crime_rate=280, livability_score=1, weather_updated_at=weather_updated_at)
+        values.update(overrides)
+        return LivabilityMetrics.objects.create(city=city, **values)
+
+    def test_a_saved_row_picks_up_corrected_demographics_and_rescores(self):
+        city = self.make_city('Pune')
+        self.make_saved_metrics(city, timezone.now())
+
+        result = data_service.get_city('Pune')
+
+        saved = LivabilityMetrics.objects.get(city=city)
+        self.assertEqual(saved.literacy_rate, DEMOGRAPHIC_DATA['pune']['literacy_rate'])
+        self.assertEqual(result['metrics']['literacy_rate'], DEMOGRAPHIC_DATA['pune']['literacy_rate'])
+        self.assertGreater(saved.livability_score, 1)
+
+    @patch('services.data_service.fetch_live_weather_and_aqi', return_value={'aqi': 70, 'avg_temperature': 26.0})
+    def test_the_sync_also_runs_when_the_weather_is_stale(self, _live):
+        city = self.make_city('Pune')
+        self.make_saved_metrics(city, timezone.now() - timedelta(hours=5))
+
+        data_service.get_city('Pune')
+
+        saved = LivabilityMetrics.objects.get(city=city)
+        self.assertEqual(saved.literacy_rate, DEMOGRAPHIC_DATA['pune']['literacy_rate'])
+        self.assertEqual(saved.aqi, 70)
+
+    def test_a_held_city_loses_a_population_that_the_data_no_longer_has(self):
+        city = self.make_city('Jammu')
+        self.make_saved_metrics(city, timezone.now(), population=502197, population_density=3500,
+                                literacy_rate=DEMOGRAPHIC_DATA['jammu']['literacy_rate'], crime_rate=234)
+
+        data_service.get_city('Jammu')
+
+        self.assertIsNone(LivabilityMetrics.objects.get(city=city).population)
+
+    def test_a_city_outside_the_dataset_keeps_its_values(self):
+        city = self.make_city('Nowhereville')
+        self.make_saved_metrics(city, timezone.now(), population=None, literacy_rate=70.0)
+
+        data_service.get_city('Nowhereville')
+
+        saved = LivabilityMetrics.objects.get(city=city)
+        self.assertEqual(saved.literacy_rate, 70.0)
+        self.assertEqual(saved.livability_score, 1)
 
     @patch('services.data_service.fetch_live_data_for_locations', return_value=[{'aqi': 60, 'avg_temperature': 25.0}] * 2)
     def test_the_comparison_data_carries_population_too(self, _live):

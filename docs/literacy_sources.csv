@@ -1,0 +1,48 @@
+city,census_literacy_pct,app_literacy_pct,census_row,census_row_population,note
+Mumbai,89.73,89.7,Greater Mumbai (M Corp.),12442373,
+Pune,89.56,89.6,Pune (M Corp.),3124458,
+Nashik,89.85,89.9,Nashik (M Corp.),1486053,
+Bengaluru,88.71,88.5,BBMP (M Corp.),8443675,
+Delhi,86.32,86.2,Delhi UA,16349831,file has no row for the whole territory; Delhi UA used
+Hyderabad,83.26,83.2,GHMC (M Corp.),6731790,app population differs from the census row; city corporation row used
+Chennai,90.18,90.3,Chennai (M Corp.),4646732,app population differs from the census row; city corporation row used
+Jaipur,83.33,83.3,Jaipur (M Corp.),3046163,
+Chandigarh,86.42,86.1,Chandigarh (M Corp.),961587,app population differs from the census row; city corporation row used
+Ahmedabad,88.29,88.3,Ahmadabad (M Corp.),5577940,
+Indore,85.87,85.9,Indore (M Corp.),1964086,
+Kochi,97.36,97.4,Kochi (M Corp.),602046,app population differs from the census row; city corporation row used
+Bhopal,83.47,83.5,Bhopal (M Corp.),1798218,
+Nagpur,91.92,91.9,Nagpur (M Corp.),2405665,
+Surat,87.89,87.9,Surat (M Corp.),4467797,
+Lucknow,82.50,82.5,Lucknow (M Corp.),2817105,
+Kolkata,86.31,86.3,Kolkata (M Corp.),4496694,
+Patna,83.37,83.4,Patna (M Corp.),1684222,
+Ranchi,87.37,87.4,Ranchi (M Corp.),1073427,
+Raipur,85.95,86.0,Raipur (M Corp.),1010433,app has no population for this city yet; city corporation row used
+Visakhapatnam,81.79,81.8,GVMC,1728128,
+Vijayawada,81.24,81.2,Vijayawada (M Corp.),1034358,
+Coimbatore,91.30,91.3,Coimbatore (M Corp.),1050721,
+Madurai,90.91,90.9,Madurai (M Corp.),1017865,
+Tiruchirappalli,91.38,91.4,Tiruchirappalli (M Corp.),847387,
+Mysore,87.71,87.2,Mysore (M Corp.+OG),920550,
+Hubli,86.79,86.8,Hubli-Dharwad (M Corp.),943788,
+Jamshedpur,86.91,86.9,Jamshedpur (NAC),631364,app has no population for this city yet; city corporation row used
+Dhanbad,79.47,79.5,Dhanbad (M Corp.),1162472,
+Dehradun,88.36,88.4,Dehradun (M Corp.),569578,
+Ghaziabad,84.78,84.8,Ghaziabad (M Corp.),1648643,
+Faridabad,83.83,83.8,Faridabad (M Corp.),1414050,
+Meerut,75.66,75.7,Meerut (M Corp.),1305429,
+Agra,73.11,73.1,Agra (M Corp.),1585704,
+Varanasi,79.27,79.3,Varanasi (M Corp.),1198491,
+Prayagraj,84.76,84.8,Allahabad (M Corp.),1112544,app has no population for this city yet; city corporation row used
+Srinagar,69.15,69.2,Srinagar (M Corp.),1180570,
+Jammu,90.14,90.1,Jammu (M Corp.),502197,app has no population for this city yet; city corporation row used
+Guwahati,91.50,91.5,Guwahati (M Corp.+OG),962334,
+Siliguri,85.91,85.9,Siliguri (M Corp.),513264,app has no population for this city yet; city corporation row used
+Thiruvananthapuram,95.10,95.1,Thiruvananthapuram (M Corp.),743691,app population differs from the census row; city corporation row used
+Kozhikode,96.53,96.5,Kozhikode (M Corp.),431560,app population differs from the census row; city corporation row used
+Mangalore,93.72,93.7,Mangalore (M Corp.),488968,app has no population for this city yet; city corporation row used
+Ludhiana,85.77,85.8,Ludhiana (M Corp.),1618879,
+Jalandhar,86.20,86.2,Jalandhar (M Corp.+OG),868929,
+Amritsar,83.81,83.8,Amritsar (M Corp.+OG),1159227,
+Bathinda,81.66,81.7,Bathinda (M Corp.),285788,app has no population for this city yet; city corporation row used

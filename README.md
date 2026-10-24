@@ -155,7 +155,8 @@ The scoring rules live in `backend/services/scoring_engine.py`. Weights are fixe
 ### Data freshness
 
 - Weather and AQI come from Open-Meteo and are refreshed when a city's data is older than `METRICS_REFRESH_THRESHOLD_HOURS` (default 1 hour). If Open-Meteo refuses and `AQI_API_KEY` (a free [WAQI](https://aqicn.org/data-platform/token/) token) is set, the nearest WAQI station is used instead. If every live request fails, the last known values are kept.
-- Demographic figures (literacy, crime, density) come from an embedded dataset based on Census 2011 and NCRB data, and are refreshed on a longer cycle (`DEMOGRAPHICS_REFRESH_THRESHOLD_HOURS`, default 24).
+- Demographic figures (literacy, crime, density) come from an embedded dataset based on Census 2011 and NCRB data, and are stored on first request. When the embedded figures change in a new deploy, saved cities pick up the new values the next time they are loaded or refreshed.
+- **Where the literacy figures come from:** the Census of India 2011 Primary Census Abstract for urban agglomerations (file `PCA11-UA-0000.xlsx`, published by the Registrar General of India on censusindia.gov.in). Literacy is the Census's own measure, literates divided by the population aged 7 and over, taken from the row for the same municipal limits as the city's population. [`docs/literacy_sources.csv`](docs/literacy_sources.csv) lists the figure, the Census row and its population for each city. To re-check them, download that file into a local `data/` folder, which is gitignored.
 - The frontend caches city data for 5 minutes, so a refreshed reading can take a few minutes to appear for someone who already has the page open.
 
 ---
@@ -219,7 +220,6 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `THROTTLE_NUM_PROXIES` | Trusted reverse proxies in front of the API | `1` in production, `0` in debug |
 | `METRICS_REFRESH_THRESHOLD_HOURS` | Live weather/AQI refresh interval | `1` |
-| `DEMOGRAPHICS_REFRESH_THRESHOLD_HOURS` | Demographic data refresh interval | `24` |
 | `EXTERNAL_API_TIMEOUT` | Open-Meteo request timeout (seconds) | `10` |
 
 ### Frontend (build time)

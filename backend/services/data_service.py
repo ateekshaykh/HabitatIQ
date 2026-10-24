@@ -231,12 +231,42 @@ def _refresh_metrics_if_needed(city: City, live=_NOT_FETCHED) -> None:
             logging.warning(f"Failed to fetch initial metrics for {city.name}: {e}")
         return
     
-    # If stale, refresh weather/AQI only - preserve demographic data
+    # Rows saved before a correction to the embedded demographic data pick up the new figures here
+    demographics_changed = _sync_demographics(city, metrics)
+
+    # If stale, refresh weather/AQI only - the demographic figures come from the embedded data above
     if _is_metrics_stale(metrics):
         try:
             _refresh_weather_only(city, metrics, live)
         except Exception as e:
             logging.warning(f"Failed to refresh weather for {city.name}: {e}")
+        return
+
+    if demographics_changed:
+        score_data = calculate_livability_score(metrics)
+        metrics.livability_score = score_data["final_score"]
+        metrics.save()
+
+
+DEMOGRAPHIC_FIELDS = ("population", "population_density", "literacy_rate", "crime_rate")
+
+
+def _sync_demographics(city: City, metrics: LivabilityMetrics) -> bool:
+    """
+    Copy the embedded Census/NCRB figures onto a saved row when they differ, so a correction to the embedded data
+    reaches cities that already have metrics. Cities outside the dataset keep what they have.
+
+    Changes the row in memory only; returns True when something changed, for the caller to save.
+    """
+    demographic_data = get_demographic_data(city.name)
+    if not demographic_data:
+        return False
+    changed = False
+    for field in DEMOGRAPHIC_FIELDS:
+        if getattr(metrics, field) != demographic_data[field]:
+            setattr(metrics, field, demographic_data[field])
+            changed = True
+    return changed
 
 
 def _refresh_weather_only(city: City, metrics: LivabilityMetrics, live=_NOT_FETCHED) -> None:
