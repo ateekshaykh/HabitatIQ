@@ -5,17 +5,18 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Install system dependencies for psycopg2
-RUN apt-get update && apt-get install -y \
-    gcc \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
-
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ .
 
+# Collect the static files WhiteNoise serves. Debug mode only skips the production-only secret key check here.
+RUN DJANGO_DEBUG=True python manage.py collectstatic --noinput
+
+RUN useradd --system --create-home app && chown -R app /app
+USER app
+
 EXPOSE 8000
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Production server. docker-compose overrides this with runserver for local development.
+CMD ["gunicorn", "habitatiq.wsgi", "--bind", "0.0.0.0:8000", "--workers", "4", "--timeout", "120"]

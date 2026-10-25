@@ -1,0 +1,15 @@
+# The backend image is built from the repository root, so keep everything it does not need out of the build context.
+# data/ alone is several hundred MB of source PDFs and spreadsheets that the app never reads at runtime.
+data/
+docs/
+.git/
+.claude/
+.env
+.env.*
+frontend/
+nginx/
+**/node_modules/
+**/__pycache__/
+**/*.pyc
+**/*.sqlite3
+**/staticfiles/
