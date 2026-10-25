@@ -61,3 +61,4 @@ test_db.sqlite3
 
 # Census source file used to check the literacy figures (not needed to run the app)
 data/
+.venv/
