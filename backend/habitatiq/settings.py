@@ -131,6 +131,22 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Where the Django admin lives. Set ADMIN_URL to something unguessable in production (e.g. "manage-7f3k2/");
+# the default is the well-known address that scanners probe.
+ADMIN_URL = os.environ.get('ADMIN_URL', 'admin/').strip('/') + '/'
+
+if not DEBUG:
+    # The platform's proxy terminates TLS and tells us the original scheme (Render sets X-Forwarded-Proto).
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'True') == 'True'
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Browsers remember "HTTPS only" for this long. Lower it (e.g. 3600) while first rolling out HTTPS, since
+    # a browser cannot go back to HTTP for the whole period once it has seen the header.
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', str(60 * 60 * 24 * 365)))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('DJANGO_HSTS_INCLUDE_SUBDOMAINS', 'False') == 'True'
+    SECURE_HSTS_PRELOAD = os.environ.get('DJANGO_HSTS_PRELOAD', 'False') == 'True'
+
 # The API authenticates with a bearer token header, not cookies, so credentialed CORS is not needed.
 CORS_ALLOW_CREDENTIALS = False
 if DEBUG:

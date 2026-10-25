@@ -239,6 +239,8 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |
+| `ADMIN_URL` | Path of the Django admin (set something unguessable in production) | `admin/` |
+| `DJANGO_SECURE_SSL_REDIRECT` / `DJANGO_HSTS_SECONDS` | HTTPS redirect and HSTS lifetime in production | `True` / `31536000` |
 | `DATA_RETENTION_DAYS` | Age after which saved chats and comparisons are deleted | `90` |
 | `THROTTLE_NUM_PROXIES` | Trusted reverse proxies in front of the API | `1` in production, `0` in debug |
 | `METRICS_REFRESH_THRESHOLD_HOURS` | Live weather/AQI refresh interval | `1` |

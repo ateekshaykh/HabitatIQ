@@ -30,3 +30,17 @@ def hosted_app_is_on_sqlite(app_configs, **kwargs):
             id='core.W001',
         )
     ]
+
+
+@register()
+def admin_is_at_the_default_address(app_configs, **kwargs):
+    """Warn when a production deployment leaves the admin at the well-known /admin/ address."""
+    if settings.DEBUG or settings.ADMIN_URL != 'admin/':
+        return []
+    return [
+        Warning(
+            'The Django admin is at the default /admin/ address.',
+            hint='Set ADMIN_URL to a hard-to-guess path (for example manage-7f3k2/) so scanners do not find it.',
+            id='core.W002',
+        )
+    ]

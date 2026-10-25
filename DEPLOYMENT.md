@@ -87,6 +87,13 @@ git push -u origin master
    Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add
    another (for example Cloudflare), set `THROTTLE_NUM_PROXIES=2` so rate limits use the real client address.
 
+   **Admin address and HTTPS.** Add `ADMIN_URL = manage-<something-random>/` so the Django admin is not at the
+   well-known `/admin/`; a deploy check warns while it is left at the default. In production the backend redirects
+   HTTP to HTTPS, marks cookies secure and sends HSTS (one year). It trusts Render's `X-Forwarded-Proto` header to
+   tell HTTP from HTTPS. If a health check that calls the service over plain HTTP starts failing with a redirect,
+   point it at an HTTPS URL. While you first roll out HTTPS, set `DJANGO_HSTS_SECONDS=3600`, because a browser cannot
+   return to HTTP for as long as the header says.
+
    **Deleting old data.** Chat messages and comparisons are saved in the database and are only removed by
    `python manage.py purge_old_data`, which deletes anything older than `DATA_RETENTION_DAYS` (default `90`).
    Run it daily, for example as a Render Cron Job with the same build command and environment variables as the
