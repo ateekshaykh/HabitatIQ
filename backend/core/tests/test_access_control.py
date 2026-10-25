@@ -6,7 +6,7 @@ from rest_framework.test import APIClient
 
 from core.auth import issue_token
 from core.models import City, LivabilityMetrics
-from core.throttles import ChatBurstThrottle
+from core.throttles import ChatBurstThrottle, CityDataThrottle, CompareThrottle
 
 
 @override_settings(ACCESS_CODE='s3cret')
@@ -82,6 +82,24 @@ class ChatThrottleTests(TestCase):
             codes = [self.client.post('/api/ai/chat/', {'message': 'hello'}, format='json').status_code
                      for _ in range(4)]
         self.assertEqual(codes, [200, 200, 200, 429])
+
+    @patch('core.views.get_all_cities', return_value=[])
+    def test_city_list_is_rate_limited_per_ip(self, _mock):
+        with patch.dict(CityDataThrottle.THROTTLE_RATES, {'city_data': '3/min'}):
+            codes = [self.client.get('/api/cities/').status_code for _ in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+
+    @patch('core.views.get_city', return_value=None)
+    def test_city_detail_is_rate_limited_per_ip(self, _mock):
+        with patch.dict(CityDataThrottle.THROTTLE_RATES, {'city_data': '2/min'}):
+            codes = [self.client.get('/api/city/Pune/').status_code for _ in range(3)]
+        self.assertEqual(codes, [404, 404, 429])
+
+    def test_compare_is_rate_limited_per_ip(self):
+        with patch.dict(CompareThrottle.THROTTLE_RATES, {'compare': '2/min'}):
+            codes = [self.client.post('/api/compare/', {'cities': ['Pune']}, format='json').status_code
+                     for _ in range(3)]
+        self.assertEqual(codes, [400, 400, 429])
 
     def test_overlong_chat_message_rejected(self):
         res = self.client.post('/api/ai/chat/', {'message': 'x' * 501}, format='json')

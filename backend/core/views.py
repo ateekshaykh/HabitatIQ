@@ -8,10 +8,12 @@ from services.data_service import get_all_cities, search_cities, get_city, get_c
 from services.ai_agent import process_chat_message
 from services.scoring_engine import generate_comparison_summary
 from .auth import AccessCodeThrottle, code_matches, issue_token, request_has_valid_token
-from .throttles import ChatBurstThrottle, ChatDailyThrottle
+from .throttles import ChatBurstThrottle, ChatDailyThrottle, CityDataThrottle, CompareThrottle
 from .models import ComparisonHistory, City, UserQuery
 
 class CityListView(APIView):
+    throttle_classes = [CityDataThrottle]
+
     def get(self, request):
         search_query = request.query_params.get('search', None)
         if search_query:
@@ -28,6 +30,8 @@ class CityCountView(APIView):
         return Response({"count": count}, status=status.HTTP_200_OK)
 
 class CityDetailView(APIView):
+    throttle_classes = [CityDataThrottle]
+
     def get(self, request, city_name):
         city_data = get_city(city_name)
         if city_data:
@@ -35,6 +39,8 @@ class CityDetailView(APIView):
         return Response({"error": "City not found"}, status=status.HTTP_404_NOT_FOUND)
 
 class CompareView(APIView):
+    throttle_classes = [CompareThrottle]
+
     def post(self, request):
         city_names = request.data.get('cities', [])
         if not isinstance(city_names, list) or len(city_names) < 2 or len(city_names) > 3:

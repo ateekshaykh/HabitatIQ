@@ -154,6 +154,8 @@ REST_FRAMEWORK = {
         'access_code': os.environ.get('ACCESS_CODE_THROTTLE', '10/min'),
         'chat_burst': os.environ.get('CHAT_THROTTLE_BURST', '20/min'),
         'chat_daily': os.environ.get('CHAT_THROTTLE_DAILY', '300/day'),
+        'city_data': os.environ.get('CITY_DATA_THROTTLE', '60/min'),
+        'compare': os.environ.get('COMPARE_THROTTLE', '20/min'),
     },
     # Number of trusted reverse proxies in front of the app (Render adds one). Throttles read the
     # client IP from X-Forwarded-For using this count, so clients cannot dodge limits by spoofing it.

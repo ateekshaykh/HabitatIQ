@@ -134,7 +134,7 @@ All paths are under `/api/`. When an access code is set, send `Authorization: Be
 
 Errors: `400` invalid input, `403` missing or expired token, `404` unknown city, `429` rate limited.
 
-The chat endpoint is limited per client IP (`CHAT_THROTTLE_BURST`, default `20/min`; `CHAT_THROTTLE_DAILY`, default `300/day`) to bound abuse and OpenAI cost.
+The chat endpoint is limited per client IP (`CHAT_THROTTLE_BURST`, default `20/min`; `CHAT_THROTTLE_DAILY`, default `300/day`) to bound abuse and OpenAI cost. The city endpoints (`cities/`, `city/<name>/`), which can trigger live weather and air-quality requests, are limited by `CITY_DATA_THROTTLE` (default `60/min`), and `compare/`, which saves a row per call, by `COMPARE_THROTTLE` (default `20/min`).
 
 ---
 
@@ -236,6 +236,7 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite | SQLite |
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
+| `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |
 | `THROTTLE_NUM_PROXIES` | Trusted reverse proxies in front of the API | `1` in production, `0` in debug |
 | `METRICS_REFRESH_THRESHOLD_HOURS` | Live weather/AQI refresh interval | `1` |
 | `EXTERNAL_API_TIMEOUT` | Open-Meteo request timeout (seconds) | `10` |
