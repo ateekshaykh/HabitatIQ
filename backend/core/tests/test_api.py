@@ -5,6 +5,7 @@ import requests
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.utils import timezone
+from rest_framework.test import APIClient
 
 from core.models import City, LivabilityMetrics
 from services.data_service import get_city, get_comparison_data
@@ -216,3 +217,24 @@ class DataServiceLazyUpdateTests(TestCase):
         self.metrics.refresh_from_db()
         expected_score = calculate_livability_score(self.metrics)["final_score"]
         self.assertEqual(self.metrics.livability_score, expected_score)
+
+
+class HealthEndpointTests(TestCase):
+    @override_settings(ACCESS_CODE='s3cret')
+    def test_health_needs_no_access_token(self):
+        res = APIClient().get('/api/health/')
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {'status': 'ok', 'database': 'ok'})
+
+    def test_health_reports_503_when_the_database_is_unreachable(self):
+        with patch('core.views.connection') as connection:
+            connection.cursor.side_effect = Exception('db down')
+            res = APIClient().get('/api/health/')
+
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(res.json()['status'], 'error')
+        self.assertNotIn('db down', res.content.decode())
+
+    def test_health_works_without_a_trailing_slash(self):
+        self.assertEqual(APIClient().get('/api/health').status_code, 200)

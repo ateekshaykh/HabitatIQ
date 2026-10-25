@@ -1,8 +1,11 @@
+import logging
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from django.conf import settings
+from django.db import connection
 from .serializers import ChatRequestSerializer
 from services.data_service import get_all_cities, search_cities, get_city, get_comparison_data
 from services.ai_agent import process_chat_message
@@ -21,6 +24,21 @@ class CityListView(APIView):
         else:
             cities = get_all_cities()
         return Response(cities, status=status.HTTP_200_OK)
+
+
+class HealthView(APIView):
+    """For uptime monitors and the platform health check: 200 when the app can reach its database, 503 when not."""
+    permission_classes = [AllowAny]
+    throttle_classes = []
+
+    def get(self, request):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT 1')
+        except Exception:
+            logging.getLogger(__name__).exception('Health check could not reach the database')
+            return Response({"status": "error", "database": "unavailable"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"status": "ok", "database": "ok"}, status=status.HTTP_200_OK)
 
 
 class CityCountView(APIView):

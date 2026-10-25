@@ -77,6 +77,11 @@ const PrivacyPage = () => {
             Otherwise chat is answered by our own built-in rules and nothing leaves our server.
           </li>
           <li>
+            <strong>Error monitoring.</strong> If the site operator has turned on Sentry, our server sends it a report
+            when something breaks: the error, the page it happened on and technical details. Your messages, your IP
+            address and other personal data are not included.
+          </li>
+          <li>
             <strong>Hosting.</strong> The website, server and database are run with hosting providers such as Vercel,
             Render and Supabase, who process data on our behalf to keep the service running.
           </li>

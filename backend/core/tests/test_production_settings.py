@@ -20,15 +20,18 @@ READ_SETTINGS = (
 
 def load_settings(**env):
     """Settings are read once at import, so each environment is loaded in a fresh interpreter."""
-    full_env = {k: v for k, v in os.environ.items() if not k.startswith(('DJANGO_', 'ADMIN_URL', 'RENDER'))}
-    full_env.update({'DJANGO_SETTINGS_MODULE': 'habitatiq.settings', **env})
+    cleared = ('DJANGO_', 'ADMIN_URL', 'USE_POSTGRES', 'ALLOW_SQLITE', 'SENTRY_')
+    full_env = {k: v for k, v in os.environ.items() if not k.startswith(cleared)}
+    # RENDER makes the settings skip the project's .env file, so a developer's local values cannot change the result.
+    full_env.update({'DJANGO_SETTINGS_MODULE': 'habitatiq.settings', 'RENDER': '1', **env})
     out = subprocess.run([sys.executable, '-c', 'import django; django.setup();' + READ_SETTINGS],
                          cwd=BACKEND_DIR, env=full_env, capture_output=True, text=True, check=True)
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
 class ProductionSecuritySettingsTests(SimpleTestCase):
-    PROD = {'DJANGO_DEBUG': 'False', 'DJANGO_SECRET_KEY': 'x' * 50, 'DJANGO_ALLOWED_HOSTS': 'api.example.com'}
+    PROD = {'DJANGO_DEBUG': 'False', 'DJANGO_SECRET_KEY': 'x' * 50, 'DJANGO_ALLOWED_HOSTS': 'api.example.com',
+            'USE_POSTGRES': 'true'}
 
     def test_production_forces_https_and_secure_cookies(self):
         s = load_settings(**self.PROD)
@@ -55,6 +58,50 @@ class ProductionSecuritySettingsTests(SimpleTestCase):
     def test_admin_address_is_configurable_and_normalised(self):
         self.assertEqual(load_settings(DJANGO_DEBUG='True')['ADMIN_URL'], 'admin/')
         self.assertEqual(load_settings(DJANGO_DEBUG='True', ADMIN_URL='/manage-7f3k2')['ADMIN_URL'], 'manage-7f3k2/')
+
+
+class ProductionDatabaseTests(SimpleTestCase):
+    PROD = ProductionSecuritySettingsTests.PROD
+
+    def test_production_refuses_to_start_on_sqlite(self):
+        with self.assertRaises(subprocess.CalledProcessError) as raised:
+            load_settings(**{**self.PROD, 'USE_POSTGRES': ''})
+
+        self.assertIn('Production needs PostgreSQL', raised.exception.stderr)
+
+    def test_sqlite_in_production_needs_an_explicit_opt_in(self):
+        load_settings(**{**self.PROD, 'USE_POSTGRES': '', 'ALLOW_SQLITE_IN_PRODUCTION': 'True'})
+
+    def test_production_with_postgres_starts(self):
+        load_settings(**self.PROD)
+
+    def test_debug_mode_may_use_sqlite(self):
+        load_settings(DJANGO_DEBUG='True')
+
+
+class SentrySettingsTests(SimpleTestCase):
+    READ = (
+        "import json, sentry_sdk; from django.conf import settings as s; o = sentry_sdk.get_client().options; "
+        "print(json.dumps({'dsn': o['dsn'], 'pii': o['send_default_pii'], 'body': o['max_request_body_size'], "
+        "'env': o['environment']}))"
+    )
+
+    def run_with(self, **env):
+        full_env = {k: v for k, v in os.environ.items() if not k.startswith(('DJANGO_', 'SENTRY_'))}
+        full_env.update({'DJANGO_SETTINGS_MODULE': 'habitatiq.settings', 'RENDER': '1', 'DJANGO_DEBUG': 'True', **env})
+        out = subprocess.run([sys.executable, '-c', 'import django; django.setup();' + self.READ],
+                             cwd=BACKEND_DIR, env=full_env, capture_output=True, text=True, check=True)
+        return json.loads(out.stdout.strip().splitlines()[-1])
+
+    def test_off_without_a_dsn(self):
+        self.assertIsNone(self.run_with(SENTRY_DSN='')['dsn'])
+
+    def test_on_with_a_dsn_never_sends_request_bodies_or_personal_data(self):
+        options = self.run_with(SENTRY_DSN='https://key@o0.ingest.sentry.io/1')
+
+        self.assertEqual(options['dsn'], 'https://key@o0.ingest.sentry.io/1')
+        self.assertFalse(options['pii'])
+        self.assertEqual(options['body'], 'never')
 
 
 class AdminAddressCheckTests(SimpleTestCase):

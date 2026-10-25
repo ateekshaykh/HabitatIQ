@@ -132,6 +132,7 @@ All paths are under `/api/`. When an access code is set, send `Authorization: Be
 | `GET` | `cities/count/` | `{ "count": 47 }` |
 | `GET` | `city/<name>/` | Metrics, score breakdown and explanation for one city |
 | `POST` | `compare/` | Body `{ "cities": ["Pune", "Bengaluru"] }` (2 or 3 names). Returns city data and an AI summary |
+| `GET` | `health/` | `{ "status": "ok" }`, or `503` when the database is unreachable. Needs no access token and is not redirected to HTTPS |
 | `POST` | `ai/chat/` | Body `{ "message": "..." }` (up to 500 characters). Returns the answer, recommendations and follow-ups |
 
 Errors: `400` invalid input, `403` missing or expired token, `404` unknown city, `429` rate limited.
@@ -237,7 +238,8 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `ACCESS_TOKEN_MAX_AGE` | Token lifetime in seconds | `604800` |
 | `AI_PROVIDER` | `rule_based` or `openai` | `rule_based` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | Used when `AI_PROVIDER=openai`. Set `OPENAI_MODEL` to a model your account can use: the default, `gpt-4`, has been retired | — / `gpt-4` |
-| `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite | SQLite |
+| `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite. Required in production: the backend refuses to start on SQLite unless `ALLOW_SQLITE_IN_PRODUCTION=True` | SQLite (debug only) |
+| `SENTRY_DSN` | Turns on Sentry error monitoring (request bodies and personal data are never sent) | off |
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |

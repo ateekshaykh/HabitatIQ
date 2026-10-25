@@ -99,6 +99,13 @@ if os.environ.get('USE_POSTGRES', '').lower() == 'true':
         'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }
 
+if not DEBUG and 'sqlite' in DATABASES['default']['ENGINE'] and os.environ.get('ALLOW_SQLITE_IN_PRODUCTION', '') != 'True':
+    # Hosting platforms erase the container's files on every restart and deploy, which would delete all saved data.
+    raise ImproperlyConfigured(
+        'Production needs PostgreSQL: set USE_POSTGRES=true (exactly) with the POSTGRES_* variables. '
+        'Set ALLOW_SQLITE_IN_PRODUCTION=True only if you really want a disposable SQLite file.'
+    )
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -139,6 +146,8 @@ if not DEBUG:
     # The platform's proxy terminates TLS and tells us the original scheme (Render sets X-Forwarded-Proto).
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'True') == 'True'
+    # Health checks and uptime monitors may call over plain HTTP from inside the platform; never redirect them.
+    SECURE_REDIRECT_EXEMPT = [r'^api/health/?$']
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     # Browsers remember "HTTPS only" for this long. Lower it (e.g. 3600) while first rolling out HTTPS, since
@@ -226,3 +235,17 @@ SCORING_WEIGHTS = {
     'temperature': 0.15,
     'density': 0.10,
 }
+
+# Error monitoring. Off unless SENTRY_DSN is set. Request bodies (which hold chat messages) and personal data
+# such as IP addresses are never sent, matching what the privacy policy says about visitors' messages.
+SENTRY_DSN = os.environ.get('SENTRY_DSN', '')
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=os.environ.get('SENTRY_ENVIRONMENT', 'development' if DEBUG else 'production'),
+        traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0')),
+        send_default_pii=False,
+        max_request_body_size='never',
+    )

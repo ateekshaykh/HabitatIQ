@@ -87,6 +87,16 @@ git push -u origin master
    Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add
    another (for example Cloudflare), set `THROTTLE_NUM_PROXIES=2` so rate limits use the real client address.
 
+   **Health check and monitoring.** Set the service's Health Check Path to `/api/health/`. It returns `200` when the
+   app can reach its database and `503` when it cannot, needs no access code and is exempt from the HTTPS redirect.
+   Point an uptime monitor (for example UptimeRobot) at the same URL to be alerted when production is down. For
+   error reports, create a Sentry project and set `SENTRY_DSN`; leave it out to switch Sentry off. Request bodies,
+   which hold chat messages, and personal data are never sent.
+
+   **PostgreSQL is required.** In production the backend refuses to start on SQLite, because Render erases the SQLite
+   file on every restart and deploy. Set `USE_POSTGRES=true` with the `POSTGRES_*` variables (above). If the deploy
+   log shows "Production needs PostgreSQL", one of them is missing or misspelled.
+
    **Admin address and HTTPS.** Add `ADMIN_URL = manage-<something-random>/` so the Django admin is not at the
    well-known `/admin/`; a deploy check warns while it is left at the default. In production the backend redirects
    HTTP to HTTPS, marks cookies secure and sends HSTS (one year). It trusts Render's `X-Forwarded-Proto` header to
