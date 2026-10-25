@@ -136,6 +136,8 @@ Errors: `400` invalid input, `403` missing or expired token, `404` unknown city,
 
 The chat endpoint is limited per client IP (`CHAT_THROTTLE_BURST`, default `20/min`; `CHAT_THROTTLE_DAILY`, default `300/day`) to bound abuse and OpenAI cost. The city endpoints (`cities/`, `city/<name>/`), which can trigger live weather and air-quality requests, are limited by `CITY_DATA_THROTTLE` (default `60/min`), and `compare/`, which saves a row per call, by `COMPARE_THROTTLE` (default `20/min`).
 
+Saved chat messages and comparisons are deleted after `DATA_RETENTION_DAYS` (default `90`) by `python manage.py purge_old_data` (add `--dry-run` to preview or `--days N` to override). Run it on a schedule; see `DEPLOYMENT.md`.
+
 ---
 
 ## Scoring
@@ -237,6 +239,7 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |
+| `DATA_RETENTION_DAYS` | Age after which saved chats and comparisons are deleted | `90` |
 | `THROTTLE_NUM_PROXIES` | Trusted reverse proxies in front of the API | `1` in production, `0` in debug |
 | `METRICS_REFRESH_THRESHOLD_HOURS` | Live weather/AQI refresh interval | `1` |
 | `EXTERNAL_API_TIMEOUT` | Open-Meteo request timeout (seconds) | `10` |

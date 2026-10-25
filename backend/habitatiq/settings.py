@@ -166,6 +166,9 @@ OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 OPENAI_MODEL = os.environ.get('OPENAI_MODEL', 'gpt-4')
 AI_PROVIDER = os.environ.get('AI_PROVIDER', 'rule_based')
 
+# Saved chat messages and comparisons older than this many days are deleted by `manage.py purge_old_data`.
+DATA_RETENTION_DAYS = int(os.environ.get('DATA_RETENTION_DAYS', '90'))
+
 # Access code for app protection (empty = no protection)
 ACCESS_CODE = os.environ.get('ACCESS_CODE', '')
 # Lifetime of tokens issued after a correct access code (seconds, default 7 days)

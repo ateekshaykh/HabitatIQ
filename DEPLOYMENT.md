@@ -87,6 +87,12 @@ git push -u origin master
    Render puts one proxy in front of the backend, which is the default for `THROTTLE_NUM_PROXIES`. If you add
    another (for example Cloudflare), set `THROTTLE_NUM_PROXIES=2` so rate limits use the real client address.
 
+   **Deleting old data.** Chat messages and comparisons are saved in the database and are only removed by
+   `python manage.py purge_old_data`, which deletes anything older than `DATA_RETENTION_DAYS` (default `90`).
+   Run it daily, for example as a Render Cron Job with the same build command and environment variables as the
+   web service, schedule `0 3 * * *` and command `python manage.py purge_old_data`. Use `--dry-run` first to see
+   what it would delete. Without a schedule nothing is ever deleted.
+
 5. Click "Create Web Service"
 
 6. After deploy, note your URL (e.g., `https://habitatiq-backend.onrender.com`)

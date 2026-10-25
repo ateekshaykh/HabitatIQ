@@ -85,7 +85,7 @@ const PrivacyPage = () => {
 
       <LegalSection title="How long we keep it">
         <p>
-          Stored chat messages and comparisons are kept until the site operator removes them. We do not sell this data
+          Stored chat messages and comparisons are deleted automatically after 90 days. We do not sell this data
           or use it for advertising.
         </p>
       </LegalSection>
