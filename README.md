@@ -88,6 +88,8 @@ The frontend runs at http://localhost:5173 and proxies `/api` to http://localhos
 ```bash
 cd backend && python manage.py test core      # backend tests
 cd frontend && npm run build                  # type-checks, then builds
+cd frontend && npm run lint                   # ESLint
+cd frontend && npm test                       # Vitest unit tests
 ```
 
 ---
