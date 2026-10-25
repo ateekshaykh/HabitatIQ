@@ -324,6 +324,14 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str, city_names:
     # Build the prompt
     system_prompt = _build_system_prompt()
     user_prompt = _build_user_prompt(message, context)
+    if intent == "recommendation" and context.get("top_cities"):
+        # The app shows cards for the first three cities in this order, so the text has to agree with them.
+        top_names = [c["name"] for c in context["top_cities"][:3]]
+        user_prompt += (
+            f"\n\nThe top_cities list is already ranked best first for this request. Recommend {', '.join(top_names)} "
+            "in exactly that order and do not re-rank them by livability score or mention other cities as picks; "
+            "the app shows a card for each of them next to your answer."
+        )
     if from_history and city_names:
         user_prompt += (
             f"\n\nThe user is following up on the earlier conversation about: {', '.join(city_names)}. "
@@ -452,6 +460,14 @@ def _fallback_response(message: str, intent: str = None, city_names: list[str] =
             
         top_cities = get_top_cities(metric=metric, limit=3)
         
+        if not top_cities:
+            response["message"] = "I couldn't load city recommendations right now. Please try again in a moment."
+            response["follow_up_questions"] = [
+                "Which city has the cleanest air?",
+                "What about other parameters like crime rate?",
+            ]
+            return response
+
         response["message"] = f"Based on your request, here are the top recommended cities. I focused on '{metric.replace('_', ' ')}' as a key factor."
         response["data"] = {"top_cities": top_cities}
         
@@ -476,7 +492,7 @@ def _fallback_response(message: str, intent: str = None, city_names: list[str] =
             })
             
         response["follow_up_questions"] = [
-            f"Tell me more about {top_cities[0]['name']}" if top_cities else "What about other parameters like crime rate?",
+            f"Tell me more about {top_cities[0]['name']}",
             "What about other parameters like crime rate?",
             "Can you compare these cities?"
         ]

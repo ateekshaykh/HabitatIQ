@@ -280,3 +280,39 @@ class OpenAIClientConfigTests(TestCase):
     @override_settings(OPENAI_API_KEY='')
     def test_no_client_without_a_key(self):
         self.assertIsNone(_get_openai_client())
+
+
+@override_settings(AI_PROVIDER='none')
+class RecommendationLookupFailureTests(TestCase):
+    """When the top-cities lookup comes back empty the reply says so instead of claiming to recommend."""
+
+    @patch('services.ai_agent.get_top_cities', return_value=[])
+    def test_empty_lookup_is_reported_and_suggestions_are_distinct(self, _top):
+        result = process_chat_message('Suggest a city for my family')
+
+        self.assertNotIn('top recommended', result['message'])
+        self.assertIn("couldn't load", result['message'])
+        self.assertEqual(result['recommendations'], [])
+        self.assertEqual(len(result['follow_up_questions']), len(set(result['follow_up_questions'])))
+
+
+@override_settings(AI_PROVIDER='openai', OPENAI_API_KEY='test-key')
+@patch('services.data_service._refresh_metrics_if_needed')
+class RecommendationOrderTests(TestCase):
+    """The written answer must follow the ranking the cards show, so the model is told not to re-rank."""
+
+    def setUp(self):
+        for name, aqi in [('Alpha', 40), ('Beta', 20), ('Gamma', 30), ('Delta', 90)]:
+            make_city(name, aqi=aqi)
+
+    @patch('services.ai_agent._get_openai_client')
+    def test_prompt_pins_the_order_of_the_cards(self, mock_get_client, _refresh):
+        client = MagicMock()
+        client.chat.completions.create.return_value = completion('Beta, Gamma, Alpha.')
+        mock_get_client.return_value = client
+
+        result = process_chat_message('Which city has the cleanest air?')
+
+        user_prompt = client.chat.completions.create.call_args.kwargs['messages'][-1]['content']
+        self.assertEqual([r['city'] for r in result['recommendations']], ['Beta', 'Gamma', 'Alpha'])
+        self.assertIn('Beta, Gamma, Alpha in exactly that order', user_prompt)
