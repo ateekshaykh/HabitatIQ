@@ -245,6 +245,8 @@ if SENTRY_DSN:
     sentry_sdk.init(
         dsn=SENTRY_DSN,
         environment=os.environ.get('SENTRY_ENVIRONMENT', 'development' if DEBUG else 'production'),
+        # Tags each issue with the deployed version; Render sets RENDER_GIT_COMMIT on every deploy.
+        release=os.environ.get('SENTRY_RELEASE') or os.environ.get('RENDER_GIT_COMMIT') or None,
         traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0')),
         send_default_pii=False,
         max_request_body_size='never',

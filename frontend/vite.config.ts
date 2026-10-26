@@ -43,7 +43,11 @@ export default defineConfig(({ mode }) => {
     env.VITE_SITE_URL ||
     (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
 
+  // Vercel sets this on every deploy. The same value tags events in the app and the uploaded source maps.
+  const release = env.VERCEL_GIT_COMMIT_SHA || '';
+
   return {
+    define: { __SENTRY_RELEASE__: JSON.stringify(release) },
     plugins: [
       react(),
       siteUrlPlugin(siteUrl),
@@ -58,6 +62,7 @@ export default defineConfig(({ mode }) => {
               org: env.SENTRY_ORG || 'atik-shaikh-fq',
               project: env.SENTRY_PROJECT || 'habitatiq-frontend',
               url: env.SENTRY_URL || 'https://de.sentry.io',
+              ...(release ? { release: { name: release } } : {}),
               sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
               errorHandler: (err) => {
                 throw err;
