@@ -57,12 +57,19 @@ git push -u origin master
 3. Settings:
    - Name: `habitatiq-backend`
    - Branch: `master`
-   - Build Command: `pip install -r requirements.txt && python manage.py migrate`
-   - Start Command: `gunicorn habitatiq.wsgi --workers 4 --timeout 120`
-     (If you also want the city list created on a new database, use
-     `python manage.py migrate && python manage.py seed_data && gunicorn habitatiq.wsgi --workers 4 --timeout 120`.
-     `seed_data` only adds missing cities and keeps everything else, so it is safe to run on every start.)
-   
+   - Root Directory: leave empty (the repository root). `requirements.txt` is there and `manage.py` is in `backend/`.
+   - Build Command: `cd backend && pip install -r ../requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_data`
+     (`collectstatic` gathers the files WhiteNoise serves; without it the Django admin shows up with no styling or
+     icons. `migrate` and `seed_data` run here rather than at start so restarts are fast and a failed migration
+     stops the deploy while the previous version keeps running. `seed_data` only adds missing cities and keeps
+     everything else, so it is safe to run on every deploy.)
+   - Start Command: `cd backend && gunicorn habitatiq.wsgi --timeout 120`
+     (No `--workers` flag: gunicorn reads `WEB_CONCURRENCY`, which Render sets from the instance size, so a small
+     instance is not run with more workers than its memory allows. Set `WEB_CONCURRENCY` yourself to change it.
+     Rate limits are counted per worker, so they are exact with one worker and looser with more.)
+   - Python version: the `.python-version` file at the repository root pins Python 3.12, the version CI tests.
+     Do not also set a `PYTHON_VERSION` environment variable, which would override the file.
+
 4. Environment Variables (add these):
    ```
    DJANGO_SECRET_KEY = (generate a secure random key)
