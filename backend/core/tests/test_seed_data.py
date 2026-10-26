@@ -48,3 +48,21 @@ class SeedCommandTests(TestCase):
 
         self.assertEqual(City.objects.count(), 47)
         self.assertEqual(LivabilityMetrics.objects.count(), 0)
+
+    def test_it_corrects_the_coordinates_of_an_existing_city_without_replacing_it(self):
+        self.run_seed()
+        pune = City.objects.get(name='Pune')
+        City.objects.filter(pk=pune.pk).update(latitude=0.0, longitude=0.0)
+
+        output = self.run_seed()
+
+        pune.refresh_from_db()
+        self.assertEqual((pune.latitude, pune.longitude), (18.5204, 73.8567))
+        self.assertEqual(City.objects.get(name='Pune').id, pune.id)
+        self.assertIn('0 cities added', output)
+
+    def test_it_runs_in_a_constant_number_of_queries(self):
+        with self.assertNumQueries(2):  # read what exists, then create the 47 cities in one batch
+            self.run_seed()
+        with self.assertNumQueries(1):  # nothing missing and nothing moved: just the read
+            self.run_seed()

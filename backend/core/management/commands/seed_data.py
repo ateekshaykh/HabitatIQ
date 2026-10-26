@@ -80,19 +80,23 @@ class Command(BaseCommand):
             City.objects.all().delete()
 
         self.stdout.write('Adding missing cities...')
-        created = 0
+        # One query for what exists and one write each for the new and the moved cities. A lookup and a write per city
+        # took about 25 seconds against a remote database, which slowed every start.
+        existing = {(city.name, city.state): city for city in City.objects.all()}
+        to_create, to_update = [], []
         for data in CITY_DATA:
-            _city, was_created = City.objects.update_or_create(
-                name=data['name'],
-                state=data['state'],
-                defaults={
-                    'latitude': data['lat'],
-                    'longitude': data['lon'],
-                }
-            )
-            created += was_created
-            if was_created:
-                self.stdout.write(self.style.SUCCESS(f'Created {data["name"]}'))
+            city = existing.get((data['name'], data['state']))
+            if city is None:
+                to_create.append(City(name=data['name'], state=data['state'], latitude=data['lat'], longitude=data['lon']))
+            elif (city.latitude, city.longitude) != (data['lat'], data['lon']):
+                city.latitude, city.longitude = data['lat'], data['lon']
+                to_update.append(city)
+
+        City.objects.bulk_create(to_create)
+        City.objects.bulk_update(to_update, ['latitude', 'longitude'])
+        for city in to_create:
+            self.stdout.write(self.style.SUCCESS(f'Created {city.name}'))
+        created = len(to_create)
 
         self.stdout.write(self.style.SUCCESS(
             f'{created} cities added, {len(CITY_DATA) - created} already there ({len(CITY_DATA)} in total).'
