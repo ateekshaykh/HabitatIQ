@@ -16,13 +16,12 @@ import {
 } from './pages/lazyPages';
 import ErrorBoundary from './components/shared/ErrorBoundary';
 import LoadingSpinner from './components/shared/LoadingSpinner';
-import SentryTestPage from './pages/SentryTestPage'; // TEMPORARY
 import { checkAuthRequired, clearToken } from './api/client';
 
 type AuthState = { required: boolean; authenticated: boolean };
 
 // Reachable without the access code: the landing page and the information pages.
-const PUBLIC_PATHS = ['/', '/privacy', '/licensing', '/contact', '/sentry-test'];
+const PUBLIC_PATHS = ['/', '/privacy', '/licensing', '/contact'];
 
 // The landing and information pages are public; every other route requires the access code when one is configured.
 function AppRoutes({ auth }: { auth: AuthState | null }) {
@@ -68,7 +67,6 @@ function AppRoutes({ auth }: { auth: AuthState | null }) {
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/licensing" element={<LicensingPage />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="/sentry-test" element={<SentryTestPage />} />{/* TEMPORARY */}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
