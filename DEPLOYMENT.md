@@ -98,7 +98,9 @@ git push -u origin master
    app can reach its database and `503` when it cannot, needs no access code and is exempt from the HTTPS redirect.
    Point an uptime monitor (for example UptimeRobot) at the same URL to be alerted when production is down. For
    error reports, create a Sentry project and set `SENTRY_DSN`; leave it out to switch Sentry off. Request bodies,
-   which hold chat messages, and personal data are never sent.
+   which hold chat messages, and personal data are never sent. Events are tagged with the deployed commit
+   (`RENDER_GIT_COMMIT`), so there is no release variable to set. In Sentry, turn on Prevent Storing of IP Addresses
+   (Settings → Security & Privacy) so visitor addresses are not kept.
 
    **PostgreSQL is required.** In production the backend refuses to start on SQLite, because Render erases the SQLite
    file on every restart and deploy. Set `USE_POSTGRES=true` with the `POSTGRES_*` variables (above). If the deploy
@@ -148,6 +150,17 @@ git push -u origin master
    `VITE_SITE_URL` is your frontend's public address. It is used for link previews (Open Graph tags),
    which need absolute URLs. Set it to your custom domain if you have one. If it is left out, Vercel's
    production domain is used automatically when available.
+
+   **Error monitoring (optional).** Create a second Sentry project for the React app and add its DSN as
+   `VITE_SENTRY_DSN` (use the frontend project's DSN, not the backend's). Errors are tagged with the deployed commit
+   (`VERCEL_GIT_COMMIT_SHA`); keep "Automatically expose System Environment Variables" on in the project settings.
+
+   **Readable stack traces.** Production bundles are minified, so upload source maps at build time: create an
+   organization auth token in Sentry (Settings → Auth Tokens) and add it as `SENTRY_AUTH_TOKEN`, marked Sensitive.
+   When the token is set the build uploads the maps and removes them from the output; without it nothing is
+   uploaded and no maps are generated. A failed upload fails the build. Use `SENTRY_ORG`, `SENTRY_PROJECT` and
+   `SENTRY_URL` only if they differ from the defaults. Check a new error after the deploy: its frames should show
+   your original file names and lines.
 
 5. Click "Deploy"
 

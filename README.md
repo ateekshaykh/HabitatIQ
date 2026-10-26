@@ -240,6 +240,8 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | Used when `AI_PROVIDER=openai`. Set `OPENAI_MODEL` to a model your account can use: the default, `gpt-4`, has been retired | â€” / `gpt-4` |
 | `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite. Required in production: the backend refuses to start on SQLite unless `ALLOW_SQLITE_IN_PRODUCTION=True` | SQLite (debug only) |
 | `SENTRY_DSN` | Turns on Sentry error monitoring (request bodies and personal data are never sent) | off |
+| `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | Environment tag, and the share of requests traced for performance (`0` to `1`) | `production` (`development` in debug) / `0` |
+| `SENTRY_RELEASE` | Version tag on events. Falls back to Render's `RENDER_GIT_COMMIT`, so it needs no setting on Render | — |
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |
@@ -256,6 +258,9 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 |----------|-------------|
 | `VITE_API_BASE_URL` | Backend API URL, e.g. `https://api.example.com/api`. Defaults to `/api` (the dev proxy) |
 | `VITE_SITE_URL` | Public site URL, used for link-preview (Open Graph) tags. Falls back to Vercel's production domain |
+| `VITE_SENTRY_DSN` | Turns on Sentry error monitoring in the browser. Use the frontend project's DSN, not the backend's | off |
+| `VITE_SENTRY_ENVIRONMENT` / `VITE_SENTRY_TRACES_SAMPLE_RATE` | Environment tag (defaults to the Vite mode) and trace sampling | mode / `0.1` |
+| `SENTRY_AUTH_TOKEN` | Build-time secret that uploads source maps to Sentry. Without it the build skips the upload and emits no source maps. `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_URL` can override the defaults | — |
 
 ---
 
