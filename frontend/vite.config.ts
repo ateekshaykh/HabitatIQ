@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 
 // Link previews need absolute URLs. Use VITE_SITE_URL, or Vercel's production domain when building there.
 // Without either, og:url is dropped and the image falls back to a relative path.
@@ -43,7 +44,28 @@ export default defineConfig(({ mode }) => {
     (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '');
 
   return {
-    plugins: [react(), siteUrlPlugin(siteUrl), seoFilesPlugin(siteUrl)],
+    plugins: [
+      react(),
+      siteUrlPlugin(siteUrl),
+      seoFilesPlugin(siteUrl),
+      // Uploads source maps so production stack traces in Sentry show the original code. Only runs when
+      // SENTRY_AUTH_TOKEN is set (a secret that belongs in the host's env settings, never in the repo), so
+      // local builds and builds without the token skip it. The maps are deleted from dist after upload.
+      ...(env.SENTRY_AUTH_TOKEN
+        ? [
+            sentryVitePlugin({
+              authToken: env.SENTRY_AUTH_TOKEN,
+              org: env.SENTRY_ORG || 'atik-shaikh-fq',
+              project: env.SENTRY_PROJECT || 'habitatiq-frontend',
+              url: env.SENTRY_URL || 'https://de.sentry.io',
+              sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+              errorHandler: (err) => {
+                throw err;
+              },
+            }),
+          ]
+        : []),
+    ],
     server: {
       host: '0.0.0.0',
       proxy: {
@@ -56,6 +78,9 @@ export default defineConfig(({ mode }) => {
     // Ensure proper base path for production
     base: '/',
     build: {
+      // Hidden maps exist only to be uploaded to Sentry (they are not referenced from the bundles), so they
+      // are generated only when the upload is configured.
+      sourcemap: env.SENTRY_AUTH_TOKEN ? 'hidden' : false,
       rollupOptions: {
         output: {
           // Long-lived vendor chunks stay cached across deploys; chart.js is only pulled in by the Compare page.

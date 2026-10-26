@@ -4,6 +4,18 @@ import App from './App.tsx'
 import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './api/queryClient'
+import * as Sentry from '@sentry/react'
+
+// Error monitoring. Off unless VITE_SENTRY_DSN is set. No session replay, and personal data is not sent by default,
+// matching the backend (visitors' chat messages are never reported).
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || import.meta.env.MODE,
+    tracesSampleRate: Number(import.meta.env.VITE_SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
+  })
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
