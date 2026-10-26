@@ -113,9 +113,17 @@ git push -u origin master
 
    **Deleting old data.** Chat messages and comparisons are saved in the database and are only removed by
    `python manage.py purge_old_data`, which deletes anything older than `DATA_RETENTION_DAYS` (default `90`).
-   Run it daily, for example as a Render Cron Job with the same build command and environment variables as the
-   web service, schedule `0 3 * * *` and command `python manage.py purge_old_data`. Use `--dry-run` first to see
-   what it would delete. Without a schedule nothing is ever deleted.
+   It has to run on a schedule, or nothing is ever deleted. Two ways:
+
+   - *Free: GitHub Actions.* The `Purge old data` workflow (`.github/workflows/purge-old-data.yml`) runs daily at
+     03:17 UTC and connects to the same Postgres database. In the repository go to Settings → Secrets and variables
+     → Actions and add these repository secrets, with the same values as on Render: `POSTGRES_HOST`, `POSTGRES_PORT`,
+     `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`. To change the 90 days, add a repository *variable*
+     `DATA_RETENTION_DAYS`. Then open Actions → Purge old data → Run workflow once with "dry run" ticked to check it
+     connects and see what it would delete; scheduled runs delete for real. GitHub switches scheduled workflows off
+     after 60 days without repository activity, so re-enable it if you see that notice.
+   - *Paid: Render Cron Job* with the same build command and environment variables as the web service, schedule
+     `0 3 * * *` and command `cd backend && python manage.py purge_old_data`.
 
 5. Click "Create Web Service"
 
