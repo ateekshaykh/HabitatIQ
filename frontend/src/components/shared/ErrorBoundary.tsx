@@ -1,4 +1,5 @@
-import { Component, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import * as Sentry from '@sentry/react';
 
 interface Props {
   children: ReactNode;
@@ -7,6 +8,11 @@ interface Props {
 interface State {
   failed: boolean;
 }
+
+// A tab left open across a deploy asks for a chunk that no longer exists. That is expected, not a bug, so it is
+// not reported.
+const isStaleChunkError = (error: Error) =>
+  /dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(`${error.name} ${error.message}`);
 
 /**
  * Catches render and lazy-chunk errors. After a new deploy, a tab that is still open can request a
@@ -17,6 +23,11 @@ class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { failed: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    if (isStaleChunkError(error)) return;
+    Sentry.captureException(error, { contexts: { react: { componentStack: info.componentStack } } });
   }
 
   render() {
