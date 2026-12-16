@@ -8,7 +8,7 @@ const PrivacyPage = () => {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="24 October 2026"
+      updated="17 December 2026"
       intro="HabitatIQ helps you compare Indian cities. There are no user accounts and no advertising, and we try to keep what we collect to a minimum. This page explains what that is."
     >
       <LegalSection title="What we collect">
@@ -74,12 +74,21 @@ const PrivacyPage = () => {
           <li>
             <strong>OpenAI.</strong> Only if the site is configured to use OpenAI for chat, the text of your message, plus up
             to the last six earlier messages of the conversation for context, is sent to OpenAI to generate the reply.
-            Otherwise chat is answered by our own built-in rules and nothing leaves our server.
           </li>
           <li>
-            <strong>Error monitoring.</strong> If the site operator has turned on Sentry, our server sends it a report
-            when something breaks: the error, the page it happened on and technical details. Your messages, your IP
-            address and other personal data are not included.
+            <strong>TypeSafe.</strong> Only if the site is configured to use TypeSafe&rsquo;s Jev model, the text of your
+            chat message and the names of the cities just discussed are sent to TypeSafe to work out what you are asking
+            for.
+          </li>
+          <li>
+            <strong>If neither is switched on,</strong> chat is answered by our own built-in rules and your messages are not
+            sent to any AI service.
+          </li>
+          <li>
+            <strong>Error monitoring (Sentry).</strong> If the site operator has turned it on, our server and the website in
+            your browser send Sentry a report when something breaks, and may send timing information about some page loads
+            and requests. This includes the error, the page address, your browser type and recent technical events. We set
+            it up not to send your chat messages or cookies, and not to record your IP address.
           </li>
           <li>
             <strong>Hosting.</strong> The website, server and database are run with hosting providers such as Vercel,
@@ -91,7 +100,8 @@ const PrivacyPage = () => {
       <LegalSection title="How long we keep it">
         <p>
           Stored chat messages and comparisons are deleted automatically after 90 days. We do not sell this data
-          or use it for advertising.
+          or use it for advertising. Services such as OpenAI, TypeSafe and Sentry keep what they receive according to
+          their own policies.
         </p>
       </LegalSection>
 

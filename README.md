@@ -26,11 +26,11 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, TypeScript, Vite 5, Tailwind CSS 3, React Router 6, TanStack Query 5, Chart.js |
+| Frontend | React 18, TypeScript, Vite 5, Tailwind CSS 3, React Router 7, TanStack Query 5, Chart.js |
 | Backend | Python 3.11+, Django 5.2 LTS, Django REST Framework |
 | Database | PostgreSQL 15 (Docker / production) or SQLite (local) |
 | Data | [Open-Meteo](https://open-meteo.com/) (weather and AQI, no key needed), embedded Census/NCRB demographic data |
-| AI | Built-in rule-based engine, or OpenAI (optional) |
+| AI | Built-in rule-based engine, or OpenAI (optional); TypeSafe Jev for reading messages (optional) |
 | Infrastructure | Docker, Docker Compose, Nginx |
 
 ---
@@ -193,7 +193,7 @@ React UI (Vite, TypeScript)
 Django API  (views, serializers, access-code auth, rate limits)
    ├── Data service ──▶ PostgreSQL / SQLite
    │        └────────▶ Open-Meteo (live weather and AQI, refreshed when stale)
-   ├── AI agent service (rule-based, or OpenAI when configured)
+   ├── AI agent service (rule-based, or OpenAI when configured; Jev reads messages if enabled)
    └── Scoring engine (used by the data service and the AI agent)
 ```
 
@@ -203,7 +203,7 @@ Django API  (views, serializers, access-code auth, rate limits)
 HabitatIQ/
 ├── backend/
 │   ├── core/                  # Models, views, serializers, auth, throttles, tests
-│   ├── services/              # data_service, scoring_engine, ai_agent, external_api_service
+│   ├── services/              # data_service, scoring_engine, ai_agent, jev_client, external_api_service
 │   └── habitatiq/             # Django settings and URLs
 ├── frontend/
 │   ├── public/                # Favicon and link-preview image
@@ -239,9 +239,10 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 | `AI_PROVIDER` | `rule_based` or `openai` | `rule_based` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | Used when `AI_PROVIDER=openai`. Set `OPENAI_MODEL` to a model your account can use: the default, `gpt-4`, has been retired | — / `gpt-4` |
 | `USE_POSTGRES` + `POSTGRES_*` | Use PostgreSQL instead of SQLite. Required in production: the backend refuses to start on SQLite unless `ALLOW_SQLITE_IN_PRODUCTION=True` | SQLite (debug only) |
-| `SENTRY_DSN` | Turns on Sentry error monitoring (request bodies and personal data are never sent) | off |
+| `JEV_ENABLED` + `TYPESAFE_API_KEY` | TypeSafe Jev reads each chat message to find the intent, metric and follow-ups; the built-in rules are used when it is off, unsure or unreachable | off |
+| `SENTRY_DSN` | Turns on Sentry error monitoring (request bodies, local variables and personal data are not sent) | off |
 | `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | Environment tag, and the share of requests traced for performance (`0` to `1`) | `production` (`development` in debug) / `0` |
-| `SENTRY_RELEASE` | Version tag on events. Falls back to Render's `RENDER_GIT_COMMIT`, so it needs no setting on Render | � |
+| `SENTRY_RELEASE` | Version tag on events. Falls back to Render's `RENDER_GIT_COMMIT`, so it needs no setting on Render | — |
 | `CHAT_THROTTLE_BURST` / `CHAT_THROTTLE_DAILY` | Chat rate limits per IP | `20/min` / `300/day` |
 | `ACCESS_CODE_THROTTLE` | Access-code attempts per IP | `10/min` |
 | `CITY_DATA_THROTTLE` / `COMPARE_THROTTLE` | City lookups and comparisons per IP | `60/min` / `20/min` |
@@ -254,13 +255,13 @@ Copy `.env.example` to `.env` for local runs. It documents every variable; the m
 
 ### Frontend (build time)
 
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_BASE_URL` | Backend API URL, e.g. `https://api.example.com/api`. Defaults to `/api` (the dev proxy) |
-| `VITE_SITE_URL` | Public site URL, used for link-preview (Open Graph) tags. Falls back to Vercel's production domain |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `VITE_API_BASE_URL` | Backend API URL, e.g. `https://api.example.com/api`. Defaults to `/api` (the dev proxy) | — |
+| `VITE_SITE_URL` | Public site URL, used for link-preview (Open Graph) tags. Falls back to Vercel's production domain | — |
 | `VITE_SENTRY_DSN` | Turns on Sentry error monitoring in the browser. Use the frontend project's DSN, not the backend's | off |
 | `VITE_SENTRY_ENVIRONMENT` / `VITE_SENTRY_TRACES_SAMPLE_RATE` | Environment tag (defaults to the Vite mode) and trace sampling | mode / `0.1` |
-| `SENTRY_AUTH_TOKEN` | Build-time secret that uploads source maps to Sentry. Without it the build skips the upload and emits no source maps. `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_URL` can override the defaults | � |
+| `SENTRY_AUTH_TOKEN` | Build-time secret that uploads source maps to Sentry. Without it the build skips the upload and emits no source maps. `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_URL` can override the defaults | — |
 
 ---
 

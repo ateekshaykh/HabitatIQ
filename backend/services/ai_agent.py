@@ -6,6 +6,7 @@ from django.conf import settings
 
 from openai import OpenAI
 
+from services import jev_client
 from services.data_service import get_top_cities, get_comparison_data, get_city
 from services.scoring_engine import generate_comparison_summary
 
@@ -295,8 +296,15 @@ def _determine_metric_from_message(message: str) -> str:
     return None
 
 
+def _metric_for(message: str, reading: dict):
+    """The metric Jev is sure of, otherwise the one the keywords suggest. None means overall livability."""
+    if reading and "metric" in reading:
+        return None if reading["metric"] == "livability_score" else reading["metric"]
+    return _determine_metric_from_message(message)
+
+
 def _generate_ai_response(client: OpenAI, message: str, intent: str, city_names: list[str] = None,
-                          history: list[dict] = None, from_history: bool = False) -> dict:
+                          history: list[dict] = None, from_history: bool = False, reading: dict = None) -> dict:
     """Generate a response using OpenAI. Raises if the API call fails, so the caller can fall back."""
     msg_lower = message.lower()
     city_names = city_names if city_names is not None else _extract_cities_from_message(message)
@@ -304,7 +312,7 @@ def _generate_ai_response(client: OpenAI, message: str, intent: str, city_names:
 
     # Gather relevant context based on intent
     context = {}
-    metric = _determine_metric_from_message(message)
+    metric = _metric_for(message, reading)
     
     if intent == "comparison" and len(city_names) >= 2:
         context = _get_city_context(city_names[:3])
@@ -440,7 +448,7 @@ def _generate_follow_questions(intent: str, cities: list[str], metric: str = Non
     ]
 
 
-def _fallback_response(message: str, intent: str = None, city_names: list[str] = None) -> dict:
+def _fallback_response(message: str, intent: str = None, city_names: list[str] = None, reading: dict = None) -> dict:
     """Rule-based fallback when AI is not available. Cities and intent arrive already resolved from the conversation."""
     intent = intent or classify_intent(message)
     msg_lower = message.lower()
@@ -454,7 +462,7 @@ def _fallback_response(message: str, intent: str = None, city_names: list[str] =
     }
     
     if intent == "recommendation":
-        metric = _determine_metric_from_message(message)
+        metric = _metric_for(message, reading)
         if not metric:
             metric = "livability_score"
             
@@ -650,15 +658,19 @@ def _example_cities() -> list[str]:
         return ["Pune", "Bengaluru"]
 
 
-def _resolve_request(message: str, history: list[dict]):
+def _resolve_request(message: str, history: list[dict], reading: dict = None):
     """
     Work out which cities a message is about, using the conversation when the message names none.
 
     Returns (intent, city_names, from_history, clarification). A clarification is set when the answer would need a
     city the user never named and the conversation does not supply one, so we ask instead of guessing.
     """
-    intent = classify_intent(message)
+    reading = reading or {}
     names = _extract_cities_from_message(message)
+    intent = reading.get("intent") or classify_intent(message)
+    # Details of "a city" need a named one; a follow-up without a name is handled below.
+    if intent == "city_info" and not names:
+        intent = classify_intent(message)
     from_history = False
 
     # A word that looks like a city but is spelled too differently to trust: check with the user, never guess.
@@ -672,7 +684,15 @@ def _resolve_request(message: str, history: list[dict]):
                 [retry],
             )
 
-    if not names and _FOLLOW_UP.search(message) and not _ABOUT_SCORING.search(message):
+    # The wording rule finds the obvious follow-ups. Jev, when sure, also finds ones like "and the pollution there?"
+    # and rules out false alarms. It cannot start a "which city?" question on its own, and a request for new
+    # suggestions is not a follow-up unless the wording says it is.
+    by_wording = bool(_FOLLOW_UP.search(message)) and not _ABOUT_SCORING.search(message)
+    follow_up = reading.get("is_follow_up", by_wording)
+    if follow_up and not by_wording:
+        follow_up = bool(_history_cities(history)) and reading.get("intent") != "recommendation"
+
+    if not names and follow_up:
         names = _history_cities(history)[:3]
         from_history = bool(names)
         if names:
@@ -714,7 +734,8 @@ def process_chat_message(message: str, history=None) -> dict:
     (oldest first), which lets follow-ups like "show me the detailed breakdown" refer to the cities already discussed.
     """
     history = _clean_history(history)
-    intent, city_names, from_history, clarification = _resolve_request(message, history)
+    reading = jev_client.read_message(message, _history_cities(history)[:3])
+    intent, city_names, from_history, clarification = _resolve_request(message, history, reading)
     if clarification:
         return clarification
 
@@ -726,15 +747,15 @@ def process_chat_message(message: str, history=None) -> dict:
         try:
             # The built-in rules decide first so cards appear exactly as in rule-based mode;
             # the model only classifies messages the rules cannot place.
-            if intent == "general_question":
+            if intent == "general_question" and "intent" not in reading:
                 intent = _classify_intent_with_ai(client, message)
 
             # Generate response with AI
-            return _generate_ai_response(client, message, intent, city_names, history, from_history)
+            return _generate_ai_response(client, message, intent, city_names, history, from_history, reading)
         except Exception:
             # Quota, network, auth or decoding problems: log the cause and answer with the built-in rules,
             # so the visitor still gets recommendations instead of a technical error message.
             logger.warning("OpenAI chat request failed; using the rule-based fallback", exc_info=True)
 
     # Fall back to rule-based processing
-    return _fallback_response(message, intent, city_names)
+    return _fallback_response(message, intent, city_names, reading)

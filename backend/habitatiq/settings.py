@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
@@ -191,6 +192,12 @@ OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
 OPENAI_MODEL = os.environ.get('OPENAI_MODEL', 'gpt-4')
 AI_PROVIDER = os.environ.get('AI_PROVIDER', 'rule_based')
 
+# TypeSafe's Jev reads chat messages (intent, metric, follow-up) when switched on; see services/jev_client.py.
+# Off unless asked for, because visitors' messages are sent to TypeSafe. Never on during tests, so they cannot
+# call out with a developer's real key.
+TYPESAFE_API_KEY = os.environ.get('TYPESAFE_API_KEY', '')
+JEV_ENABLED = os.environ.get('JEV_ENABLED', 'False') == 'True' and sys.argv[1:2] != ['test']
+
 # Saved chat messages and comparisons older than this many days are deleted by `manage.py purge_old_data`.
 DATA_RETENTION_DAYS = int(os.environ.get('DATA_RETENTION_DAYS', '90'))
 
@@ -250,4 +257,6 @@ if SENTRY_DSN:
         traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0')),
         send_default_pii=False,
         max_request_body_size='never',
+        # Local variables in a stack trace can hold a visitor's chat message.
+        include_local_variables=False,
     )

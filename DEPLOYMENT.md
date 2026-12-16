@@ -86,6 +86,8 @@ git push -u origin master
    OPENAI_API_KEY = your-openai-key (optional)
    OPENAI_MODEL = (a current model name from your OpenAI account; the built-in default is retired)
    ACCESS_CODE = your-shared-access-code (optional, leave out for open access)
+   JEV_ENABLED = True (optional; sends chat messages to TypeSafe, see README)
+   TYPESAFE_API_KEY = your-typesafe-key (needed with JEV_ENABLED)
    ```
    `USE_POSTGRES` must be exactly `true` (no quotes, no spaces). Without it the app silently uses a SQLite file
    inside the container, which Render erases on every restart and deploy, and the deploy log shows a
@@ -98,7 +100,7 @@ git push -u origin master
    app can reach its database and `503` when it cannot, needs no access code and is exempt from the HTTPS redirect.
    Point an uptime monitor (for example UptimeRobot) at the same URL to be alerted when production is down. For
    error reports, create a Sentry project and set `SENTRY_DSN`; leave it out to switch Sentry off. Request bodies,
-   which hold chat messages, and personal data are never sent. Events are tagged with the deployed commit
+   which hold chat messages, local variables and personal data are not sent. Events are tagged with the deployed commit
    (`RENDER_GIT_COMMIT`), so there is no release variable to set. In Sentry, turn on Prevent Storing of IP Addresses
    (Settings → Security & Privacy) so visitor addresses are not kept.
 
@@ -152,7 +154,7 @@ git push -u origin master
    production domain is used automatically when available.
 
    **Error monitoring (optional).** Create a second Sentry project for the React app and add its DSN as
-   `VITE_SENTRY_DSN` (use the frontend project's DSN, not the backend's). Errors are tagged with the deployed commit
+   `VITE_SENTRY_DSN` (use the frontend project's DSN, not the backend's). Turn on Prevent Storing of IP Addresses in this project too. Errors are tagged with the deployed commit
    (`VERCEL_GIT_COMMIT_SHA`); keep "Automatically expose System Environment Variables" on in the project settings.
 
    **Readable stack traces.** Production bundles are minified, so upload source maps at build time: create an

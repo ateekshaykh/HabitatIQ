@@ -18,6 +18,8 @@ const websiteProjects: Project[] = [
   { name: 'TanStack Query', does: 'Loads and remembers city data', licence: 'mit' },
   { name: 'Axios', does: 'Talks to our server', licence: 'mit' },
   { name: 'Chart.js', does: 'Draws the comparison chart', licence: 'mit' },
+  { name: 'react-chartjs-2', does: 'Connects Chart.js to React', licence: 'mit' },
+  { name: 'Sentry JavaScript SDK', does: 'Reports website errors when monitoring is switched on', licence: 'mit' },
   { name: 'Tailwind CSS', does: 'Styles the design', licence: 'mit' },
   { name: 'Vite', does: 'Builds the website', licence: 'mit' },
 ];
@@ -32,6 +34,7 @@ const serverProjects: Project[] = [
   { name: 'psycopg2', does: 'Connects to the database', licence: 'lgpl' },
   { name: 'Requests', does: 'Fetches weather and air quality data', licence: 'apache' },
   { name: 'OpenAI Python library', does: 'Talks to OpenAI when AI answers are switched on', licence: 'apache' },
+  { name: 'Sentry Python SDK', does: 'Reports server errors when monitoring is switched on', licence: 'mit' },
 ];
 
 const ProjectTable = ({ caption, projects }: { caption: string; projects: Project[] }) => (
@@ -68,7 +71,7 @@ const LicensingPage = () => {
   return (
     <LegalPage
       title="Licensing"
-      updated="24 October 2026"
+      updated="17 December 2026"
       intro="Who owns what on HabitatIQ, and the data, fonts and open-source software it is built on."
     >
       <LegalSection title="HabitatIQ">
